@@ -1,1 +1,14 @@
-{ "name": "say-again", "version": "0.1.0", "description": "Film set radio chatter, turned into a board anyone can catch up on.", "type": "module", "license": "MIT", "scripts": { "test": "node --test", "start": "npx serve ." } }
+{
+  "name": "say-again",
+  "version": "0.1.0",
+  "description": "Understands film set walkie talkie calls and tells you what they mean.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./src/index.js",
+  "bin": "bin/say-again.js",
+  "files": ["bin", "src"],
+  "engines": { "node": ">=20" },
+  "repository": "github:Abacuzjr/say-again",
+  "keywords": ["film", "production", "walkie-talkie", "radio", "assistant-director", "set"],
+  "scripts": { "start": "node bin/say-again.js", "test": "node --test" }
+}

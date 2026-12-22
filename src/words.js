@@ -1,4 +1,4 @@
-// Every word the board can say. To add a language, copy the `en` block and translate it.
+// Everything Say Again can say. To add a language, copy the `en` block and translate it.
 
 const nouns = {
   es: {
@@ -46,14 +46,6 @@ export const LANGS = {
       return i.heard;
     },
     where: w => w.place === '10-1' ? 'bathroom break' : w.place === 'wrapped' ? 'wrapped for the day' : w.moving ? (w.place ? `on the way to ${enPlace(w.place)}` : 'on the way') : enPlace(w.place),
-    who: up, dept: up,
-    ui: {
-      tag: 'Film set radio chatter, turned into a board anyone can catch up on.', play: 'Play the day', pause: 'Pause', next: 'Next call', restart: 'Start over', sound: 'Radio sound',
-      show: 'Show', all: 'Everyone', away: 'Step away', back: "I'm back", open: 'Happening now', clear: 'Nothing open. Enjoy it.', done: 'Done', where: 'Where people are', nobody: 'Nobody has called in yet.', by: 'by', onit: 'is on it', nobodyOn: 'Nobody has it yet',
-      markDone: 'Mark done', awayNow: 'You stepped away at', missed: 'While you were gone', missedNone: 'Nothing changed. You missed nothing.', nowOn: 'Set right now', newly: 'New', finished: 'Finished', close: 'Close',
-      say: 'Make your own call', sayHint: 'Hair needs Nora in 5', send: 'Send it', hold: 'Hold to talk', listening: 'Listening', noMic: "This browser can't listen. Type your call instead.", micFail: "Couldn't hear that. Check the mic permission, or type it.", micNote: 'When you use the mic, your browser turns speech into text and may send the audio to its maker to do it.',
-      nothing: 'Heard it. Nothing for the board.', keep: 'Leave the mic on', keepOff: 'Turn the mic off', blank: 'Use a blank board', demo: 'Back to the demo day', log: 'Every call', code: 'Get the code', crew: 'Crew and cast names', crewHint: 'Nora, Elias, Dev', save: 'Save names', fake: 'Moon Motel, day 14. Made up show, made up crew.', live: 'Your board. Nothing leaves this page except mic audio.', safety: 'Speech gets misheard. Never use this for emergencies or in place of a radio.', how: 'How it works', howText: 'It knows set talk, so "last looks," "10-1" and "bring her to hair" become plain instructions. The board is built by simple rules, not AI, and it runs in your browser.',
-    },
   },
   es: {
     name: 'Español',
@@ -82,13 +74,5 @@ export const LANGS = {
       return i.heard;
     },
     where: w => w.place === '10-1' ? 'en el baño' : w.place === 'wrapped' ? 'terminó por hoy' : w.moving ? (w.place ? `en camino ${alEs(w.place)}` : 'en camino') : es(w.place),
-    who: w => up(es(w)), dept: d => up(d === 'talent' ? 'talento' : es(d)),
-    ui: {
-      tag: 'La radio de un rodaje, convertida en un tablero para ponerte al día.', play: 'Reproducir el día', pause: 'Pausa', next: 'Siguiente llamada', restart: 'Empezar de nuevo', sound: 'Sonido de radio',
-      show: 'Mostrar', all: 'Todos', away: 'Salir un momento', back: 'Ya volví', open: 'Pasando ahora', clear: 'Nada pendiente. Disfrútalo.', done: 'Hecho', where: 'Dónde está cada quien', nobody: 'Nadie se ha reportado.', by: 'antes de las', onit: 'se encarga', nobodyOn: 'Nadie lo ha tomado',
-      markDone: 'Marcar hecho', awayNow: 'Saliste a las', missed: 'Mientras no estabas', missedNone: 'Nada cambió. No te perdiste de nada.', nowOn: 'El set ahora', newly: 'Nuevo', finished: 'Terminado', close: 'Cerrar',
-      say: 'Haz tu propia llamada (en inglés)', sayHint: 'Hair needs Nora in 5', send: 'Enviar', hold: 'Mantén para hablar', listening: 'Escuchando', noMic: 'Este navegador no puede escuchar. Escribe la llamada.', micFail: 'No se escuchó. Revisa el permiso del micrófono o escríbela.', micNote: 'Al usar el micrófono, tu navegador convierte la voz en texto y puede enviar el audio a su fabricante.',
-      nothing: 'Escuchado. Nada para el tablero.', keep: 'Dejar el micrófono abierto', keepOff: 'Apagar el micrófono', blank: 'Usar un tablero vacío', demo: 'Volver al día de prueba', log: 'Todas las llamadas', code: 'Ver el código', crew: 'Nombres del equipo y elenco', crewHint: 'Nora, Elias, Dev', save: 'Guardar nombres', fake: 'Moon Motel, día 14. Serie y equipo inventados.', live: 'Tu tablero. Nada sale de esta página salvo el audio del micrófono.', safety: 'La voz se puede entender mal. No lo uses en emergencias ni en lugar de una radio.', how: 'Cómo funciona', howText: 'Conoce el lenguaje del set, así que "last looks", "10-1" y "bring her to hair" se vuelven instrucciones claras. Usa reglas simples, no IA, y corre en tu navegador.',
-    },
   },
 };

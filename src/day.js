@@ -1,6 +1,6 @@
 // A made up shoot day. Nothing here comes from a real production.
 export const CREW = { Rosa: '1st AD', Ty: '2nd AD', Dev: 'Talent PA', Mina: 'Set PA', Jo: 'Hair', Gus: 'Key grip', Lou: 'Props', Pete: 'Locations', Cal: 'Transpo', Nora: 'Cast', Elias: 'Cast' };
-export const WARMUP = 11; // calls already on the board when the page opens
+export const CAST = ['Nora', 'Elias'];
 export const DAY = `
 6:42 Ty | Good morning everybody, radio check.
 6:48 Dev | Ty, Nora just landed at base camp.

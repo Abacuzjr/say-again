@@ -3,8 +3,6 @@
 
 const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30 };
 
-export const DEPTS = ['talent', 'hair and makeup', 'wardrobe', 'camera', 'grip', 'props', 'locations', 'transpo'];
-
 const PLACE_DEPT = [
   [/\b(hair|makeup|glam)\b/, 'hair and makeup'], [/\bwardrobe\b/, 'wardrobe'], [/\bcamera\b/, 'camera'],
   [/\b(grip|electric|apple box|c.?stand|sandbag|stinger|flag|floor|deck)/, 'grip'], [/\b(props?|key)\b/, 'props'],

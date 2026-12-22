@@ -1,0 +1,17 @@
+name: It got a call wrong
+description: Tell us what was said and what it should have meant.
+labels: [wrong call]
+body:
+  - type: input
+    id: said
+    attributes: { label: What was said, placeholder: "Can somebody run sides to Nora?" }
+    validations: { required: true }
+  - type: input
+    id: meant
+    attributes: { label: What it means, placeholder: "Bring sides to Nora" }
+    validations: { required: true }
+  - type: input
+    id: got
+    attributes: { label: What Say Again said, description: Leave this empty if it said nothing. }
+  - type: markdown
+    attributes: { value: "Please change any real names, and don't share anything from a real production." }
