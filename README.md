@@ -2,41 +2,36 @@
 
 # Say Again
 
-**It understands film set walkie talkie calls and tells you what they mean.**
+**Film set radio, in plain English.**
 
 I work as a PA. On a shoot day the radio never stops, and if you miss one call you're behind. "Say again?" is what you ask when you didn't catch it. This is the answer.
 
-![The tool playing a made up shoot day in a terminal](docs/demo.gif)
+## New to set? Start here
 
-## Try it
+No code, nothing to install.
 
-You need [Node](https://nodejs.org) 20 or newer. There's nothing else to install.
+* **[The set radio dictionary](LINGO.md).** More than 200 things you'll hear and what they mean.
+* **[How to talk on the radio](RADIO.md).** What to say, when to say it, and when to stay quiet.
+* **[The pocket card](docs/pocket-card.pdf).** The ones to learn first, on one page. Print it and fold it.
 
-**Watch a made up shoot day:**
+## The tool
 
-```
-npx github:Abacuzjr/say-again
-```
+Give it radio calls and it keeps a live board: what needs doing, who's on it, and where everybody is.
 
-**Type your own calls:**
+![The board filling in as calls come in on a made up shoot day](docs/demo.gif)
 
-```
-npx github:Abacuzjr/say-again --type
-```
+You need [Node](https://nodejs.org) 20 or newer.
 
-**Test yourself.** Ten calls, four choices each:
+| Do this | Get this |
+| --- | --- |
+| `npx github:Abacuzjr/say-again` | Watch a made up shoot day |
+| `npx github:Abacuzjr/say-again --type` | Type your own calls |
+| `npx github:Abacuzjr/say-again practice` | Quiz yourself on 10 calls |
+| `npx github:Abacuzjr/say-again what is a stinger` | Look something up |
 
-```
-npx github:Abacuzjr/say-again practice
-```
+It doesn't listen to the radio. You type the calls, or send it text from another program.
 
-**Look something up:**
-
-```
-npx github:Abacuzjr/say-again what is a stinger
-```
-
-## What it does
+### What it does
 
 You say:
 
@@ -47,53 +42,21 @@ It hears two things:
 * **Find Nora and bring to hair**, 5 minutes
 * **Lunch moved to 1:30**
 
-**It remembers.** When someone says "I have Nora," it knows who's on it. When she lands in hair, it checks it off. Say "strike that" and it takes it back.
+**It follows along.** "I have Nora" puts your name on it. "Nora landed" checks it off. "Make that three" fixes the last one. "Strike that" takes it back.
 
 **It does the math.** If lunch is at 1 and someone pushes it 30 minutes, it says 1:30.
 
 **It knows what isn't an order.** "Are we rolling?" and "we're not moving on" don't change anything.
 
-**It shows only what's yours.** Add `--for "hair and makeup"` and the sandbags disappear. Calls for the whole crew still come through.
+**It says when it's guessing.** If it isn't sure, it says "Maybe" and leaves the board alone.
 
 **It catches you up.** In `--type`, enter `away` when you step out and `back` when you return. You only see what changed.
 
-**It adds up the day.** First roll, lunch, wrap, how many takes, and what's still open.
+**It shows only what's yours.** Add `--for "hair and makeup"` and the sandbags disappear. Calls for the whole crew still come through.
 
-**It explains the slang.** If a call isn't an order but it's set talk, like "hot points," it tells you what that means.
+**It speaks Spanish.** Add `--lang es` and the board comes back in Spanish. The calls still need to be in English.
 
-**It speaks Spanish.** Add `--lang es` and the board comes back in Spanish.
-
-## New to set?
-
-You don't need the tool for these.
-
-* **[The set radio dictionary](LINGO.md).** More than 280 things you'll hear, in plain English.
-* **[How to talk on the radio](RADIO.md).** What to say, when to say it, and when to stay quiet.
-* **[The pocket card](docs/pocket-card.pdf).** The ones to learn first, on one page. Print it and fold it.
-
-## Listen to a recording (experimental)
-
-It can also turn radio audio into calls. This part needs [Python](https://python.org) 3.12 or newer and a one time download of about 480 MB. After that, no sound leaves your computer.
-
-```
-git clone https://github.com/Abacuzjr/say-again
-cd say-again
-pip install -r listen/requirements.txt
-python listen/listen.py listen/sample.ogg --all | node bin/say-again.js --radio --crew "Dev,Mina" --cast "Nora,Elias"
-```
-
-Use your own recording in place of `listen/sample.ogg`, or `--mic` to listen live. Put your real crew's names in `--crew` and `--cast`. It helps a lot.
-
-**How it hears.** Radios are rough. "Base camp" comes out as "race camp" and "Rolling" as "Really?" So it listens to each call three ways and keeps the one that makes sense. If none do, it tries set words that sound close. If it still isn't sure, it leaves the call alone.
-
-**How well it works.** On 40 new calls, read by computer voices and made to sound like a radio:
-
-| | Right | Wrong | Missed |
-| --- | --- | --- | --- |
-| Light static | 34 | 3 | 3 |
-| Heavy static | 27 | 5 | 8 |
-
-Those are first try scores, before fixing anything they turned up. It hasn't been tested on a real radio, so expect it to do worse there.
+Use your own crew with `--crew "Dev,Mina" --cast "Nora,Elias"`.
 
 ## Use it in your own project
 
@@ -114,36 +77,32 @@ radio.leave();           // step away
 radio.back();            // only what you missed
 radio.report();          // the day in numbers
 explain('martini').means // 'Last shot of the day.'
-
-// one department at a time
-sayAgain({ cast: ['Nora'], department: 'wardrobe' });
 ```
 
-Already have speech to text? Send it one call per line and get one line of JSON back:
+No dependencies, and TypeScript types are included. From any other language, send one call per line and get one line of JSON back:
 
 ```
-your-transcriber | npx github:Abacuzjr/say-again --json --crew "Dev,Rosa" --cast "Nora"
+your-program | npx github:Abacuzjr/say-again --json --crew "Dev,Rosa" --cast "Nora"
 ```
 
 Start a line with a name, like `Rosa: Rolling`, to say who's talking.
 
 ## How it works
 
-Reading the calls takes plain rules, no AI. It's instant and free, and the rules live in [`src/calls.js`](src/calls.js), [`src/actors.js`](src/actors.js) and [`src/engine.js`](src/engine.js). Only the listening part uses a speech model.
+Plain rules, no AI. It runs on your computer and sends nothing anywhere.
 
-The catch is that it only knows the calls it's been taught. People say the same thing a hundred ways. In the last test, 48 typed calls it had never seen, it got 23 right. Most of the ones it missed got added, and more than 370 calls are now [checked on every change](test/calls.txt).
+1. [`plainly.js`](src/plainly.js) turns the way people talk into something simpler. "Would you mind grabbing Elias a water when you get a sec" becomes "can you grab elias a water."
+2. [`actors.js`](src/actors.js), [`calls.js`](src/calls.js) and [`engine.js`](src/engine.js) match it to a rule and update the board.
+3. If nothing fits, [`maybe.js`](src/maybe.js) looks for who, where and what's happening, and makes one guess.
 
-## What it can't do yet
+## How good is it?
 
-* It hasn't been used on a real radio or a real set, and live `--mic` listening is untested.
-* It only understands English calls.
-* It needs to know the crew's names ahead of time.
-* When it's listening, it can't tell who is talking.
+On 48 new calls it had never seen, it got 33 right and 3 wrong. The rest it missed or marked as a guess. The stranger the phrasing, the worse it does. More than 500 calls are [checked on every change](test/calls.txt).
 
-Never use it for emergencies or in place of a radio, and get production's OK before you record or transcribe a real set.
+It hasn't been used on a real set yet. Never use it for emergencies or in place of a radio, and get production's OK before you write down what's said on a real one.
 
 ## Help out
 
 Tell it what it got wrong. [Here's how](CONTRIBUTING.md), no code needed.
 
-MIT license. Made by [DoctorRigid](https://doctorrigid.com) with Claude. The show, the crew and the motel are made up. The picture at the top and the voices in the sample were made with AI.
+MIT license. Made by [DoctorRigid](https://doctorrigid.com) with Claude. The show, the crew and the motel are made up. The picture at the top was made with AI.

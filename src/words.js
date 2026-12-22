@@ -30,7 +30,7 @@ export const LANGS = {
       locked: ['Locked up', "Don't let anyone through."], moving: ['Moving on', 'That shot is done. Setting up the next one.'], lunch: ['Lunch', 'Everyone is on break.'],
       back: ["We're back", 'Lunch is over.'], abby: ['Abby Singer', 'Second to last shot of the day.'], martini: ['Martini', 'Last shot of the day.'],
       up: ["Picture's up", 'About to roll. Get quiet.'], hold: ['Holding', 'Stop and wait for the all clear.'], clear: ['All clear', 'You can move again.'],
-      relight: ['Relighting', 'Changing the lights. It takes a while.'], action: ['Action', 'The scene is happening. Stay silent and still.'], turn: ['Turning around', 'Moving the camera to shoot the other side of the scene.'], rehearsal: ['Rehearsal', 'Practice run. Stay quiet.'], closed: ['Closed set', 'Only people who are needed can be here.'],
+      break: ['Break', 'Short break. Stay close.'], relight: ['Relighting', 'Changing the lights. It takes a while.'], action: ['Action', 'The scene is happening. Stay silent and still.'], turn: ['Turning around', 'Moving the camera to shoot the other side of the scene.'], rehearsal: ['Rehearsal', 'Practice run. Stay quiet.'], closed: ['Closed set', 'Only people who are needed can be here.'],
       gate: ['Checking the gate', 'Making sure the shot is clean before moving on.'], wrap: ["That's a wrap", 'Done for the day.'],
     },
     item(i) {
@@ -53,6 +53,7 @@ export const LANGS = {
       if (i.kind === 'wait') return `Waiting on ${enPlace(i.what)}`;
       if (i.kind === 'late' && !i.late) return `${who} is late`;
       if (i.what === 'gun' && i.kind === 'alert') return enWhat.gun;
+      if (i.what === 'noise') return `Noise: ${i.thing}`;
       if (i.what === 'blocked') return `Something is blocking ${p}`;
       if (i.what === 'has to leave') return `${who} has to leave at ${i.at}`;
       if (i.what === 'medic' && i.who) return `Medic needed for ${i.who}`;
@@ -82,6 +83,11 @@ export const LANGS = {
       if (i.kind === 'time') { const w = enWhat[i.what] || up(i.what); return `${i.tomorrow ? "Tomorrow's " + w.toLowerCase() : w}${i.who ? ` for ${who}` : ''}${i.moved ? ' moved to' : i.tomorrow ? ' is' : ' at'} ${i.at}`; }
       return i.heard;
     },
+    maybe(g) {
+      const who = up(g.who), p = g.place && enPlace(g.place), soon = g.mins ? ` in ${g.mins} minutes` : '';
+      return { notyet: `${who} isn't ready yet${p ? ` in ${p}` : ''}`, ask: `Someone is looking for ${g.who}`, problem: `Check on ${g.who}`, late: `${who} is running late`, home: `${who} is done for the day`, wants: `${who} wants something`,
+        here: `${who} is ${p ? `at ${p}` : 'here'}`, moving: `${who} is on the way${p ? ` to ${p}` : ''}`, done: `${who} is ${p ? `done in ${p}` : 'ready'}`, need: `${who} is needed${p ? ` at ${p}` : ''}${soon}`, time: `${who}, ${g.mins} minutes` }[g.what];
+    },
     where: w => w.by && !w.place && !w.moving ? `with ${w.by}` : w.doing ? w.place : w.place === '10-1' ? 'bathroom break' : w.place === 'wrapped' ? 'wrapped for the day' : w.ready ? (w.place ? `done in ${enPlace(w.place)}` : 'ready') : w.moving ? (w.place ? `on the way to ${enPlace(w.place)}` : 'on the way') : enPlace(w.place),
   },
   es: {
@@ -92,7 +98,7 @@ export const LANGS = {
       locked: ['Set cerrado', 'No dejes pasar a nadie.'], moving: ['Siguiente toma', 'Listo. Preparando la próxima.'], lunch: ['Almuerzo', 'Todos en descanso.'],
       back: ['Ya volvimos', 'Terminó el almuerzo.'], abby: ['Penúltima toma', 'Falta una más después de esta.'], martini: ['Última toma', 'La última del día.'],
       up: ['Vamos a rodar', 'Falta poco. Guarda silencio.'], hold: ['En pausa', 'Detente y espera la señal.'], clear: ['Todo libre', 'Ya te puedes mover.'],
-      relight: ['Cambiando luces', 'Tarda un rato.'], action: ['Acción', 'La escena está en marcha. Silencio total.'], turn: ['Cambio de lado', 'Mueven la cámara para filmar el otro lado de la escena.'], rehearsal: ['Ensayo', 'Guarda silencio.'], closed: ['Set cerrado', 'Solo el personal necesario.'],
+      break: ['Descanso', 'Es corto. No te alejes.'], relight: ['Cambiando luces', 'Tarda un rato.'], action: ['Acción', 'La escena está en marcha. Silencio total.'], turn: ['Cambio de lado', 'Mueven la cámara para filmar el otro lado de la escena.'], rehearsal: ['Ensayo', 'Guarda silencio.'], closed: ['Set cerrado', 'Solo el personal necesario.'],
       gate: ['Revisando cámara', 'Comprobando que la toma esté limpia.'], wrap: ['Terminamos', 'Fin del día.'],
     },
     item(i) {
@@ -115,6 +121,7 @@ export const LANGS = {
       if (i.kind === 'wait') return `Esperando: ${x}`;
       if (i.kind === 'late' && !i.late) return `${up(w)}: viene tarde`;
       if (i.what === 'gun' && i.kind === 'alert') return 'Arma en el set. Sigue las instrucciones de seguridad';
+      if (i.what === 'noise') return `Ruido: ${i.thing}`;
       if (i.what === 'blocked') return `Algo bloquea ${es(i.place)}`;
       if (i.what === 'has to leave') return `${up(w)} se va ${hourEs(i.at)}`;
       if (i.what === 'medic' && i.who) return `Médico para ${w}`;
@@ -142,6 +149,11 @@ export const LANGS = {
       if (i.kind === 'alert') return `${up(es(i.what))}${i.place ? `, cerca de ${es(i.place)}`.replace('de el ', 'del ') : ''}`;
       if (i.kind === 'time') return `${up(es(i.what))}${i.who ? ` de ${w}` : ''}${i.tomorrow ? ' de mañana' : ''}${i.moved ? ' cambia' : ''} ${hourEs(i.at)}`.replace('cambia a las', 'cambia para las').replace('cambia a la ', 'cambia para la ');
       return i.heard;
+    },
+    maybe(g) {
+      const w = es(g.who), who = up(w), p = g.place && es(g.place), soon = g.mins ? ` en ${g.mins} minutos` : '';
+      return { notyet: `${who}: todavía no${p ? `, en ${p}` : ''}`, ask: `Alguien busca a ${w}`, problem: `Ver cómo está ${w}`, late: `${who}: viene tarde`, home: `${who}: terminó por hoy`, wants: `${who}: quiere algo`,
+        here: `${who}: ${p ? `en ${p}` : 'ya llegó'}`, moving: `${who}: en camino${p ? ` ${alEs(g.place)}` : ''}`, done: `${who}: listo${p ? ` en ${p}` : ''}`, need: `Necesitan a ${w}${p ? ` en ${p}` : ''}${soon}`, time: `${who}: ${g.mins} minutos` }[g.what];
     },
     where: w => w.by && !w.place && !w.moving ? `con ${w.by}` : w.doing ? DOING[w.place] || w.place : w.place === '10-1' ? 'en el baño' : w.place === 'wrapped' ? 'terminó por hoy' : w.ready ? (w.place ? `listo en ${es(w.place)}` : 'listo') : w.moving ? (w.place ? `en camino ${alEs(w.place)}` : 'en camino') : es(w.place),
   },

@@ -24,7 +24,7 @@ const R = {
   withDept: re(`(${DEPT})${IS} (?:with|on|touching up) (.+)`),
   who: /^who(?:'s| has| is)?(?: got| with| watching| has)? (?:eyes on )?(.+)$/,
   has: re(`(.+?)(?:'s got| has| has got|${IS} with|${IS} watching|${IS} walking|${IS} bringing) (.+?)(?: (?:to|over to|in|over) ?(.*))?`),
-  sit: /^(?:i need|we need|can) (?:someone|somebody|a pa)(?: to)? (?:sit|stay|stand|wait|be) with (.+)$/,
+  sit: /^(?:(?:i |we )?need|can) (?:someone|somebody|a pa)(?: to)? (?:sit|stay|stand|wait|be) with (.+)$/,
   talk: re("(.+?)(?: (?:wants|needs|would like) to (?:talk|speak) (?:to|with)| has a question for| (?:has|needs) (?:notes|a word) (?:for|with)) (.+)"),
   flyDept: re(`(?:flying|bringing|sending|fly|bring|send) (${DEPT}) in(?: for .+)?`),
   giveTime: /^give (us|me|her|him|them|\S+) (?:about |another )?(\d+)(?: more)?(?: min(?:ute)?s?)?(?: (?:on|with|for) (.+))?$/,
@@ -59,9 +59,9 @@ export function actors(s, raw, { mins, asks, speaker, last, tomorrow, TIME, clea
 
   // "Can I get a location on Nora?" "Hold first team at base camp." "Elias has a hard out at 5." "Nora is done for the day."
   if ((m = s.match(/^(?:can (?:i|we) get|does anyone have|need) (?:a |an? )?(?:location|20|twenty) (?:on|for) (.+)$/)) && (w = person(m[1]))) return [move(w, { find: true })];
-  if ((m = s.match(/^hold (.+?)(?: (?:at|in|on) (.+))?$/)) && (w = person(m[1]))) return add({ key: 'h:' + w.toLowerCase(), kind: 'keep', who: w, place: m[2] ? clean(m[2]) : null });
+  if ((m = s.match(/^(?:can (?:you|someone|somebody) )?hold (.+?)(?: there)?(?: (?:at|in|on) (.+))?$/)) && (w = person(m[1]))) return add({ key: 'h:' + w.toLowerCase(), kind: 'keep', who: w, place: m[2] ? clean(m[2]) : null });
   if ((m = s.match(new RegExp(`^(.+?) (?:has|have) a hard out (?:at|by) ${TIME}$`))) && (w = person(m[1]))) return add({ key: 's:hard out:' + w.toLowerCase(), kind: 'time', what: 'has to leave', who: w, at: cleanTime(m[2]) });
-  if ((m = s.match(/^(.+?) has (\d+)(?: minutes?)? before (?:we need|you need|they need) .+$/)) && (w = person(m[1]))) return [move(w, { place: 'set', mins: +m[2] })];
+  if ((m = s.match(/^(.+?) has (\d+)(?: minutes?)? before (?:(?:we|you|they) )?need .+$/)) && (w = person(m[1]))) return [move(w, { place: 'set', mins: +m[2] })];
   if (/\bfor (?:the day|today)\b/.test(raw.toLowerCase()) && (m = s.match(re(`(.+?)${IS} (?:all )?(?:done|finished)`))) && (w = person(m[1]))) return [{ op: 'clear', key: p(w) }, { op: 'where', who: w, place: 'wrapped' }];
   if ((m = s.match(/^(.+?)(?: just| has)? (?:stepped|walked|came) out of (.+)$/)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w), place: clean(m[2]) }, { op: 'where', who: w, place: clean(m[2]), ready: true }];
   if ((m = s.match(re(`(.+?)${IS} (?:pulling|driving) (?:in to|into|up to) (.+)`))) && (w = person(m[1]))) return [{ op: 'where', who: w, place: clean(m[2]) }];

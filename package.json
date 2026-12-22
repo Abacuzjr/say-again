@@ -1,14 +1,37 @@
 {
   "name": "say-again",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Understands film set walkie talkie calls and tells you what they mean.",
   "type": "module",
   "license": "MIT",
-  "exports": "./src/index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
   "bin": "bin/say-again.js",
-  "files": ["bin", "src"],
-  "engines": { "node": ">=20" },
+  "files": [
+    "bin",
+    "src",
+    "index.d.ts"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "repository": "github:Abacuzjr/say-again",
-  "keywords": ["film", "production", "walkie-talkie", "radio", "assistant-director", "set"],
-  "scripts": { "start": "node bin/say-again.js", "test": "node --test", "lingo": "node bin/make-lingo.js" }
+  "keywords": [
+    "film",
+    "production",
+    "walkie-talkie",
+    "radio",
+    "assistant-director",
+    "set"
+  ],
+  "scripts": {
+    "start": "node bin/say-again.js",
+    "test": "node --test",
+    "lingo": "node bin/make-lingo.js"
+  },
+  "types": "index.d.ts"
 }

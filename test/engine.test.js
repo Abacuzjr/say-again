@@ -4,8 +4,7 @@ import assert from 'node:assert/strict';
 import { createBoard } from '../src/engine.js';
 import { DAY, CREW } from '../src/day.js';
 import { LANGS } from '../src/words.js';
-import { quiz, sayAgain } from '../src/index.js';
-import { tidy } from '../src/ears.js';
+import { draw, quiz, sayAgain } from '../src/index.js';
 import { explain, terms } from '../src/lingo.js';
 
 const names = Object.keys(CREW);
@@ -76,7 +75,7 @@ test('hear returns only what changed', () => {
   const c = r.hear('Nora landed in hair');
   assert.deepEqual(c.strips.map(s => s.status), ['done']); assert.deepEqual(c.people, [{ who: 'Nora', where: 'hair' }]);
   assert.equal(r.hear('Rolling!').set.say, 'Rolling');
-  assert.deepEqual(r.hear('I love this song'), { heard: 'I love this song', speaker: 'You', at: null, set: null, strips: [], note: null, people: [] });
+  assert.deepEqual(r.hear('I love this song'), { heard: 'I love this song', speaker: 'You', at: null, set: null, strips: [], note: null, maybe: null, about: [], people: [] });
   assert.equal(r.board().open.length, 0);
 });
 test('an unknown language says what to do', () => { assert.throws(() => sayAgain({ lang: 'xx' }), /en, es/); });
@@ -106,33 +105,14 @@ test('the day in numbers', () => {
 });
 
 
-test('fixes what speech to text gets wrong', () => {
-  const fix = { 'Puppy flying in.': 'Copy, flying in.', 'Nor is in the chair.': 'Nora is in the chair.', 'lunch is pushed to one-thirty': 'lunch is pushed to 1:30', 'Lunch at 130': 'Lunch at 1:30', 'Luck it up.': 'Lock it up.', "Nora's rap": "Nora's wrapped", 'Ruling.': 'Rolling.', 'Nina is ten one': 'Mina is 10-1' };
-  for (const [bad, good] of Object.entries(fix)) assert.equal(tidy(bad, names), good);
-});
-test('leaves normal talk alone', () => {
-  for (const s of ['I love this song', 'Happy birthday Mina', 'No more coffee', 'Really?', 'Nobody move', 'What a day', 'Did you get that', 'Rolling!', 'Take Nora to hair please.']) assert.equal(tidy(s, names), s);
-  for (const c of DAY) assert.equal(tidy(c.text, names), c.text);
-});
 
 const lines = readFileSync(new URL('./calls.txt', import.meta.url), 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#'));
-const answer = (call, radio = false) => {
-  const r = sayAgain({ crew: ['Rosa', 'Dev', 'Mina', 'Gus'], cast: ['Nora', 'Elias'], radio }); r.hear('Take Nora to hair'); r.hear('I need the jacket on set');
+const answer = call => {
+  const r = sayAgain({ crew: ['Rosa', 'Dev', 'Mina', 'Gus'], cast: ['Nora', 'Elias'] }); r.hear('Take Nora to hair'); r.hear('I need the jacket on set');
   const x = r.hear(call, { speaker: 'Ty' }), status = { done: 'Done: ', dropped: 'Never mind: ' };
   return [x.set && x.set.say.toUpperCase(), ...x.strips.map(s => (status[s.status] || '') + s.say + (s.status === 'taken' ? ` (${s.by})` : '')), ...x.people.map(p => `${p.who}: ${p.where}`), x.note && `${x.note.term}: ${x.note.means}`].filter(Boolean).join(' + ');
 };
 test('every line in calls.txt', () => { for (const l of lines) { const [call, want = ''] = l.split('  =>  '); assert.equal(answer(call), want, call); } });
-test('calls that arrive clean are not changed by the radio fixes', () => {
-  const r = sayAgain({ crew: names, cast: ['Nora', 'Elias'], radio: true });
-  for (const c of DAY) assert.equal(r.hear(c.text, c).heard, c.text);
-});
-test('picks the version that makes sense, and leaves the rest alone', () => {
-  const r = () => sayAgain({ crew: names, cast: ['Nora', 'Elias'], radio: true });
-  assert.equal(r().hear(['I need the Motelki on set', 'I need the motel key on set']).strips[0].say, 'Bring the motel key to set');
-  assert.equal(r().hear('Nora landed at race camp').heard, 'Nora landed at base camp');
-  const a = r(); a.hear('Lock it up'); assert.equal(a.hear('Really?').set.name, 'rolling'); assert.equal(r().hear('Really?').set, null);
-  for (const l of lines.filter(l => !l.includes('  =>  ')).slice(7)) assert.equal(r().hear(l).strips.length, 0, l);
-});
 test('lunch does the math', () => {
   const r = sayAgain(); r.hear('Lunch is at 1'); assert.equal(r.hear('Lunch is pushed 30 minutes').strips[0].say, 'Lunch moved to 1:30');
   r.hear('Lunch is at 12:45'); assert.equal(r.hear('Pushing lunch half an hour').strips[0].say, 'Lunch moved to 1:15');
@@ -147,4 +127,37 @@ test('practice questions have one right answer', () => {
 });
 test('everything can be said in Spanish', () => {
   for (const l of lines) { const r = sayAgain({ crew: ['Rosa', 'Dev', 'Mina', 'Gus'], cast: ['Nora', 'Elias'], lang: 'es' }); const x = r.hear(l.split('  =>  ')[0]); for (const s of x.strips) assert.doesNotMatch(s.say, /undefined|null|Bring|Keep/, l); }
+});
+
+test('"he" is whoever this call names, not the last person', () => {
+  const r = sayAgain({ cast: ['Nora', 'Elias'] }); r.hear('Take Nora to hair');
+  const x = r.hear("Elias overslept, he's leaving now"); assert.deepEqual(x.people, [{ who: 'Elias', where: 'on the way' }]);
+  for (const c of ['Rolling', 'Cut', 'Lunch is at 1', 'Need a flag at camera', 'Moving on']) r.hear(c);
+  assert.equal(r.hear('Take her to makeup').strips.length, 0, 'too long ago to guess who');
+});
+test('people arrive where they were headed', () => {
+  const r = sayAgain({ cast: ['Nora'] }); r.hear('Hair needs Nora'); assert.deepEqual(r.hear('Nora landed').people, [{ who: 'Nora', where: 'hair' }]);
+});
+test('make that three', () => {
+  const r = sayAgain(); r.hear('Need two sandbags at camera'); assert.equal(r.hear('Actually, make that three').strips[0].say, 'Bring three sandbags to camera'); assert.equal(r.board().open.length, 1);
+  r.hear('Wet floor by the pool'); r.hear('Copy, flying in the sandbags', { speaker: 'Gus' }); assert.equal(r.hear('Make that four sandbags').strips[0].say, 'Bring four sandbags to camera'); assert.equal(r.board().open.find(s => s.kind === 'item').by, 'Gus');
+});
+test('a guess is marked as a guess and never touches the board', () => {
+  const r = sayAgain({ cast: ['Nora', 'Elias'] }), x = r.hear("Nora's just finishing up in makeup");
+  assert.equal(x.maybe, 'Nora is done in makeup'); assert.deepEqual(x.strips, []); assert.deepEqual(x.people, []); assert.equal(r.board().open.length, 0);
+  assert.deepEqual(r.hear('Nora something something').about, ['Nora']); assert.equal(r.hear('I love this song').maybe, null);
+});
+test('half sentences never reach the board', () => {
+  const r = sayAgain({ cast: ['Nora'] });
+  for (const c of ['Can I get a sandbag on this stand before it falls?', 'Get those cables off the floor', 'Tell makeup we need Nora in five no matter what']) for (const s of r.hear(c).strips) assert.doesNotMatch(s.say, /\b(?:we|it|before|off)\b/, s.say);
+});
+test('the board fits the screen it is given', () => {
+  const r = sayAgain({ crew: names, cast: ['Nora', 'Elias'] }); let last;
+  for (const c of DAY) { last = r.hear(c.text, c); for (const width of [44, 60, 80, 140]) for (const lang of ['en', 'es']) for (const l of draw({ board: r.board(), last, done: r.done, time: c.at }, { width, lang, color: false })) assert.ok([...l].length <= Math.max(44, width), `${width}: ${l}`); }
+});
+test('junk never breaks it or slows it down', () => {
+  const words = lines.join(' ').replace(/=>/g, '').split(/\s+/); let seed = 3; const pick = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % n;
+  const r = sayAgain({ crew: ['A.J.', 'Mo (stunts)'], cast: ['Nora', 'Elias'] }), start = Date.now();
+  for (let i = 0; i < 1500; i++) { const x = r.hear(Array.from({ length: 1 + pick(14) }, () => words[pick(words.length)]).join(' ')); for (const s of x.strips) assert.ok(s.say && !/undefined|null|NaN/.test(s.say), s.say); }
+  assert.ok(Date.now() - start < 15000);
 });
