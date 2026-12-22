@@ -1,6 +1,6 @@
 {
   "name": "say-again",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Understands film set walkie talkie calls and tells you what they mean.",
   "type": "module",
   "license": "MIT",

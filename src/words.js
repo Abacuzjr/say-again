@@ -1,4 +1,4 @@
-// Everything the board can say.
+// Everything the board can say in English. The other languages are in lang/.
 
 const up = s => s && s[0].toUpperCase() + s.slice(1);
 const NO_THE = /^(set|base camp|hair|makeup|wardrobe|camera|video village|crafty|catering|holding|props|locations|grip|sound|electric|hair and makeup|lunch|background|first team|second team|talent|lighting|everybody|everyone|school|the .+)$/;
@@ -7,7 +7,7 @@ const spot = p => p ? ` ${p === 'set' ? 'on' : 'at'} ${place(p)}` : '';
 const minutes = n => `${n} minute${n === 1 ? '' : 's'}`;
 
 /** What the set is doing: [what it's called, what to do about it]. */
-export const STATES = {
+const states = {
   rolling: ['Rolling', 'Quiet. Stay where you are.'], action: ['Action', 'The scene is happening. Stay silent and still.'], cut: ['Cut', 'You can move again.'],
   up: ["Picture's up", 'About to roll. Get quiet.'], lastlooks: ['Last looks', 'Final touch ups before the camera rolls.'], locked: ['Locked up', "Don't let anyone through."],
   reset: ['Back to one', 'Same shot again. Everyone to their start.'], gate: ['Checking the gate', 'Making sure the shot is clean before moving on.'], moving: ['Moving on', 'That shot is done. Setting up the next one.'],
@@ -46,10 +46,10 @@ const SAY = {
   },
 };
 /** One thing on the board, as a sentence. */
-export const say = i => SAY[i.kind](i);
+const say = i => SAY[i.kind](i);
 
 /** Where a person is. */
-export function where({ place: p, by, moving, ready, doing }) {
+function where({ place: p, by, moving, ready, doing }) {
   if (by && !p && !moving) return `with ${by}`;
   if (doing) return p;
   if (p === '10-1') return 'bathroom break';
@@ -60,10 +60,12 @@ export function where({ place: p, by, moving, ready, doing }) {
 }
 
 /** A guess from maybe.js, as a sentence. */
-export function maybe({ who: w, what, place: p, mins }) {
+function maybe({ who: w, what, place: p, mins }) {
   const who = up(w), to = p && place(p);
   return {
     notyet: `${who} isn't ready yet${p ? ` in ${to}` : ''}`, ask: `Someone is looking for ${w}`, problem: `Check on ${w}`, late: `${who} is running late`, home: `${who} is done for the day`, wants: `${who} wants something`,
     here: `${who} is ${p ? `at ${to}` : 'here'}`, moving: `${who} is on the way${p ? ` to ${to}` : ''}`, done: `${who} is ${p ? `done in ${to}` : 'ready'}`, need: `${who} is needed${p ? ` at ${to}` : ''}${mins ? ` in ${minutes(mins)}` : ''}`, time: `${who}, ${minutes(mins)}`,
   }[what];
 }
+
+export default { name: 'English', states, say, where, maybe, labels: { todo: 'To do', where: 'Where', nothing: 'Nothing open.', nobody: 'Nobody yet.', done: 'done', maybe: 'Maybe', dropped: 'Never mind' } };

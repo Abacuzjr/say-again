@@ -114,7 +114,7 @@ export const LINGO = {
     ['Day player', 'An actor or crew member hired for a day or a few days, not the whole job.'],
     ['Number one', 'The lead actor. The cast is numbered on the call sheet.', null, ['number 1 on the call sheet']],
     ['UPM', 'Unit production manager. Runs the budget and the crew.'],
-    ['Juicer', 'An electrician on the lighting crew.', null, ['spark', 'sparks']],
+    ['Juicer', 'An electrician on the lighting crew.'],
     ['Camera op', 'Runs the camera during the shot.', null, ['camera operator']],
     ['DIT', 'Digital imaging technician. Looks after the footage and how it looks.'],
     ['Boom op', 'Holds the microphone on a pole over the actors.', null, ['boom operator']],
@@ -199,6 +199,14 @@ export const LINGO = {
     ['Safety meeting', "Everyone hears what's dangerous today. Don't skip it.", 'Safety meeting in 5'],
     ['Picture car', "A car that's in the movie. Don't lean on it or move it."],
     ['Breakaway', "A prop made to break, like a fake bottle. Don't touch it."],
+  ],
+  'Outside the US': [
+    ['Turn over', 'British for roll. The camera is about to record.', 'Turn over'],
+    ['Unit base', 'British for base camp. The trailers, food and parking.', 'Nora to unit base'],
+    ['Runner', 'British for PA.', 'Can I get a runner to set'],
+    ['Sparks', 'British for the electricians.', 'Sparks needs a ladder', ['spark']],
+    ['Supporting artist', 'British for an extra.', 'Supporting artists to set', ['supporting artists', 'SA']],
+    ['Half one', 'British for 1:30.', 'Lunch is at half one'],
   ],
   Gear: [
     ['Stinger', 'Extension cord.', 'Can I get a stinger at camera'],

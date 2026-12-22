@@ -3,13 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBoard } from '../src/board.js';
 import { DAY, CREW } from '../src/day.js';
-import { say } from '../src/words.js';
-import { draw, quiz, sayAgain } from '../src/index.js';
+import en from '../src/words.js';
+import { LANGS, draw, sayAgain } from '../src/index.js';
 import { explain, terms } from '../src/lingo.js';
 
 const names = Object.keys(CREW);
 const hear = (...calls) => { const b = createBoard(names, ['Nora', 'Elias']); calls.forEach(([t, s = 'Ty']) => b.hear(t, s)); return b; };
-const open = b => b.open.map(say);
+const open = b => b.open.map(en.say);
 
 test('one messy call becomes two clear strips', () => {
   const b = hear(['Can I get eyes on talent? Hair needs her in 5, and lunch got pushed to 1:30.']);
@@ -42,7 +42,7 @@ test('the demo day plays clean', () => {
   const b = createBoard(names, ['Nora', 'Elias']), quiet = [];
   for (const c of DAY) {
     const { changed } = b.hear(c.text, c.speaker); if (!changed) quiet.push(c.text);
-    for (const i of [...b.open, ...b.done]) assert.doesNotMatch(say(i), /undefined|null/);
+    for (const i of [...b.open, ...b.done]) assert.doesNotMatch(en.say(i), /undefined|null/);
   }
   assert.deepEqual(quiet, ['Good morning everybody, radio check.', 'Copy, 10 more on Nora.']);
   assert.equal(b.state, 'wrap');
@@ -117,9 +117,6 @@ test('one department at a time', () => {
   assert.equal(r.hear('Need a sandbag at camera').strips.length, 0); assert.equal(r.hear('Wardrobe needs Nora in 5').strips.length, 1); assert.equal(r.hear('Lunch is at 1').strips.length, 1);
   assert.throws(() => sayAgain({ department: 'potato' }), /hair and makeup/);
 });
-test('practice questions have one right answer', () => {
-  for (const q of quiz(500)) { assert.equal(q.choices.length, 4); assert.equal(new Set(q.choices).size, 4, q.term); assert.equal(q.choices[q.answer], q.means); }
-});
 
 test('"he" is whoever this call names, not the last person', () => {
   const r = sayAgain({ cast: ['Nora', 'Elias'] }); r.hear('Take Nora to hair');
@@ -152,4 +149,21 @@ test('junk never breaks it or slows it down', () => {
   const r = sayAgain({ crew: ['A.J.', 'Mo (stunts)'], cast: ['Nora', 'Elias'] }), start = Date.now();
   for (let i = 0; i < 1500; i++) { const x = r.hear(Array.from({ length: 1 + pick(14) }, () => words[pick(words.length)]).join(' ')); for (const s of x.strips) assert.ok(s.say && !/undefined|null|NaN/.test(s.say), s.say); }
   assert.ok(Date.now() - start < 15000);
+});
+test('every call can be said in every language', () => {
+  for (const [lang, L] of Object.entries(LANGS)) {
+    assert.deepEqual(Object.keys(L.states).sort(), Object.keys(LANGS.en.states).sort(), lang); assert.deepEqual(Object.keys(L.labels), Object.keys(LANGS.en.labels), lang);
+    for (const l of lines) {
+      const r = sayAgain({ crew: ['Rosa', 'Dev', 'Mina', 'Gus'], cast: ['Nora', 'Elias'], lang });
+      for (const c of l.split('  =>  ')[0].split('  >  ')) { const x = r.hear(c); for (const s of [...x.strips.map(s => s.say), ...x.people.map(p => p.where), x.maybe || 'ok', x.set?.say || 'ok']) assert.ok(s && !/undefined|null|NaN/.test(s), `${lang}: ${c}: ${s}`); }
+    }
+  }
+  assert.throws(() => sayAgain({ lang: 'xx' }), /Français/);
+});
+test('translations read right', () => {
+  const said = (lang, ...calls) => { const r = sayAgain({ cast: ['Nora', 'Elias'], lang }); let x; for (const c of calls) x = r.hear(c); return x.strips[0]?.say; };
+  assert.equal(said('es', 'Take Nora to makeup'), 'Llevar a Nora a maquillaje'); assert.equal(said('es', 'Lunch is at 1'), 'Comida a la 1');
+  assert.equal(said('fr', 'Take Nora to wardrobe'), 'Amener Nora aux costumes'); assert.equal(said('fr', "Need Elias's jacket on set"), "Apporter la veste d'Elias au plateau"); assert.equal(said('fr', 'Crew call is 1:30 PM'), 'Convocation à 13 h 30');
+  assert.equal(said('it', 'Nora needs an umbrella'), 'Portare un ombrello a Nora'); assert.equal(said('it', 'Take Elias to wardrobe'), 'Portare Elias ai costumi');
+  assert.equal(said('fr', 'Need a floofinator at camera'), 'Apporter “floofinator” à la caméra', 'a word it does not know stays in English');
 });

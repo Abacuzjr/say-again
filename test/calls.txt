@@ -725,6 +725,21 @@ Take Elias to hair  >  Rolling  >  Cut  >  Lunch is at 1  >  Bring him to set  =
 Kill the AC  >  Turn on the AC  =>  Turn on the AC
 In ten minutes we need Elias  =>  Bring Elias to set
 In like ten minutes we need Elias  =>  Bring Elias to set
+Turn over  =>  ROLLING
+We're turning over  =>  ROLLING
+We're turning around  =>  TURNING AROUND
+Nora to unit base  =>  Bring Nora to base camp
+Lunch is at half one  =>  Lunch at 1:30
+Can a runner bring Elias a water?  =>  Bring a water to Elias
+Can I get two runners to unit base  =>  Bring two PAs to base camp
+Sparks needs a ladder  =>  Bring a ladder to electric
+Can I get a spark to set  =>  Bring an electrician to set
+Supporting artists to set  =>  Bring background to set
+Costume needs Nora  =>  Bring Nora to wardrobe
+Take Nora to costume  =>  Bring Nora to wardrobe
+Nora has a costume change  =>  Nora: changing
+Stand by to shoot  =>  PICTURE'S UP
+Lunch in half an hour  =>  Lunch in 30 minutes
 
 # These should do nothing.
 

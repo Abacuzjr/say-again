@@ -1,3 +1,5 @@
+/** What language to answer in. The calls themselves have to be in English. */
+export type Lang = 'en' | 'es' | 'fr' | 'it';
 export type Department = 'talent' | 'hair and makeup' | 'wardrobe' | 'camera' | 'grip' | 'electric' | 'sound' | 'props' | 'locations' | 'transpo';
 export interface Strip { id: number; status: 'new' | 'changed' | 'taken' | 'done' | 'dropped' | 'open'; kind: string; say: string; by: string | null; minutes: number | null; departments: string[] }
 export interface SetState { name: string; say: string; means: string }
@@ -27,9 +29,9 @@ export interface SayAgain {
   readonly done: number;
   report(): Report;
 }
-export function sayAgain(options?: { crew?: string[]; cast?: string[]; department?: Department | null }): SayAgain;
+export function sayAgain(options?: { crew?: string[]; cast?: string[]; department?: Department | null; lang?: Lang }): SayAgain;
 export function explain(question: string): Term | null;
 export function terms(): Term[];
-export function quiz(count?: number, options?: { group?: string | null; random?: () => number }): { hear: string; choices: string[]; answer: number; term: string; means: string }[];
-export function draw(state: { board: Board; last?: Heard | null; done?: number; time?: string }, options?: { width?: number; height?: number; color?: boolean }): string[];
+export function draw(state: { board: Board; last?: Heard | null; done?: number; time?: string }, options?: { width?: number; height?: number; color?: boolean; lang?: Lang }): string[];
+export const LANGS: Record<Lang, { name: string }>;
 export const DEPARTMENTS: Department[];

@@ -26,7 +26,6 @@ You need [Node](https://nodejs.org) 20 or newer.
 | --- | --- |
 | `npx github:Abacuzjr/say-again` | Watch a made up shoot day |
 | `npx github:Abacuzjr/say-again --type` | Type your own calls |
-| `npx github:Abacuzjr/say-again practice` | Quiz yourself on 10 calls |
 | `npx github:Abacuzjr/say-again what is a stinger` | Look something up |
 
 It doesn't listen to the radio. You type the calls, or send it text from another program.
@@ -53,6 +52,10 @@ It hears two things:
 **It catches you up.** In `--type`, enter `away` when you step out and `back` when you return. You only see what changed.
 
 **It shows only what's yours.** Add `--for "hair and makeup"` and the sandbags disappear. Calls for the whole crew still come through.
+
+**It answers in other languages.** Add `--lang es`, `fr` or `it` for Spanish, French or Italian. The calls still have to be in English, and a word it can't translate stays in English. No native speaker has checked these yet, so [tell us](CONTRIBUTING.md) what sounds wrong.
+
+**It knows British calls too.** "Turn over" is rolling, "unit base" is base camp and "lunch at half one" is 1:30.
 
 Use your own crew with `--crew "Dev,Mina" --cast "Nora,Elias"`.
 

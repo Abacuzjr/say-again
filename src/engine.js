@@ -53,11 +53,20 @@ const garbled = o => {
   return LOOSE.test(place) || place.split(' ').length > 5 || (o.kind === 'item' && (!what || LOOSE.test(what) || what.split(' ').length > 7 || /^(?:to|for|with|by|from) /.test(what)));
 };
 
+const BRITISH = [
+  [/\b(?:the )?unit base\b/gi, 'base camp'], [/\b(?:the )?(?:[Ss]upporting artists?|SAs)\b/g, 'background'], [/\b(?:the )?crafties\b/gi, 'crafty'], [/\bcostume(?= (?:needs?|to|is|are|wants?)\b)|\b(?<=(?:to|in|at|with) )costume\b(?! \w)/gi, 'wardrobe'],
+  [/\ba spark\b/gi, 'an electrician'], [/\b(?:the )?sparks\b/gi, 'electric'], [/\b(?:can|could) a runner\b/gi, 'can someone'], [/\brunner(s?)\b/gi, 'PA$1'],
+  [/^(?:and |okay,? )?(?:we're |we are )?turn(?:ing)?(?: |-)?over[.! ]*$/i, 'rolling'], [/^(?:we're |we are )turning[.! ]*$/i, 'rolling'], [/^stand by to (?:shoot|turn over)\b/i, 'stand by to roll'],
+  [/\b(at|to|until|is) half (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)\b/gi, '$1 $2 thirty'], [/\b(?:going to|popping to|on|in) the loo\b/gi, '10-1'],
+];
+
 const NOTHING = [{ op: 'none' }];
 
 /** Turn one radio call into a list of ops. */
 export function parse(text, speaker = 'You', ctx = {}) {
   const names = (ctx.names || []).map(n => n.toLowerCase().trim()).filter(Boolean);
+  // How it's said in Britain, Australia and Canada.
+  for (const [r, us] of BRITISH) text = text.replace(r, us);
   text = text.replace(/\b(?:the |our )?(?:actors|cast)\b(?! (?:list|number|trailer|tent|is on the))/gi, 'first team').replace(/\b(?:the |our )?(?:extras|bg)\b/gi, 'background').replace(/\b(?:the |our )?stand[- ]ins\b/gi, 'second team');
   // "Background, we need you on set."
   text = text.replace(/\b(first team|second team|background), (?!thank)(.*?)\b(?<!thank )you\b/gi, '$2$1');

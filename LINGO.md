@@ -1,8 +1,8 @@
 # Set radio dictionary
 
-216 things you'll hear on a film set, in plain English.
+222 things you'll hear on a film set, in plain English.
 
-[Rolling the camera](#rolling-the-camera) | [Talking on the radio](#talking-on-the-radio) | [People](#people) | [Places](#places) | [Time and food](#time-and-food) | [The call sheet](#the-call-sheet) | [Watch out](#watch-out) | [Gear](#gear)
+[Rolling the camera](#rolling-the-camera) | [Talking on the radio](#talking-on-the-radio) | [People](#people) | [Places](#places) | [Time and food](#time-and-food) | [The call sheet](#the-call-sheet) | [Watch out](#watch-out) | [Outside the US](#outside-the-us) | [Gear](#gear)
 
 Sets in different cities say things differently. Something wrong or missing? [Tell us](CONTRIBUTING.md), no code needed.
 
@@ -223,6 +223,17 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Safety meeting** | Everyone hears what's dangerous today. Don't skip it. |
 | **Picture car** | A car that's in the movie. Don't lean on it or move it. |
 | **Breakaway** | A prop made to break, like a fake bottle. Don't touch it. |
+
+## Outside the US
+
+| You hear | It means |
+| --- | --- |
+| **Turn over** | British for roll. The camera is about to record. |
+| **Unit base** | British for base camp. The trailers, food and parking. |
+| **Runner** | British for PA. |
+| **Sparks** | British for the electricians. |
+| **Supporting artist** | British for an extra. |
+| **Half one** | British for 1:30. |
 
 ## Gear
 

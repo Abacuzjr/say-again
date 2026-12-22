@@ -1,17 +1,24 @@
 import { createBoard } from './board.js';
 import { parse } from './engine.js';
-import { STATES, maybe, say, where } from './words.js';
+import en from './words.js';
+import es from './lang/es.js';
+import fr from './lang/fr.js';
+import it from './lang/it.js';
 import { guess } from './maybe.js';
 import { explain, mention, terms } from './lingo.js';
 
+export const LANGS = { en, es, fr, it };
 export const DEPARTMENTS = ['talent', 'hair and makeup', 'wardrobe', 'camera', 'grip', 'electric', 'sound', 'props', 'locations', 'transpo'];
 
 /**
  * Start listening.
  * crew: every name you might hear on the radio. cast: who "first team" means today.
+ * lang: what language to answer in: 'en', 'es', 'fr' or 'it'. The calls themselves have to be in English.
  * department: only return calls for one department, like 'hair and makeup'. Everyone still gets the ones for the whole crew.
  */
-export function sayAgain({ crew = [], cast = [], department = null } = {}) {
+export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' } = {}) {
+  if (!LANGS[lang]) throw new Error(`No language called "${lang}". Try one of: ${Object.entries(LANGS).map(([k, l]) => `${k} (${l.name})`).join(', ')}`);
+  const { states, say, where, maybe } = LANGS[lang];
   if (department && !DEPARTMENTS.includes(department)) throw new Error(`No department called "${department}". Try one of: ${DEPARTMENTS.join(', ')}`);
   const everyone = [...new Set([...crew, ...cast])], board = createBoard(everyone, cast), day = { takes: 0, moves: 0 };
   const strip = (i, status) => ({ id: i.id, status, kind: i.kind, say: say(i), by: i.by || null, minutes: i.mins || null, departments: i.depts });
@@ -19,7 +26,7 @@ export function sayAgain({ crew = [], cast = [], department = null } = {}) {
   let away = null;
   const mark = i => JSON.stringify([say(i), i.by, i.mins ?? null]);
   const snap = () => ({ items: [...board.open], open: new Map(board.open.map(i => [i.id, mark(i)])), done: new Set(board.done.map(i => i.id)), where: JSON.stringify(board.where) });
-  const set = () => board.state && { name: board.state, say: STATES[board.state][0], means: STATES[board.state][1] };
+  const set = () => board.state && { name: board.state, say: states[board.state][0], means: states[board.state][1] };
   const changes = was => {
     const left = new Set([...board.open, ...board.done].map(i => i.id));
     return [
@@ -77,6 +84,5 @@ const talk = (text, names) => {
   if (who && /^go$/i.test(m[1])) return { term: 'Go for ' + who, means: `${who} is listening. Go ahead.` };
   return who && is(m[1]) ? { term: `${is(m[1])} for ${who}`, means: `${is(m[1])} is calling ${who}.` } : null;
 };
-export { quiz } from './practice.js';
 export { draw } from './screen.js';
 export { explain, terms };
