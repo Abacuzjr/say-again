@@ -17,7 +17,7 @@ Step away, come back, and it tells you only what changed. The board reads in Eng
 
 ## Try it
 
-Open the site and press **Play the day** to run a made up shoot day. Type or say your own call to see what it does with it. **Use a blank board** starts an empty one with your own crew names.
+Open [say-again-dun.vercel.app](https://say-again-dun.vercel.app) and press **Play the day** to run a made up shoot day. Type or say your own call to see what it does with it. **Use a blank board** starts an empty one with your own crew names.
 
 To run it yourself you need [Node](https://nodejs.org):
 
