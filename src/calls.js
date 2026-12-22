@@ -10,12 +10,22 @@ const min = '(?: min(?:ute)?s?)?';
 const re = (...x) => new RegExp(`^${x.join('')}$`);
 
 // Emergencies come before everything, and work even when the call is a question or says "not".
-export function urgent(s, clean) {
+export function urgent(s, clean, person) {
   let m;
   const alert = (what, place) => [{ op: 'add', key: 'a:' + what, kind: 'alert', what, place: place ? clean(place) : null }];
   if (/\bfalse alarm\b/.test(s)) return ['medic', 'fire', 'power'].map(k => ({ op: 'clear', key: 'a:' + k }));
   if (m = s.match(/\b(?:bleeding|unconscious|passed out|fainted|collapsed|seizure|not breathing|can't breathe|isn't breathing|ambulance|nine one one|911|having a heart attack|went down hard|just fell|fell (?:off|down|from))\b(?:.*?\b(?:by|at|near|on|in) (.+))?/)) return alert('medic', m[1]);
+  // "Elias twisted his ankle." "Nora's not feeling well." "Can I get a medic for Elias?"
+  if ((m = s.match(/^(.+?)(?: just|'s| is| has)? (?:twisted|sprained|broke|broken|cut|burned|hit|hurt|rolled|banged) (?:his|her|their) (?:\w+ )?(?:ankle|knee|wrist|arm|leg|hand|finger|head|foot|back|shoulder|elbow|toe|neck|face|eye|nose)\b/) || s.match(/^(.+?)(?:'s| is|'re| are)? (?:not feeling (?:well|good|great)|feeling (?:sick|dizzy|faint|lightheaded)|dizzy|throwing up|having (?:chest pain|trouble breathing|an allergic reaction)|overheated|dehydrated)$/) || s.match(/\bmedic (?:for|to look at|to check on) (.+)$/)) && !/^(i|you)$/.test(m[1])) { const who = person(m[1]); return [{ op: 'add', key: 'a:medic', kind: 'alert', what: 'medic', place: null, who }]; }
+  if (/^(?:is there|do we have|where(?:'s| is)|can (?:i|we|you|someone) (?:get|find|call)) (?:a |the |our )?medic\b/.test(s)) return alert('medic', (s.match(/\b(?:at|by|near|on|to) (.+)$/) || [])[1]);
   if (!/fire (?:watch|in the hole|marshal|safety|lane|exit|truck|extinguisher|pit|drill)|\bfire(?:d|place)\b/.test(s) && (m = s.match(/^(?:there(?:'s| is) |we have |we've got |i see |i smell )?(?:an? |some )?(?:fire|smoke)(?: (?:on|in|at|by|near|coming from) (.+))?$/))) return alert('fire', m[1]);
+  // "Gun on set." "Somebody spilled coffee in the hallway." "Lightning."
+  if (/^(?:we have |there's |heads up )?(?:an? )?(?:cold |hot |prop |live )?(?:gun|weapon|firearm)s? (?:is |are )?(?:on|coming to|walking to|heading to) set$|^(?:gun|weapon)s? out$/.test(s)) return alert('gun', 'set');
+  if (/^(?:the )?(?:gun|weapon|firearm)s? (?:is |are )?(?:clear|safe|locked up|off set|secured)$/.test(s)) return [{ op: 'clear', key: 'a:gun' }];
+  if (m = s.match(/^(?:someone|somebody|i|we|there's|there is)(?: just)? (?:spilled|dropped|a) (?:some |a )?(?:.*?)(?:spill|spilled|water|coffee|soda|glass|juice|oil)(?:.*?) (?:in|on|at|by|near) (.+)$/)) return alert(/glass/.test(s) ? 'glass' : 'wet floor', m[1]);
+  if (/^(?:we have |there's |heads up )?lightning\b/.test(s)) return alert('lightning');
+  if (/^(?:the )?(?:police|cops|security|fire marshal|inspector)(?: is| are|'s|'re)? (?:here|on set|outside|at .+)$/.test(s)) return alert('police');
+  if (m = s.match(/^(?:there(?:'s| is) )?(?:an? |the )?(car|truck|van|cart|someone|somebody) (?:is )?blocking (.+)$/)) return alert('blocked', m[2]);
   if (/^(?:the )?fire(?: is|'s) out$/.test(s)) return [{ op: 'clear', key: 'a:fire' }];
   if (/^(?:we )?(?:just )?lost power\b|^(?:the )?(?:power|genny|generator)(?: is|'s)? (?:out|down|dead)\b/.test(s)) return alert('power');
   if (/^(?:the )?(?:power|genny|generator)(?: is|'s) (?:back|on|up)\b/.test(s)) return [{ op: 'clear', key: 'a:power' }];
@@ -28,6 +38,7 @@ const R = {
   inShot: /^(?:there(?:'s| is| are)|we(?:'ve| have)(?: got)?|we got|i see) (?:an? |some )?(.+?)(?: (?:walking|coming|driving|standing|parked|running))? (?:in|into|through) (?:the |our |my )?(?:shot|frame)$/,
   coming: /^(cars?|trucks?|bus|bikes?|trains?|vehicles?) coming(?: through)?$/,
   through: /^(?:there(?:'s| is)|we(?:'ve| have)(?: got)?|we got|got) (?:an? )?(car|truck|bus|bike|train|cart|vehicle|cars) (?:coming|passing|going|driving)(?: (?:through|by|up|down))?$/,
+  warning: /^(?:this is (?:a |your |the ))?(\d+) minutes? warning (?:for|to|till|until) (lunch|dinner|wrap|rolling|picture)$/,
   until: /^(?:we(?:'re| are) )?(?:about )?(\d+) minutes? (?:to|till|until|from|away from|out from) (lunch|dinner|wrap|rolling|picture|picture's up|camera|last looks)$/,
   soon: /^(?:that's )?(?:pictures?(?:'s| is)? up|we(?:'re| are) rolling|rolling|we roll)$/,
   watchDoor: re(ASK, `(?:watch|clear|cover|close|sit on|stand at|get on) (?:the )?(${DOORS})`),
@@ -41,10 +52,10 @@ const R = {
   pushWho: re("(?:push(?:ing)? )?(.+?)(?:'s) (call time|call|pickup) (?:is |has been |got |was |just )*(?:pushed )?(?:back |by )*(\\d+) minutes?"),
   push1: re("(?:we(?:'re| are) )?push(?:ing)? (lunch|dinner|wrap|call time|call|rehearsal) (?:back |by )*(\\d+) minutes?"),
   push2: re('(?:the )?(lunch|dinner|wrap|call time|crew call|call|rehearsal) (?:is |has been |got |was |just )*pushed (?:back |by )*(\\d+) minutes?'),
-  lock: re("(?:can (?:i|we|you|someone|somebody) (?:get |have )?(?:a |someone to )?|(?:i |we )?need (?:a |someone to )?)?(?:lock ?(?:up|down|off)(?: at| on| by)?|hold) (?!it\\b|up\\b|for\\b|on\\b|that\\b|the work\\b|the roll\\b)(.+)"),
+  lock: re("(?:can (?:i|we|you|someone|somebody) (?:get |have )?(?:a |someone to )?|(?:i |we )?need (?:a |someone to )?)?(?:lock ?(?:up|down|off)(?: at| on| by)?|hold) (?!it\\b|up\\b|for\\b|on\\b|that\\b|the work\\b|the roll\\b|is\\b)(.+)"),
   open1: re(`(?:release|open up|open|unlock) (?:the )?(${DOORS})`),
   open2: re(`(?:the )?(${DOORS})${IS}? (?:open|clear|released)`),
-  power1: re(ASK, '(?:get |turn |switch )(?:the )?(.+?) (back on|on|off)'),
+  power1: re(ASK, '(?:get |turn |switch )(?:the )?(.+?) (back on|on|off)(?: (?:in|at|by|on) (.+))?'),
   power2: re(ASK, '(?:kill|turn off|switch off|shut off) (?:the )?(.+)'),
   power3: re(ASK, 'turn on (?:the )?(.+)'),
   powered: re(`(?:the )?(.+?)${IS} (?:back )?(?:on|off)`),
@@ -103,7 +114,7 @@ export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, 
   if (/^(?:shot|frame)(?: is|'s)? clear$/.test(s)) return [{ op: 'clear', key: 'a:shot' }];
 
   // "Five minutes to lunch." "Picture's up in 2." "We're back in five." "Lunch is pushed 30 minutes."
-  if (m = s.match(R.until)) return time(/roll|pict|cam/.test(m[2]) ? 'rolling' : m[2], { mins: +m[1] });
+  if (m = s.match(R.until) || s.match(R.warning)) return time(/roll|pict|cam/.test(m[2]) ? 'rolling' : m[2], { mins: +m[1] });
   if (mins && R.soon.test(s)) return time('rolling', { mins });
   if (mins && /^(?:we(?:'re| are) )?back$/.test(s)) return time('back in', { mins });
   if (m = s.match(R.push1) || s.match(R.push2)) return time(m[1].replace(/^(crew )?call$/, 'call time'), { push: +m[2] });
@@ -125,12 +136,13 @@ export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, 
 
   // "Kill the AC." "Can we get the AC back on?" "AC is off."
   const power = (what, on) => person(what) || /^(it|that|cut)$/.test(what) ? null : add({ key: 'o:' + clean(what), kind: 'power', what: pretty(clean(what)), on });
-  if ((m = s.match(R.power1)) && (w = power(m[1], m[2] !== 'off'))) return w;
+  if ((m = s.match(R.power1)) && (w = power(m[1], m[2] !== 'off'))) { if (m[3]) w[0].place = clean(m[3]); return w; }
   if ((m = s.match(R.power2)) && (w = power(m[1], false))) return w;
   if ((m = s.match(R.power3)) && (w = power(m[1], true))) return w;
   if (m = s.match(R.powered)) return [{ op: 'clear', key: 'o:' + clean(m[1]) }];
 
   // "We're out of coffee at crafty."
+  if (m = s.match(/^(?:the )?(.+?)(?: is|'s) (?:all )?(?:out of|low on) (.+)$/)) return [thing('more ' + clean(m[2]), { place: at(m[1]) })];
   if (m = s.match(R.outOf)) return [thing('more ' + clean(m[1]), { place: m[2] ? at(m[2]) : 'set' })];
 
   // "Spin that." "Knock on Nora's trailer." "Give Nora a five minute warning." "Let Nora know we're close." "Cover me."

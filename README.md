@@ -63,9 +63,13 @@ It hears two things:
 
 **It speaks Spanish.** Add `--lang es` and the board comes back in Spanish.
 
-## The set radio dictionary
+## New to set?
 
-**[More than 200 things you'll hear on set, in plain English.](LINGO.md)** Martini, Abby, 10-1, stinger, bogey, honeywagon. If you're new to set, start there. You don't need the tool to use it.
+You don't need the tool for these.
+
+* **[The set radio dictionary](LINGO.md).** More than 280 things you'll hear, in plain English.
+* **[How to talk on the radio](RADIO.md).** What to say, when to say it, and when to stay quiet.
+* **[The pocket card](docs/pocket-card.pdf).** The ones to learn first, on one page. Print it and fold it.
 
 ## Listen to a recording (experimental)
 
@@ -125,9 +129,9 @@ Start a line with a name, like `Rosa: Rolling`, to say who's talking.
 
 ## How it works
 
-Reading the calls takes plain rules, no AI. It's instant and free, and the rules live in [`src/calls.js`](src/calls.js) and [`src/engine.js`](src/engine.js). Only the listening part uses a speech model.
+Reading the calls takes plain rules, no AI. It's instant and free, and the rules live in [`src/calls.js`](src/calls.js), [`src/actors.js`](src/actors.js) and [`src/engine.js`](src/engine.js). Only the listening part uses a speech model.
 
-The catch is that it only knows the calls it's been taught. In a test of 60 typed calls it had never seen, it got about 44. Most of the ones it missed got added. More than 200 calls are now [checked on every change](test/calls.txt).
+The catch is that it only knows the calls it's been taught. People say the same thing a hundred ways. In the last test, 48 typed calls it had never seen, it got 23 right. Most of the ones it missed got added, and more than 370 calls are now [checked on every change](test/calls.txt).
 
 ## What it can't do yet
 

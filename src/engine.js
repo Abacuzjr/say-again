@@ -1,6 +1,7 @@
 // Turns film set radio calls into board updates. No AI, no network, no dependencies.
 // parse(text, speaker, ctx) returns a list of ops. createBoard() applies them.
 
+import { actors } from './actors.js';
 import { everyday, urgent } from './calls.js';
 
 const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30 };
@@ -22,18 +23,18 @@ const PRONOUN = /^(her|him|them|she|he|they)$/;
 
 // States of the set. If a call names two, the last one said wins.
 const STATES = [
-  [/\bpictures?(?:'s| is)? up\b|^quiet\b|\bstand by to roll\b|\babout to roll\b|^rolling soon\b/, 'up'], [/^(background )?action$/, 'action'], [/\b(break|breaking|broken) for lunch$/, 'lunch'], [/^hold(ing)?\b(?! on\b)|^wait for (it|my cue|the cue)$/, 'hold'], [/\broll (sound|camera)\b/, 'rolling'], [/^(?:we(?:'re| are)|all) clear\b/, 'clear'], [/\blunch is up\b/, 'lunch'],
+  [/\bpictures?(?:'s| is)? up\b|^quiet\b|\bstand by to roll\b|\babout to roll\b|^going for a take$|^rolling soon\b/, 'up'], [/^(background )?action$/, 'action'], [/\b(break|breaking|broken) for lunch$/, 'lunch'], [/^(?:everybody |everyone |nobody |no one )(?:stay put|hold|freeze|hold still|moves?|leaves?)(?: yet)?$|^stay put$|^hold(ing)?\b(?! on\b| (?:is|has|needs)\b)|^wait for (it|my cue|the cue)$/, 'hold'], [/\broll (sound|camera)\b/, 'rolling'], [/^(?:we(?:'re| are)|all) clear\b/, 'clear'], [/\blunch is up\b/, 'lunch'],
   [/\b(martini)\b/, 'martini'], [/\babby( singer)?\b/, 'abby'], [/\b(that'?s|it'?s) a wrap\b|\bwe(?:'re| are) wrapped$/, 'wrap'],
-  [/\b(check|checking) the gate\b/, 'gate'], [/\bgate(?: is|'s) (good|clean|clear)\b/, 'moving'], [/\b(last looks|final checks)\b/, 'lastlooks'], [/\block it up\b/, 'locked'],
+  [/\b(check|checking) the gate\b/, 'gate'], [/\bgate(?: is|'s) (good|clean|clear)\b/, 'moving'], [/\b(last looks|final checks|final touches|last touches)\b/, 'lastlooks'], [/\block it up\b/, 'locked'],
   [/\b(we'?re |we are )?(rolling|speeding)\b(?! over| soon| in )/, 'rolling'], [/^(and )?cut(ting)?\b|\bthat'?s a cut\b/, 'cut'],
-  [/\b(back to one|reset(ting)?|going again|first positions|one more take|same thing one more time)\b|^(and )?one more( time)?( for safety)?$/, 'reset'],
-  [/^(sound )?speeds?$/, 'rolling'], [/\bturn(ing|ed)? around( on .+)?$/, 'turn'], [/^(private |blocking |marking )?rehearsal(?:'s| is)? up$|^(private|blocking|marking) rehearsal$/, 'rehearsal'],
-  [/^(this is a |we(?:'re| are) a )?closed set\b/, 'closed'], [/\blunch (has been|is) called$|\bon (a )?\d+ minutes? lunch$/, 'lunch'], [/\bmoving on\b|\bnew deal\b/, 'moving'],
-  [/\bthat'?s lunch\b|\bwe(?:'re| are) (at|on) lunch\b/, 'lunch'], [/^(and )?(we|everybody|everyone)(?:'re|'s| are| is) back\b/, 'back'],
+  [/\b(back to one|reset(ting)?|going again|first positions|one more take|same thing one more time)\b|^(and )?(?:one|1) more( time)?( for safety)?$/, 'reset'],
+  [/^(sound )?speeds?$|^roll it$/, 'rolling'], [/^we(?:'re| are) (?:all )?locked( up)?$|^lock ?ups? (?:is|are|'s) (?:set|good|in place)$/, 'locked'], [/\b(?:relight|relighting|resetting lights)\b/, 'relight'], [/^(?:we(?:'re| are) )?(?:resuming|starting back up)$/, 'back'], [/\bturn(ing|ed)? around( on .+)?$/, 'turn'], [/^(private |blocking |marking )?rehearsal(?:'s| is)? up$|^(private|blocking|marking) rehearsal$/, 'rehearsal'],
+  [/^(this is a |we(?:'re| are) a )?closed set\b|^(?:we need |can we have )the room$|^(?:only )?essential (?:crew|personnel) only|^only essential (?:crew|personnel)|^clear the set$|^(?:everybody|everyone) off (?:the )?set$/, 'closed'], [/\blunch (has been|is) called$|\bon (a )?\d+ minutes? lunch$/, 'lunch'], [/\bmoving on\b|\bnew deal\b/, 'moving'],
+  [/\bthat'?s lunch\b|\bwe(?:'re| are) (at|on) lunch\b/, 'lunch'], [/^(and )?(we|everybody|everyone|company|the company|crew)(?:'re|'s| are| is) back\b/, 'back'],
 ];
 
 const TIME = '(\\d{1,2}(?::\\d{2})?\\s*(?:am|pm|a\\.m\\.|p\\.m\\.)?)';
-const SCHED = '(lunch|dinner|second meal|last man|call time|crew call|call|wrap|pickup|stunt rehearsal|rehearsal|safety meeting|company move|grace)';
+const SCHED = '(first shot|lunch|dinner|second meal|last man|call time|crew call|call|wrap|pickup|stunt rehearsal|rehearsal|safety meeting|company move|grace)';
 
 const clean = s => s.replace(/^(the|an?|some|her|his|their|my)\s+/, '').replace(/\b(please|real quick|right now|asap|over|now)\b/g, '').replace(/\s+/g, ' ').replace(/[,.!?\s]+$/, '').trim();
 const cleanTime = t => t.replace(/\./g, '').replace(/\s+/g, ' ').trim().toUpperCase();
@@ -43,11 +44,11 @@ export function splitCalls(text) {
 }
 function pieces(text) {
   return text
-    .replace(/[’‘]/g, "'").replace(/(?<=\w)-(?=minutes?\b)/gi, ' ').replace(/\bmake up\b(?! (?:for|the|your))/gi, 'makeup').replace(/\b(lunch) (?=back (?:in )?at \d)/gi, '$1. ')
+    .replace(/[’‘]/g, "'").replace(/(?<=\w)-(?=minutes?\b)/gi, ' ').replace(/\bstand in(?=s?\b(?! for))/gi, 'stand-in').replace(/, (?=(?:first|second) team\b)/gi, '. ').replace(/\bmake up\b(?! (?:for|the|your))/gi, 'makeup').replace(/\b(lunch) (?=back (?:in )?at \d)/gi, '$1. ')
     .replace(/\s+(?=(?:hair|makeup|wardrobe|camera|props|sound|grip) (?:needs?|wants?)\b)/gi, '. ')
     .replace(/\b(cut|good|clean)\s+(?=going again|moving on|back to one|reset|check)/gi, '$1. ')
     .replace(/\s+(?=(?:walking|flying|bringing|sending|driving) (?:her|him|them) (?:to|in|over)\b)/gi, '. ')
-    .split(/(?<=[.?!;])\s+|,?\s+(?:and|but|also)\s+(?=(?:i|i'm|we|we're|she|he|they|lunch|dinner|call|wrap|tell|let|bring|take|send|get|grab|need|have)\b)|,\s+(?=(?:rolling|moving on|back to one|going again|check the gate|checking the gate)\b)|(?<=\S \S+),\s+(?=\S+ (?:is|has) (?:with )?(?:her|him|them)\b)|(?<=\S \S+),\s+(?=(?:tell|let|bring|take|bringing|heading|walking|she|he|they|we|someone|somebody|i|cut|hold|back in|back at|need|can|send|get)\b)/i)
+    .split(/(?<=[.?!;])\s+|,?\s+(?:and|but|also)\s+(?=(?:i|i'm|we|we're|she|he|they|lunch|dinner|call|wrap|tell|let|bring|take|send|get|grab|need|have)\b)|,\s+(?=(?:rolling|moving on|back to one|going again|check the gate|checking the gate)\b)|(?<=\S \S+),\s+(?=\S+ (?:is|has) (?:with )?(?:her|him|them)\b)|(?<=\S \S+),\s+(?=(?:tell|let|bring|take|bringing|heading|walking|she|he|they|we|someone|somebody|i|cut|hold|back in|back at|need|can|send|get|give|cover|everyone inside|breakfast|(?:\d+|two|three|five|ten|fifteen|twenty) minutes? to)\b)/i)
     .map(s => s.trim()).filter(s => /[^.?!;,\s]/.test(s));
 }
 
@@ -73,13 +74,15 @@ export function parse(text, speaker = 'You', ctx = {}) {
 
   for (const piece of pieces(text)) {
     const asks = /\?[.!?]*$/.test(piece), raw = piece.replace(/[.?!;,]+$/, '').trim();
-    let s = raw.toLowerCase().replace(/\b(a )?half (an |a )?hour\b/g, '30 minutes').replace(/\b(an|one) hour\b/g, '60 minutes').replace(new RegExp(`\\b(${Object.keys(NUM).join('|')})\\b(?= (?:more )?(?:min|mins|minutes?)\\b| more (?:with|on|for)\\b| more (?:min|mins|minutes?)\\b| out$)|(?<=\\bneeds? )(?:${Object.keys(NUM).join('|')})$|(?<=\\b(?:in|her|his|their) )(?:${Object.keys(NUM).join('|')})$`, 'g'), w => NUM[w]);
+    let s = raw.toLowerCase().replace(/\b(a )?half (an |a )?hour\b/g, '30 minutes').replace(/\b(an|one) hour\b/g, '60 minutes').replace(new RegExp(`\\b(${Object.keys(NUM).join('|')})\\b(?= (?:more )?(?:min|mins|minutes?)\\b| more (?:with|on|for)\\b| more (?:min|mins|minutes?)\\b| out\\b(?! of)| away\\b| more in the chair)|(?<=\\bneeds? )(?:${Object.keys(NUM).join('|')})$|(?<=\\b(?:in|her|his|their|him|them|us) )(?:${Object.keys(NUM).join('|')})$`, 'g'), w => NUM[w]);
     s = s.replace(/\bten[ -]one\b/g, '10-1').replace(/\bo'clock\b/g, '').replace(/\s+/g, ' ')
-      .replace(/^(heads up|hey|ok|okay|alright|guys|good morning everybody|careful everybody|careful|let's|please)[, ]+/, '').replace(/^can (?:i|we) (?:get|have) (hair and makeup|hair|makeup|wardrobe|props|grips?|electric|sound|camera|transpo|locations|catering|crafty) to /, '$1 ')
-      .replace(/[, ]+(please|real quick|right now|(?:great|good) (?:day|job|work)(?:,? (?:everybody|everyone))?|for the day|for today|everybody|everyone|guys|thank you|thanks)$/, '').trim();
+      .replace(/^(heads up|hey|ok|okay|alright|guys|good morning everybody|careful everybody|careful|let's|please|morning everyone|morning|goodnight everybody|goodnight|okay everybody)[, ]+/, '').replace(/^can (?:i|we) (?:get|have) (hair and makeup|hair|makeup|wardrobe|props|grips?|electric|sound|camera|transpo|locations|catering|crafty) to /, '$1 ')
+      .replace(/[, ]+(please|real quick|right now|(?:great|good) (?:day|job|work)(?:,? (?:everybody|everyone))?|for the day|for today|before we (?:roll|shoot|start|go)|between takes|everybody|everyone|guys|thank you|thanks)$/, '').trim();
     const tomorrow = /\btomorrow\b/.test(s); s = s.replace(/ tomorrow$/, '');
     // "Pete, tell catering": drop the name being called.
     const called = s.match(new RegExp(`^(${names.map(esc).join('|') || '~'}), `));
+    // "Base camp, send Nora": the first part is who should act.
+    s = s.replace(/^(?:hey )?(?:heads up )?(?:base camp|transpo|locations|wardrobe|props|video village|everybody|everyone|first team)(?: pa)?, (?=\S+ \S)/, '');
     const toWho = called ? cap(called[1]) : null;
     if (called) s = s.slice(called[0].length);
     let acked = false;
@@ -87,9 +90,10 @@ export function parse(text, speaker = 'You', ctx = {}) {
     if (!s) { ops.push({ op: 'none' }); continue; }
     // "Lunch is at one thirty" becomes 1:30.
     s = s.replace(new RegExp(`(?<=\\b(?:at|(?<!back )to|until|now|is) )(${HOURS})(?:[ -](${Object.keys(PAST).join('|')}))?$`), (_, h, p) => NUM[h] + (p ? ':' + PAST[p] : ''));
-    const always = urgent(s, clean); if (always) { ops.push(...always); continue; }
+    s = s.replace(/ for (?:one|1) more(?: take| time)?$/, '').replace(/ more in the chair$/, ' more minutes');
+    const always = urgent(s, clean, person); if (always) { ops.push(...always); continue; }
     // "Are we rolling?" and "we're not rolling" don't mean rolling.
-    if (/\b(not|don't|do not|isn't|aren't|hasn't|haven't|didn't|never|can't)\b/.test(s) || (asks && /^(is|are|did|do|does|was|were|have|has (?!any)|am|should|when)\b/.test(s))) { ops.push({ op: 'none', no: true }); continue; }
+    if (/\b(not|don't(?! let )|do not|isn't|aren't|hasn't|haven't|didn't|never|can't)\b/.test(s) || (asks && /^(is|are|did|do|does|was|were|have|has (?!any)|am|should|when)\b/.test(s))) { ops.push({ op: 'none', no: true }); continue; }
     let mins = s.match(/\bin (\d+)(?: min(?:ute)?s?)?$/), m;
     if (mins) { s = s.slice(0, mins.index).trim(); mins = +mins[1]; } else mins = undefined;
 
@@ -101,7 +105,8 @@ export function parse(text, speaker = 'You', ctx = {}) {
     if (/^(strike that|scratch that|never ?mind|disregard)( that)?(,.*)?$/.test(s)) { ops.push({ op: 'drop' }); continue; }
     if (m = s.match(/^(?:can we |please )?(?:(cancel)|86|lose|strike) (.+)$/)) { const again = !m[1], w = person(m[2]); m = [m[0], m[2]]; ops.push({ op: 'drop', ...(again && !w ? { otherwise: { key: 'x:' + clean(m[1]), kind: 'strike', what: pretty(clean(m[1])) } } : {}), key: w ? 'p:' + w.toLowerCase() : (/^(lunch|dinner|rehearsal)$/.test(clean(m[1])) ? 's:' : 't:') + clean(m[1]) }); continue; }
 
-    const found = everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, last: () => ctx.last, person, at, clean, pretty, move, thing, TIME, cleanTime });
+    const help = { mins, asks, tomorrow, acked, speaker, toWho, last: () => ctx.last, person, at, clean, pretty, move, thing, TIME, cleanTime };
+    const found = actors(s, raw, help) || everyday(s, raw, help);
     if (found) { ops.push(...found); continue; }
 
     // 2. Things that are finished.
@@ -169,7 +174,9 @@ export function parse(text, speaker = 'You', ctx = {}) {
 const later = (t, mins) => { const [, h, m = 0, half] = t.match(/^(\d+)(?::(\d+))?(?: ([AP]M))?$/) || []; if (!h) return t; const all = +h * 60 + +m + mins; return `${(Math.floor(all / 60) - 1) % 12 + 1}:${String(all % 60).padStart(2, '0')}${half ? ' ' + half : ''}`.replace(':00', ''); };
 export function deptsFor(it) {
   if (it.kind === 'lock') return ['locations'];
-  if (it.kind === 'spin') return ['all'];
+  if (it.kind === 'left' || it.kind === 'pace' || it.key === 'j:phones' || it.kind === 'spin' || it.kind === 'scene' || it.kind === 'wait') return ['all'];
+  if (it.kind === 'mic') return ['sound', 'talent'];
+  if (it.kind === 'fetch') return ['transpo', 'talent'];
   const d = new Set(it.who && it.kind !== 'time' ? ['talent'] : []);
   if (it.by && it.by !== it.who) for (const [re, dep] of PLACE_DEPT) if (re.test(it.by)) d.add(dep);
   const hay = [it.what, it.place, it.kind === 'delay' || it.kind === 'ask' ? it.who : ''].filter(Boolean).join(' ');
@@ -193,7 +200,7 @@ export function createBoard(names = [], cast = []) {
       if (o.op === 'where') {
         const who = o.who === 'first team' && cast.length ? cast : [o.who];
         for (const w of who) {
-          if (o.place === null && !o.moving && !o.ready) delete b.where[w]; else b.where[w] = { place: o.place || (o.ready && b.where[w]?.place) || null, moving: !!o.moving, ...(o.ready ? { ready: true } : {}), at };
+          if (o.place === null && !o.moving && !o.ready) delete b.where[w]; else b.where[w] = { place: o.place || (o.ready && b.where[w]?.place) || null, moving: !!o.moving, ...(o.doing ? { doing: true } : {}), ...(o.ready ? { ready: true } : {}), at };
           if (!o.moving && !o.ready) { sweep('s:pickup:' + w.toLowerCase(), at); sweep('e:' + w.toLowerCase(), at); if (o.place === 'set') sweep('d:' + w.toLowerCase(), at); }
         }
         for (const w of who) sweep('q:' + w.toLowerCase(), at);
@@ -220,6 +227,7 @@ export function createBoard(names = [], cast = []) {
         const i = find(o.key || lastKey);
         if (i >= 0 && b.open[i].kind !== 'time') { b.open[i].by = o.by; b.open[i].taken = true; changed = true; }
       }
+      if (o.op === 'with' && o.key === undefined && !b.open.some(x => x.key === 'p:' + o.who.toLowerCase())) { b.where[o.who] = { ...(b.where[o.who] || { place: null, moving: false }), by: o.by, at }; changed = true; }
       if (o.op === 'drop') { const i = find(o.key || lastKey); if (i >= 0) { b.open.splice(i, 1); changed = true; } else if (o.otherwise) { b.open.unshift({ id: ++id, ...o.otherwise, heard: text, from: speaker, t: at, at0: at, depts: ['grip', 'props'] }); lastKey = o.otherwise.key; changed = true; } }
       if (o.op === 'clear') {
         let i = find(o.key); if (o.place && i >= 0 && b.open[i].place !== o.place) i = -1;
@@ -232,6 +240,8 @@ export function createBoard(names = [], cast = []) {
     if (b.state === 'lunch' && ops.some(o => o.state === 'lunch')) sweep('s:lunch', at);
     if (ops.some(o => o.state === 'back')) sweep('s:back in', at);
     if (ops.some(o => ['rolling', 'up'].includes(o.state))) sweep('s:rolling', at);
+    if (ops.some(o => o.state === 'rolling')) sweep('z:wait', at);
+    if (ops.some(o => o.op === 'where' && o.place === 'set')) for (const o of ops) if (o.who) { sweep('z:wait', at); sweep('g:' + o.who.toLowerCase(), at); }
     if (ops.some(o => o.state === 'rehearsal')) sweep('s:rehearsal', at);
     b.log.unshift({ id: ++id, text, speaker, at, changed });
     return { ops, changed };
