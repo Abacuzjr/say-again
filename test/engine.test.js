@@ -106,7 +106,7 @@ test('the day in numbers', () => {
 
 
 
-const lines = readFileSync(new URL('./calls.txt', import.meta.url), 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#'));
+const lines = readFileSync(new URL('./calls.txt', import.meta.url), 'utf8').split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'));
 const answer = call => {
   const r = sayAgain({ crew: ['Rosa', 'Dev', 'Mina', 'Gus'], cast: ['Nora', 'Elias'] }); r.hear('Take Nora to hair'); r.hear('I need the jacket on set');
   const x = r.hear(call, { speaker: 'Ty' }), status = { done: 'Done: ', dropped: 'Never mind: ' };
