@@ -106,7 +106,7 @@ function stripFor(i) {
   li.append(el('time', '', i.t));
   const body = el('div', 'body'); body.append(el('p', 'what', L().item(i)));
   const meta = el('p', 'meta');
-  if (i.mins && i.kind !== 'delay') { meta.append(el('span', 'due', `${T('by')[0].toUpperCase() + T('by').slice(1)} ${addMin(i.t, i.mins)}. `)); }
+  if (i.mins && !['delay', 'time', 'eta'].includes(i.kind)) { meta.append(el('span', 'due', `${T('by')[0].toUpperCase() + T('by').slice(1)} ${addMin(i.t, i.mins)}. `)); }
   const m = metaOf(i); if (m.length) meta.append(m.join(' '));
   if (meta.childNodes.length) body.append(meta);
   const b = el('button', '', T('markDone')); b.setAttribute('aria-label', `${T('markDone')}: ${L().item(i)}`);

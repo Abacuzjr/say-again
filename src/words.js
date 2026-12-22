@@ -25,6 +25,7 @@ export const LANGS = {
       reset: ['Back to one', 'Same shot again. Everyone to their start.'], lastlooks: ['Last looks', 'Final touch ups before the camera rolls.'],
       locked: ['Locked up', "Don't let anyone through."], moving: ['Moving on', 'That shot is done. Setting up the next one.'], lunch: ['Lunch', 'Everyone is on break.'],
       back: ["We're back", 'Lunch is over.'], abby: ['Abby Singer', 'Second to last shot of the day.'], martini: ['Martini', 'Last shot of the day.'],
+      up: ["Picture's up", 'About to roll. Get quiet.'], hold: ['Holding', 'Stop and wait for the all clear.'], clear: ['All clear', 'You can move again.'],
       gate: ['Checking the gate', 'Making sure the shot is clean before moving on.'], wrap: ["That's a wrap", 'Done for the day.'],
     },
     item(i) {
@@ -33,11 +34,18 @@ export const LANGS = {
       if (i.kind === 'delay') return `${who} needs ${i.mins} more minutes`;
       if (i.kind === 'item') return i.who ? `Get ${who} ${i.art}${i.what} to ${p}` : `Bring ${i.art}${i.what} to ${p}`;
       if (i.kind === 'tell') return `Tell ${i.what}`;
+      if (i.kind === 'release') return `Release ${i.what}`;
+      if (i.kind === 'company') return `Company move${i.place ? ` to ${p}` : ''}`;
+      if (i.kind === 'late') return `${who} is ${i.late} minutes late`;
+      if (i.kind === 'eta') return `${who} arrives in ${i.mins} minutes`;
+      if (i.what === 'medic') return `Medic needed${i.place ? ` ${i.place === 'set' ? 'on' : 'at'} ${p}` : ''}`;
+      if (i.kind === 'time' && !i.at) return `${up(i.what)} in ${i.mins} minutes`;
+      if (i.what === 'grace') return `Grace until ${i.at}`;
       if (i.kind === 'alert') return `${enWhat[i.what] || up(i.what)}${i.place ? `, near ${p}` : ''}`;
       if (i.kind === 'time') { const w = enWhat[i.what] || up(i.what); return `${i.tomorrow ? "Tomorrow's " + w.toLowerCase() : w}${i.who ? ` for ${who}` : ''}${i.moved ? ' moved to' : i.tomorrow ? ' is' : ' at'} ${i.at}`; }
       return i.heard;
     },
-    where: w => w.place === '10-1' ? 'bathroom break' : w.moving ? (w.place ? `on the way to ${enPlace(w.place)}` : 'on the way') : enPlace(w.place),
+    where: w => w.place === '10-1' ? 'bathroom break' : w.place === 'wrapped' ? 'wrapped for the day' : w.moving ? (w.place ? `on the way to ${enPlace(w.place)}` : 'on the way') : enPlace(w.place),
     who: up, dept: up,
     ui: {
       tag: 'Film set radio chatter, turned into a board anyone can catch up on.', play: 'Play the day', pause: 'Pause', next: 'Next call', restart: 'Start over', sound: 'Radio sound',
@@ -54,6 +62,7 @@ export const LANGS = {
       reset: ['Otra vez', 'La misma toma. Todos a su posición inicial.'], lastlooks: ['Últimos retoques', 'Últimos arreglos antes de rodar.'],
       locked: ['Set cerrado', 'No dejes pasar a nadie.'], moving: ['Siguiente toma', 'Listo. Preparando la próxima.'], lunch: ['Almuerzo', 'Todos en descanso.'],
       back: ['Ya volvimos', 'Terminó el almuerzo.'], abby: ['Penúltima toma', 'Falta una más después de esta.'], martini: ['Última toma', 'La última del día.'],
+      up: ['Vamos a rodar', 'Falta poco. Guarda silencio.'], hold: ['En pausa', 'Detente y espera la señal.'], clear: ['Todo libre', 'Ya te puedes mover.'],
       gate: ['Revisando cámara', 'Comprobando que la toma esté limpia.'], wrap: ['Terminamos', 'Fin del día.'],
     },
     item(i) {
@@ -62,11 +71,17 @@ export const LANGS = {
       if (i.kind === 'delay') return `${up(w)} necesita ${i.mins} minutos más`;
       if (i.kind === 'item') return i.who ? `Conseguir ${es(i.what)} para ${w}, ${alEs(i.place)}` : `Llevar ${es(i.what)} ${alEs(i.place)}`;
       if (i.kind === 'tell') return `Avisar a ${es(i.what)}`;
+      if (i.kind === 'release') return `Liberar ${/^los /.test(es(i.what)) ? 'a ' : ''}${es(i.what)}`;
+      if (i.kind === 'company') return `Traslado${i.place ? ` ${alEs(i.place)}` : ' de toda la producción'}`;
+      if (i.kind === 'late') return `${up(w)}: ${i.late} minutos tarde`;
+      if (i.kind === 'eta') return `${up(es(i.who.replace(/^the /, '')))}: llega en ${i.mins} minutos`;
+      if (i.kind === 'time' && !i.at) return `${up(es(i.what))} en ${i.mins} minutos`;
+      if (i.what === 'grace') return `Prórroga hasta ${hourEs(i.at).slice(2)}`;
       if (i.kind === 'alert') return `${up(es(i.what))}${i.place ? `, cerca de ${es(i.place)}`.replace('de el ', 'del ') : ''}`;
       if (i.kind === 'time') return `${up(es(i.what))}${i.who ? ` de ${w}` : ''}${i.tomorrow ? ' de mañana' : ''}${i.moved ? ' cambia' : ''} ${hourEs(i.at)}`.replace('cambia a las', 'cambia para las').replace('cambia a la ', 'cambia para la ');
       return i.heard;
     },
-    where: w => w.place === '10-1' ? 'en el baño' : w.moving ? (w.place ? `en camino ${alEs(w.place)}` : 'en camino') : es(w.place),
+    where: w => w.place === '10-1' ? 'en el baño' : w.place === 'wrapped' ? 'terminó por hoy' : w.moving ? (w.place ? `en camino ${alEs(w.place)}` : 'en camino') : es(w.place),
     who: w => up(es(w)), dept: d => up(d === 'talent' ? 'talento' : es(d)),
     ui: {
       tag: 'La radio de un rodaje, convertida en un tablero para ponerte al día.', play: 'Reproducir el día', pause: 'Pausa', next: 'Siguiente llamada', restart: 'Empezar de nuevo', sound: 'Sonido de radio',

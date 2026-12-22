@@ -48,6 +48,18 @@ test('the demo day plays clean in every language', () => {
 test('languages have the same words', () => {
   for (const k of ['ui', 'states']) assert.deepEqual(Object.keys(LANGS.es[k]).sort(), Object.keys(LANGS.en[k]).sort());
 });
+test('real set talk, one call at a time', () => {
+  const say = { 'Has anyone seen Elias': 'Find Elias', 'Nora wants a coffee': 'Bring a coffee to Nora', 'Need a sandbag at camera': 'Bring a sandbag to camera', 'Hair and makeup to set': 'Bring hair and makeup to set',
+    'Release second team': 'Release second team', 'Lunch in 10': 'Lunch in 10 minutes', "We're pushing lunch to 2 o'clock": 'Lunch moved to 2', 'Crew call is 7 AM tomorrow': "Tomorrow's call time is 7 AM", 'Grace until 1:30': 'Grace until 1:30',
+    'Elias is running 15 minutes late': 'Elias is 15 minutes late', 'Van is 5 out': 'The van arrives in 5 minutes', "Someone's hurt on set": 'Medic needed on set', 'Camera needs two minutes': 'Camera needs 2 more minutes',
+    'Can you bring Nora back to her trailer': 'Bring Nora to the trailer', 'Company move to the pool': 'Company move to the pool' };
+  for (const [call, strip] of Object.entries(say)) { const b = hear([call]); assert.deepEqual(en(b), [strip], call); for (const i of b.open) assert.doesNotMatch(LANGS.es.item(i), /undefined|null/); }
+  const states = { 'Hold the work': 'hold', "We're clear, you can move": 'clear', 'Pictures up': 'up', 'And cut': 'cut', 'Lock it up please, rolling': 'rolling', 'Gate is good, moving on': 'moving', 'Lunch is up': 'lunch' };
+  for (const [call, s] of Object.entries(states)) assert.equal(hear([call]).state, s, call);
+});
+test('strike that takes it back', () => {
+  const b = hear(['Can I get two apple boxes to camera'], ['Cancel the apple boxes']); assert.equal(b.open.length, 0); assert.equal(b.done.length, 0);
+});
 test('odd things people type never crash it', () => {
   for (const t of ['', '???', '(((', 'a'.repeat(3000), 'need need need', 'Cut!!! Cut!!!', '10-1 10-1', 'hair needs', 'lunch at', '<b>hi</b>', 'can i get']) hear([t]);
   assert.doesNotThrow(() => { const b = createBoard(['A.J.', 'Mo (stunts)', '']); b.hear('Mo, take A.J. to set', 'You', '1:00'); });
