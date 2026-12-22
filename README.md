@@ -26,6 +26,7 @@ You need [Node](https://nodejs.org) 20 or newer.
 | --- | --- |
 | `npx github:Abacuzjr/say-again` | Watch a made up shoot day |
 | `npx github:Abacuzjr/say-again --type` | Type your own calls |
+| `npx github:Abacuzjr/say-again screens` | Open a screen for each person, in your browser |
 | `npx github:Abacuzjr/say-again what is a stinger` | Look something up |
 
 It doesn't listen to the radio. You type the calls, or send it text from another program.

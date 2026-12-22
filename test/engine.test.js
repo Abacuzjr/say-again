@@ -167,3 +167,8 @@ test('translations read right', () => {
   assert.equal(said('it', 'Nora needs an umbrella'), 'Portare un ombrello a Nora'); assert.equal(said('it', 'Take Elias to wardrobe'), 'Portare Elias ai costumi');
   assert.equal(said('fr', 'Need a floofinator at camera'), 'Apporter “floofinator” à la caméra', 'a word it does not know stays in English');
 });
+test('the screens are served, and nothing else is', async () => {
+  const { open } = await import('../bin/screens.js'), log = console.log; console.log = () => {}; const { server, port } = await open(4140); console.log = log;
+  const get = async p => (await fetch(`http://127.0.0.1:${port}${p}`)).status;
+  try { for (const p of ['/', '/screens/app.js', '/screens/style.css', '/screens/plex-400.woff2', '/src/index.js', '/src/lang/fr.js']) assert.equal(await get(p), 200, p); for (const p of ['/package.json', '/src/%2e%2e/package.json', '/bin/say-again.js', '/screens/nope.js']) assert.equal(await get(p), 404, p); } finally { server.closeAllConnections(); server.close(); }
+});

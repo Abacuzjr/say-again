@@ -8,6 +8,7 @@ import { explain } from '../src/lingo.js';
 const HELP = `
   say-again                      play a made up shoot day
   say-again what is a stinger    look up set talk
+  say-again screens              open a screen for each person, in your browser
   say-again --type               type your own radio calls
   say-again --json               read calls, one per line, and print JSON for other programs
 
@@ -59,7 +60,8 @@ function redraw(last, time) {
 // "Rosa: Rolling" sets the speaker. Anything else is just the call.
 const split = line => { const m = line.match(/^([A-Za-z][\w'.-]{0,20}):\s+(.+)$/); return m ? { speaker: m[1], text: m[2] } : { speaker: 'You', text: line }; };
 
-if (words.length) known(words.join(' '));
+if (words[0] === 'screens') await (await import('./screens.js')).open();
+else if (words.length) known(words.join(' '));
 else if (live) {
   const now = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s[AP]M/, '');
   const list = b => { if (!b.open.length) console.log(pad + color(2, 'Nothing open.')); show({ ...b, strips: b.open, people: [] }); };
