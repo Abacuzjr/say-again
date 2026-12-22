@@ -157,6 +157,7 @@ export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, 
   if ((m = s.match(R.done)) && (w = person(m[1]))) return [...(m[2] ? [{ op: 'clear', key: p(w), place: clean(m[2]) }] : []), { op: 'where', who: w, place: m[2] ? clean(m[2]) : null, ready: true }];
 
   if ((m = s.match(R.walked)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w) }, { op: 'where', who: w, place: clean(m[2]) }];
+  if ((m = s.match(/^(.+?) needs? to (?:be|go|get|head|come)(?: back| over)?(?: (?:to|in|on|at) (.+))?$/)) && (w = person(m[1]))) return [move(w, { place: m[2] ? clean(m[2]) : 'set', mins })];
   if ((m = s.match(R.invited)) && (w = person(m[1]))) return [move(w, { place: m[2] ? clean(m[2]) : 'set', mins })];
   if ((m = s.match(R.bringing)) && (w = person(m[1]))) return [{ op: 'take', key: p(w), by: speaker }, { op: 'where', who: w, place: null, moving: true }];
 
@@ -183,7 +184,7 @@ export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, 
 
   // "Can props bring the lamp to set?" "Has anyone seen the first AD?" "Shuttle leaves in 10." "Safety meeting at camera in 5."
   if (m = s.match(R.dept)) { w = person(m[2]); const place = m[3] ? at(m[3]) : 'set'; return [w ? move(w, { place, mins, by: m[1] }) : thing(m[2], { place, mins, by: m[1] })]; }
-  if (first(R.find) && !person(m[1])) return add({ key: 'f:' + clean(m[1]), kind: 'find', what: pretty(m[1].replace(/^(an?|some) /, 'the ')) });
+  if (first(R.find) && !person(m[1]) && !/^(you|we|i|they|it|those|these|that)\b/.test(m[1])) return add({ key: 'f:' + clean(m[1]), kind: 'find', what: pretty(m[1].replace(/^(an?|some) /, 'the ')) });
   if (mins && (m = s.match(R.leaves))) return add({ key: 'l:' + clean(m[1]), kind: 'leaves', what: pretty(clean(m[1])), mins });
   if (mins && (m = s.match(R.event))) return time(m[1], { mins, place: m[2] ? clean(m[2]) : null });
 

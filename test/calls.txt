@@ -229,6 +229,8 @@ Mina, what's your 20?  =>  What's your 20: Where are you?
 10-4 on that.  =>  10-4: Same as copy.
 Copy, bringing her now.  =>  Bring Nora to hair (Ty) + Nora: on the way
 Crew call for tomorrow is 6:42 AM.  =>  Tomorrow's call time is 6:42 AM
+Elias needs to be on set in 5.  =>  Bring Elias to set
+Nora needs to go to wardrobe.  =>  Bring Nora to wardrobe
 
 # These should do nothing.
 
@@ -317,3 +319,8 @@ I grew up in Ohio
 No way
 Good job today
 Have a good night
+I need to call my dad
+Where are you from?
+Lunch was so good
+This chair is broken
+Have you seen that movie

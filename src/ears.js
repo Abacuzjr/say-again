@@ -9,7 +9,7 @@ const CALLS = ['rolling', 'cut', 'back to one', 'cut, back to one', 'last looks'
   'this is the abby', 'martini is up', "that's a wrap", "that's lunch", "we're back", 'copy, flying in', 'copy that', 'flying in', 'hold the work', 'wet floor is clear', 'bogey is clear', 'catering knows',
   'first team to set', 'invite first team to set', 'second team to set', 'first team is on set', 'first team is traveling', 'strike that', 'going again', "i'm 10-1", "i'm back", 'new deal', 'release second team', 'background to set', 'background is on set', 'second team is on set', 'and cut', 'send background home', 'cut, reset', 'cut, going again', 'second team is wrapped', 'first team is wrapped'];
 // Real words that happen to look like a crew name or a call.
-const REAL = new Set('a an and are at be been boy but by can cat day do done for from get go going gone good got had has have he her here hers him his home how i if in is it its just know let like look man may me more my near need never new no none north not now of off old on one or our out over own put ready really right road run said same say see set she so some sure take talk tell than thank that the their them then there these they this those time to too two up us use very was way we well went were what when where which who why will with work would yes you your'.split(' '));
+const REAL = new Set('a an and are at be been boy but by can cat day do done for from get go going gone good got had has have he her here hers him his home how i if in is it its just know let like look man may me more my near need never new no none north not now of off old on one or our out over own put ready really right road run said same say see set she so some sure take talk tell than thank that the their them then there these they this those time to too two up us use very was way we well went were what when where which who why will with work would yes you your about after before because could did every great hear heard home hope into keep kind little love made make many most much should still thing things think told year'.split(' '));
 
 export function distance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -128,7 +128,10 @@ export function best(versions, names, understood, next = []) {
       if (near[0] && near[0][1] >= 0.55 && near[0][1] - (near[1]?.[1] ?? 0) >= 0.15) yield [t.slice(0, m.index) + m[0].replace(m[1], near[0][0]).replace(/^the /i, '') + t.slice(m.index + m[0].length), score * (0.75 + near[0][1] / 4)];
     }
   };
+  // People chatting: "what are you doing after work?" is never an order.
+  const chat = t => /^(what(?!'s (?:up|the eta))|who|why|how|when|do|did|does|where (?:did|do|are you|were)|you|you're|he's|she said|my)\b/i.test(t) || /\b(?:i|my|me|mine|yours?)\b.*\b(?:my|me|mine|yours?|love|hate|was|were)\b/i.test(t);
   for (const t of heard) {
+    if (chat(t)) continue;
     if (plain(t).filter(w => setTalk.has(w)).length < 1) continue;
     for (const [fixed, score] of name(t, 1)) offer(fixed, score);
     const end = t.match(/[.?!]*$/)[0], words = t.slice(0, t.length - end.length).split(' ');
@@ -138,6 +141,7 @@ export function best(versions, names, understood, next = []) {
       if (letters(bare).length < 3 || !plain(rest).some(w => setTalk.has(w))) continue;
       for (const p of [...PHRASES, ...WORDS]) {
         // Swapping everyday words, or making up an order, takes more proof.
+        if (n > 1 && !p.includes(' ') && plain(bare).every(w => REAL.has(w))) continue;
         const s = bare === p ? 0 : alike(bare, p); if (s < (plain(bare).every(w => REAL.has(w) || setTalk.has(w)) ? 0.86 : (/^copy/.test(p) && i > 0) || /^(moved|moving|hold|work|main|check)$/.test(p) ? 2 : p.length < 4 || /^(needs|wants|knows|tell|take|bring|send|good|move|rolling|quiet|medic|makeup|release)$/.test(p) ? 0.86 : 0.7)) continue;
         const fixed = tidy([...words.slice(0, i), p + (/,$/.test(part) ? ',' : ''), ...words.slice(i + n)].join(' ') + end, names);
         offer(fixed, s); for (const [f, score] of name(fixed, s)) offer(f, score * 0.97);

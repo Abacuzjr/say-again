@@ -153,12 +153,12 @@ export function parse(text, speaker = 'You', ctx = {}) {
 
     // 6. Asks.
     if (m = s.match(/^(?:tell|let) (?!me\b|us\b|it\b|.* it$)(.+?)(?: know)?$/)) { ops.push({ op: 'add', key: 'n:' + clean(m[1]), kind: 'tell', what: pretty(clean(m[1])), by: toWho }); continue; }
-    if (m = s.match(/^(?:please )?(?:can (?:i|we|someone|somebody|you) (?:please )?(?:get|have|bring in|bring|send|run|fly in|fly|(?:go )?(?:get|grab|find))(?: me)?|(?:i |we )?need|take|run|bring in|bring|walk|send|fly in|fly|(?:go )?(?:get|grab|find)|invite|move)(?: me)? (.+?)(?: (?:in|over))?(?: (?:to|at|on|for|in|from) (.+))?$/)) {
+    if (m = s.match(/^(?:please )?(?:can (?:i|we|someone|somebody|you) (?:please )?(?:get|have|bring in|bring|send|run|fly in|fly|(?:go )?(?:get|grab|find))(?: me)?|(?:i |we )?need(?! to\b)|take|run|bring in|bring|walk|send|fly in|fly|(?:go )?(?:get|grab|find)|invite|move)(?: me)? (.+?)(?: (?:in|over))?(?: (?:to|at|on|for|in|from) (.+))?$/)) {
       if (/ from [^ ]/.test(s) && m[2]) m[2] = null;
       const w = person(m[1]), place = m[2] ? at(m[2]) : null;
       ops.push(w ? move(w, { place: place || 'set', mins }) : thing(m[1], { place: place || (/\b(fly|bring) in\b/.test(s) ? 'set' : speaker), mins })); continue;
     }
-    if (m = s.match(/^(?!you\b|they\b|it\b|this\b|that\b|what\b|who\b|nobody\b)(.+?) (?:needs?|wants?) (.+?)(?: (?:to|at|on|in) (.+))?$/)) {
+    if (m = s.match(/^(?!you\b|they\b|it\b|this\b|that\b|what\b|who\b|nobody\b)(.+?) (?:needs?|wants?) (?!to )(.+?)(?: (?:to|at|on|in) (.+))?$/)) {
       const w = person(m[1]); ops.push(thing(m[2], { place: m[3] ? at(m[3]) : at(m[1]), who: m[3] ? w : null, mins })); continue;
     }
     ops.push({ op: 'none' });
