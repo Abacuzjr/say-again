@@ -1,0 +1,1 @@
+{ "name": "say-again", "version": "0.1.0", "description": "Film set radio chatter, turned into a board anyone can catch up on.", "type": "module", "license": "MIT", "scripts": { "test": "node --test", "start": "npx serve ." } }
