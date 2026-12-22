@@ -109,7 +109,8 @@ test('the day in numbers', () => {
 const lines = readFileSync(new URL('./calls.txt', import.meta.url), 'utf8').split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'));
 const answer = call => {
   const r = sayAgain({ crew: ['Rosa', 'Dev', 'Mina', 'Gus'], cast: ['Nora', 'Elias'] }); r.hear('Take Nora to hair'); r.hear('I need the jacket on set');
-  const x = r.hear(call, { speaker: 'Ty' }), status = { done: 'Done: ', dropped: 'Never mind: ' };
+  let x; for (const c of call.split('  >  ')) x = r.hear(c, { speaker: 'Ty' });
+  const status = { done: 'Done: ', dropped: 'Never mind: ' };
   return [x.set && x.set.say.toUpperCase(), ...x.strips.map(s => (status[s.status] || '') + s.say + (s.status === 'taken' ? ` (${s.by})` : '')), ...x.people.map(p => `${p.who}: ${p.where}`), x.note && `${x.note.term}: ${x.note.means}`].filter(Boolean).join(' + ');
 };
 test('every line in calls.txt', () => { for (const l of lines) { const [call, want = ''] = l.split('  =>  '); assert.equal(answer(call), want, call); } });

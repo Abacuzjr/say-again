@@ -587,6 +587,68 @@ Tell everybody we're the Martini.  =>  MARTINI
 Thank you everybody, that's a wrap.  =>  THAT'S A WRAP
 Everyone return your walkies please.  =>  Return your radios
 
+# Several calls in a row. The answer is for the last one.
+
+There's a car in the shot  >  Shot is clear  =>  Done: Car in the shot
+We have a car coming through  >  Car is gone  =>  Done: Car coming through
+It's raining  >  The rain stopped  =>  Done: Rain
+Lightning  >  Storm passed  =>  Done: Lightning. Get to shelter
+Fire on set  >  Fire is out  =>  Done: Fire on set
+Fire on set  >  False alarm  =>  Done: Fire on set
+We lost power  >  Power's back  =>  Done: Power is out
+Gun on set  >  Gun is clear  =>  Done: Gun on set. Follow the safety briefing
+There's construction next door  >  The noise stopped  =>  Done: Noise: construction next door
+Lock up the hallway  >  Hallway is clear  =>  Done: Keep people out of the hallway
+Hold traffic  >  Let the traffic go  =>  Done: Stop traffic
+Hold traffic  >  Release traffic  =>  Done: Stop traffic
+Can someone watch the back door?  >  I'm on the back door  =>  Keep people out of the back door (Ty)
+Kill the AC  >  AC is off  =>  Done: Turn off the AC
+Kill the AC  >  Can we get the AC back on?  =>  Turn on the AC
+Need a ladder at the pool  >  I've got the ladder  =>  Bring a ladder to the pool (Ty)
+Need a ladder at the pool  >  Found the ladder  =>  Done: Bring a ladder to the pool
+Need a ladder at the pool  >  Flying in the ladder  =>  Bring a ladder to the pool (Ty)
+Need a ladder at the pool  >  Ladder landed  =>  Done: Bring a ladder to the pool
+Need a ladder at the pool  >  The ladder is on its way  =>  Bring a ladder to the pool (Ty)
+Need a ladder at the pool  >  We don't need the ladder anymore  =>  Never mind: Bring a ladder to the pool
+Need a ladder at the pool  >  Never mind on the ladder  =>  Never mind: Bring a ladder to the pool
+Need a ladder at the pool  >  We're good on the ladder  =>  Never mind: Bring a ladder to the pool
+Need a ladder at the pool  >  Strike that  =>  Never mind: Bring a ladder to the pool
+Need a ladder at the pool  >  Make that two ladders  =>  Bring two ladders to the pool
+Can we get Nora wired?  >  Nora is wired  =>  Done: Put a mic on Nora
+Can we get Nora wired?  >  Nora is wired and ready  =>  Done: Put a mic on Nora + Nora: ready
+How long on Elias?  >  Elias needs 5 more minutes  =>  Elias needs 5 more minutes + Done: How long on Elias?
+How long on Elias?  >  Elias is ready  =>  Done: How long on Elias? + Elias: ready
+Elias is five minutes out  >  Elias landed at base camp  =>  Done: Elias arrives in 5 minutes + Elias: base camp
+Elias needs ten more minutes  >  Elias is on set  =>  Done: Elias needs 10 more minutes + Elias: set
+Elias has a 7:15 pickup  >  Elias landed at base camp  =>  Done: Pickup for Elias at 7:15 + Elias: base camp
+Waiting on Elias  >  Elias is on set  =>  Done: Waiting on Elias + Elias: set
+Waiting on camera  >  Rolling  =>  ROLLING + Done: Waiting on camera
+Picture's up in 2  >  Rolling  =>  ROLLING + Done: Rolling in 2 minutes
+Rehearsal in 10 minutes  >  Rehearsal's up  =>  REHEARSAL + Done: Rehearsal in 10 minutes
+Lunch at 1  >  That's lunch  =>  LUNCH + Done: Lunch at 1
+Lunch at 1  >  Lunch is pushed 30 minutes  =>  Lunch moved to 1:30
+Lunch is pushed 10 minutes  >  Lunch is pushed 10 minutes  =>  Lunch pushed 20 minutes
+Lunch in 10  >  Lunch is at 1:30  =>  Lunch at 1:30
+Back in at 2:30  >  We're back  =>  WE'RE BACK + Done: Back from lunch at 2:30
+Tell catering  >  Catering knows  =>  Done: Tell catering
+Nora's call is 7 AM  >  Push Nora's call 30 minutes  =>  Call time for Nora moved to 7:30 AM
+Van is 5 out  >  Van is here  =>  Done: The van arrives in 5 minutes
+We have a bogey  >  Bogey is clear  =>  Done: Stranger on set
+Take Elias to set  >  I have Elias  =>  Bring Elias to set (Ty)
+Take Elias to set  >  Copy, walking him over  =>  Bring Elias to set (Ty) + Elias: on the way to set
+Take Elias to set  >  Copy, bringing him now  =>  Bring Elias to set (Ty) + Elias: on the way to set
+Take Elias to set  >  Dev's got Elias  =>  Bring Elias to set (Dev)
+Take Elias to set  >  Elias landed  =>  Done: Bring Elias to set + Elias: set
+Take Elias to set  >  Hold off on Elias  =>  Never mind: Bring Elias to set
+Take Elias to set  >  Don't bring Elias yet  =>  Never mind: Bring Elias to set
+Take Elias to set  >  We don't need Elias  =>  Never mind: Bring Elias to set
+Take Elias to set  >  Elias is wrapped  =>  Done: Bring Elias to set + Elias: wrapped for the day
+Send Elias to lunch  >  Elias is at lunch  =>  Done: Send Elias to lunch + Elias: lunch
+Dev is with Elias  >  Elias landed in hair  =>  Elias: hair
+Bring first team to set  >  First team landed  =>  Done: Bring first team to set + Nora: set + Elias: set
+Elias is ready for pickup  >  Elias is on set  =>  Done: Pick up Elias + Elias: set
+Elias is good to go home  >  Elias is wrapped  =>  Done: Release Elias + Elias: wrapped for the day
+
 # These should do nothing.
 
 Are we rolling?

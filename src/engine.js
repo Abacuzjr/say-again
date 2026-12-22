@@ -248,7 +248,7 @@ export function createBoard(names = [], cast = []) {
           if (o.place === null && !o.moving && !o.ready) delete b.where[w]; else b.where[w] = { place: o.place || (o.ready && b.where[w]?.place) || null, moving: !!o.moving, ...(o.doing ? { doing: true } : {}), ...(o.ready ? { ready: true } : {}), at };
           if (!o.moving && !o.ready) { sweep('s:pickup:' + w.toLowerCase(), at); sweep('e:' + w.toLowerCase(), at); if (o.place === 'set') sweep('d:' + w.toLowerCase(), at); }
         }
-        for (const w of who) sweep('q:' + w.toLowerCase(), at);
+        for (const w of who) { sweep('q:' + w.toLowerCase(), at); if (o.place === 'wrapped') sweep('r:' + w.toLowerCase(), at); }
         changed = true;
       }
       if (o.op === 'add') {

@@ -115,7 +115,7 @@ export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, 
   // "There's a car in the shot." "Shot is clear."
   if (m = s.match(R.inShot)) return add({ key: 'a:shot', kind: 'alert', what: 'shot', thing: m[1] });
   if (m = s.match(R.through) || s.match(R.coming)) return add({ key: 'a:car', kind: 'alert', what: 'car', thing: m[1] });
-  if (/^(?:the )?(?:car|truck|bus|bike|train|cart|vehicle)(?: is|'s)? (?:clear|gone|passed|through)$/.test(s)) return [{ op: 'clear', key: 'a:car' }];
+  if (/^(?:the )?(?:cars?|truck|bus|bike|train|cart|vehicle)(?: is| are|'s)? (?:clear|gone|passed|through)$/.test(s)) return [{ op: 'clear', key: 'a:car' }];
   if (/^(?:shot|frame)(?: is|'s)? clear$/.test(s)) return [{ op: 'clear', key: 'a:shot' }];
 
   // "Five minutes to lunch." "Picture's up in 2." "We're back in five." "Lunch is pushed 30 minutes."
@@ -128,7 +128,7 @@ export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, 
 
   // "It's starting to rain." "Rain in 20 minutes."
   if (/^(?:it(?:'s| is) )?(?:starting to |about to )?(?:rain|raining|storm|storming)$/.test(s) || /^(?:we have |there's |heads up )?(?:rain|lightning|thunder)$/.test(s)) return mins ? time('rain', { mins }) : add({ key: 'a:rain', kind: 'alert', what: /lightning|thunder|storm/.test(s) ? 'lightning' : 'rain' });
-  if (/^(?:the )?(?:rain|storm|lightning)(?: has|'s| is)? (?:stopped|over|passed|clear|gone|done)$|^it stopped raining$/.test(s)) return [{ op: 'clear', key: 'a:rain' }];
+  if (/^(?:the )?(?:rain|storm|lightning)(?: has|'s| is)? (?:stopped|over|passed|clear|gone|done)$|^it stopped raining$/.test(s)) return [{ op: 'clear', key: 'a:rain' }, { op: 'clear', key: 'a:lightning' }];
   if (m = s.match(R.wrapAt(TIME))) return time(s.match(/^\w+/)[0], { at: cleanTime(m[1]) });
   if (m = s.match(R.lunchBack(TIME)) || s.match(R.backAt(TIME))) return time('back in', { at: cleanTime(m[1]) });
 
