@@ -57,7 +57,7 @@ export function createBoard(names = [], cast = []) {
         else b.where[w] = { place: place || (ready && b.where[w]?.place) || null, moving: !!moving, ...(doing && { doing }), ...(ready && { ready }) };
         sweep('q:' + k);
         if (!moving && !ready) sweep('s:pickup:' + k, 'e:' + k);
-        if (place === 'set' && !moving && !ready) sweep('d:' + k);
+        if (b.where[w]?.place === 'set' && !ready) sweep('d:' + k); // Even on the way there, they're done needing more time.
         if (place === 'wrapped') sweep('r:' + k);
       }
       return true;

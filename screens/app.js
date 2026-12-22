@@ -43,7 +43,7 @@ function person(me) { const v = view(me.role); return top(me.name, `${me.role} s
 function everyone() {
   const rows = day.people.map(p => { const j = jobs(p)[0]; return `<a class="row" href="#${slug(p.name)}"><b class="${color(p.role)}">${esc(p.name)}</b><span class="${color(p.role)}">${esc(p.role)}</span><span>${j ? esc(view(p.role) === 'cast' ? forActor(j) : j.say) : '<span class="dim">Nothing right now</span>'}</span></a>`; });
   return top('Everyone', 'Pick whose screen this is') + (rows.length ? table('people', '180px 200px 1fr', ['Name', 'Role', 'Right now'], rows) : '<p>Nobody here yet. <a class="late" href="#set-up">Set up your day</a> to add people.</p>')
-    + `<div class="actions tight">${demo ? `<button data-do="play">${timer ? 'Pause' : day.log.length >= DAY.length ? 'Play the demo again' : 'Play the demo day'}</button><button data-do="mine">Use my own crew</button>` : '<button data-do="demo">See the demo day</button>'}</div>` + onRadio(1);
+    + `<div class="actions tight">${demo ? `<button data-do="play">${timer ? 'Pause' : day.step >= DAY.length ? 'Play the demo again' : 'Play the demo day'}</button><button data-do="mine">Use my own crew</button>` : '<button data-do="demo">See the demo day</button>'}</div>` + onRadio(1);
 }
 let find = '';
 function theDay() {
@@ -75,9 +75,9 @@ function draw() {
 // ---- Things you can press ----
 let timer = null;
 const stop = () => { clearInterval(timer); timer = null; };
-const step = () => { load(); if (!demo || day.log.length >= DAY.length) { stop(); return draw(); } const n = day.log.length, c = DAY[n]; say(c.text, c.speaker, DEMO_AT[n]); reply = ''; draw(); };
+const step = () => { load(); const n = day.step || 0, c = DAY[n]; if (!demo || !c) { stop(); return draw(); } day.step = n + 1; say(c.text, c.speaker, DEMO_AT[n]); reply = ''; draw(); };
 const DO = {
-  play() { if (timer) stop(); else { if (day.log.length >= DAY.length) restart(); timer = setInterval(step, 2600); step(); } draw(); },
+  play() { if (timer) stop(); else { if (day.step >= DAY.length) restart(); timer = setInterval(step, 2600); step(); } draw(); },
   mine() { stop(); use(false); location.hash = 'set-up'; draw(); },
   demo() { stop(); use(true); location.hash = ''; draw(); },
   add() { const name = $('#new-name').value.trim(), role = $('#new-role').value.trim(); if (!name || !role) return ($('#new-name').value ? $('#new-role') : $('#new-name')).focus(); if (day.people.some(p => slug(p.name) === slug(name))) return $('#new-name').select(); day.people.push({ name, role }); save(); draw(); $('#new-name').focus(); },

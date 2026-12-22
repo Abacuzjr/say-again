@@ -97,7 +97,7 @@ test('step away and see only what you missed', () => {
 });
 test('the day in numbers', () => {
   const r = sayAgain({ crew: names, cast: ['Nora', 'Elias'] }); for (const c of DAY) r.hear(c.text, c);
-  assert.deepEqual(r.report(), { takes: 3, movedOn: 1, firstRoll: '8:24', lunch: '1:30', backFromLunch: '2:30', wrap: '6:28', stillOpen: ["Tomorrow's call time is 7 AM"] });
+  assert.deepEqual(r.report(), { takes: 3, movedOn: 1, firstRoll: '8:24', lunch: '1:30', backFromLunch: '2:30', wrap: '6:28', stillOpen: [] });
 });
 
 const lines = readFileSync(new URL('./calls.txt', import.meta.url), 'utf8').split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'));
@@ -183,4 +183,12 @@ test('each role gets its own list, and it survives midnight and undo', async () 
     at += 20 * 60000; assert.equal(D.wait(D.jobs(D.day.people[1])[0]), 20); assert.equal(D.clock(D.now()), '12:10'); assert.equal(D.stale(), false);
     at += 9 * 3600000; assert.equal(D.stale(), true); D.restart(); D.sync(); assert.equal(D.stale(), false); assert.deepEqual(who.Dev(), []); assert.equal(D.day.people.length, 4);
   } finally { Date.now = real; }
+});
+
+test('someone on the way to set is done needing more time, and call times are not open work', () => {
+  const r = sayAgain({ cast: ['Nora'] });
+  for (const t of ['Bring Nora to hair', 'Nora is in the chair', 'I need 10 more minutes with Nora', 'Invite first team to set', 'Copy, first team is traveling']) r.hear(t);
+  assert.ok(!r.board().open.some(s => s.kind === 'delay'));
+  r.hear("Tomorrow's call time is 7 AM");
+  assert.ok(!r.report().stillOpen.some(s => /call time/.test(s)));
 });

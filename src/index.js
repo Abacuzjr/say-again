@@ -75,7 +75,7 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
     /** How many things got done. */
     get done() { return board.done.length; },
     /** The day in numbers. Times are whatever you passed as `at`. */
-    report: () => ({ takes: day.takes, movedOn: day.moves, firstRoll: day.firstRoll ?? null, lunch: day.lunch ?? null, backFromLunch: day.back ?? null, wrap: day.wrap ?? null, stillOpen: board.open.map(say) }),
+    report: () => ({ takes: day.takes, movedOn: day.moves, firstRoll: day.firstRoll ?? null, lunch: day.lunch ?? null, backFromLunch: day.back ?? null, wrap: day.wrap ?? null, stillOpen: board.open.filter(s => s.kind !== 'time').map(say) }),
   };
 }
 // "Rosa for Dev" and "Go for Dev" are how people start talking to each other.
