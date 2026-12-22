@@ -29,11 +29,28 @@ export const LINGO = {
     ['Pickup', 'Shooting only part of a scene again.'],
     ['Room tone', 'Everyone freezes while sound records the quiet room.'],
     ['Wild track', 'Sound recorded without the camera.'],
+    ['Hold the roll', "Stop. Don't start recording yet.", 'Hold the roll'],
+    ['First positions', 'Same as back to one.', 'First positions'],
+    ['Turning around', 'Moving the camera and lights to shoot the other side of the scene.', "We're turning around"],
+    ['Blocking', 'Working out where the actors stand and move.'],
+    ['Marking rehearsal', 'The actors walk through it while the crew marks where they stand.', 'Marking rehearsal'],
+    ['Mark', 'The spot where an actor needs to stand. Usually tape on the floor.'],
+    ['Take', 'One try at a shot.'],
+    ['Setup', "One camera position. Move the camera and it's a new setup."],
+    ['Coverage', 'Filming the same scene from different angles.'],
+    ['Insert', 'A close shot of a thing, like a hand or a phone.'],
+    ['Oner', 'A whole scene in one shot, with no cuts.'],
+    ['Over the shoulder', 'A shot of one actor from behind another. Also called an over.', null, ['OTS']],
+    ['Choker', 'A very tight close up of a face.'],
+    ['Cowboy', 'A shot of someone from about the middle of the thigh up.'],
+    ['Cheat', 'Move something a little so it looks better on camera.'],
+    ['Banana', 'Walk in a curve instead of a straight line, so it looks right on camera.'],
+    ['Second unit', 'A separate crew that films extra shots.'],
   ],
   'Talking on the radio': [
     ['Copy', 'I heard you and I understand.'],
     ['10-4', 'Same as copy.'],
-    ['Say again', "I didn't catch that. Repeat it."],
+    ['Say again', "I didn't catch that. Repeat it.", null, ['say that again', 'repeat that', 'come again']],
     ['Go for Dev', "This is Dev. I'm listening."],
     ['Dev for Mina', 'Dev is calling Mina.'],
     ['Stand by', "I heard you, but I'm busy. Give me a second."],
@@ -43,17 +60,29 @@ export const LINGO = {
     ['Landed', 'It got there.', 'Nora landed'],
     ['10-1', 'Bathroom. Back in a minute.', "I'm 10-1"],
     ['10-2', 'Bathroom, but longer.', "I'm 10-2"],
-    ['Go to 2', "Switch to channel 2 so we don't tie up the main one."],
+    ['Go to 2', "Switch to channel 2 so we don't tie up the main one.", null, ['go to two', 'switch to 2', 'switch to two', 'switching to 2', 'switching to two', 'meet me on 2', 'meet me on two', 'on 2', 'on two']],
     ['Channel 1', 'Usually the main channel. Keep it short, because everyone hears it.'],
-    ['Keying', 'Your talk button is stuck and everyone hears you.'],
-    ['Radio check', 'Does my radio work?'],
-    ['Good check', 'Yes, your radio works.'],
+    ['Keying', 'Your talk button is stuck and everyone hears you.', null, ["someone's keying", 'someone is keying', 'you\'re keying', 'open mic']],
+    ['Radio check', 'Does my radio work? Answer "good check."', null, ['walkie check', 'mic check']],
+    ['Good check', 'Yes, your radio works.', null, ['got a good check']],
     ['Going off walkie', "I'm taking my radio off. Tell someone before you do it."],
     ['Strike that', 'Forget what I just said.', 'Strike that'],
     ['86', 'Get rid of it.', '86 the ladder'],
     ['Hot brick', 'A charged battery.', 'Can I get a hot brick at camera'],
     ['Cold brick', 'A dead battery.'],
     ['Surveillance', 'The earpiece for your radio.'],
+    ['Standing by', "I'm ready and waiting."],
+    ['On it', "I'm doing it right now."],
+    ['Go again', 'Say that again. On set it can also mean do another take.', null, ['go again on that', 'come back', 'come back on that']],
+    ['Spin that', 'Repeat it on the other channels so every department hears it.', 'Can you spin that'],
+    ['Stepped on', 'Two people talked at once, so nobody heard it.', null, ['stepped on you', 'stepped on that', 'got stepped on']],
+    ['Back on 1', "I'm on the main channel again.", null, ['back on one', 'back on channel 1', 'back on channel one']],
+    ['Cover me', 'Do my job for a minute while I step away.', 'Can someone cover me'],
+    ['ETA', 'When will it get here?', "What's the ETA on Nora"],
+    ['Kill', 'Turn it off.', 'Kill the AC'],
+    ['Strike', 'Take it away.', 'Strike the ladder'],
+    ['Lose', 'Same as strike.', 'Lose the ladder'],
+    ['Hot mic', "A microphone that's on. People can hear you."],
   ],
   People: [
     ['First team', 'The main actors.', 'First team to set'],
@@ -80,6 +109,18 @@ export const LINGO = {
     ['Second AC', 'Claps the slate and marks where actors stand.'],
     ['Scripty', 'Script supervisor. Makes sure everything matches from shot to shot.'],
     ['Day player', 'Hired for a day or a few days, not the whole job.'],
+    ['Number one', 'The lead actor. The cast is numbered on the call sheet.', null, ['number 1 on the call sheet']],
+    ['Photo double', 'Someone who looks like the actor, filmed from behind or far away.'],
+    ['UPM', 'Unit production manager. Runs the budget and the crew.'],
+    ['Juicer', 'An electrician on the lighting crew.', null, ['spark', 'sparks']],
+    ['Swing', 'Someone who works two jobs, often grip and electric.'],
+    ['Camera op', 'Runs the camera during the shot.', null, ['camera operator']],
+    ['DIT', 'Digital imaging technician. Looks after the footage and how it looks.'],
+    ['Boom op', 'Holds the microphone on a pole over the actors.', null, ['boom operator']],
+    ['Mixer', 'Records the sound.', null, ['sound mixer']],
+    ['Set dec', 'Set decorating. Everything that dresses the room, like furniture and curtains.'],
+    ['Transpo', 'The drivers and trucks.'],
+    ['Looky loo', 'Someone from the public who stopped to watch.', null, ['looky loos', 'lookie loo', 'lookie loos']],
   ],
   Places: [
     ['Base camp', 'Where the trailers are.', 'Take Nora to base camp'],
@@ -90,6 +131,10 @@ export const LINGO = {
     ['Hot set', "Don't touch or move anything. They're not finished shooting here."],
     ['Company move', 'The whole crew is going to a new place.', 'Company move to the pool'],
     ['Staging', 'Where a department keeps its gear.'],
+    ['Catering', 'The meals. Crafty is the snacks.', 'Take Nora to catering'],
+    ['Three banger', 'A trailer split into three rooms. There are two bangers and four bangers too.', null, ['two banger', 'four banger', '2 banger', '3 banger', '4 banger']],
+    ['Cover set', 'A backup place to film indoors if the weather turns bad.'],
+    ['Closed set', 'Only the people who are needed can be there, usually for a private scene.', 'Closed set please'],
   ],
   'Time and food': [
     ['Call time', 'When you have to be there.', 'Call time is 7 AM'],
@@ -108,15 +153,29 @@ export const LINGO = {
     ['Pre-call', 'Coming in before everyone else.'],
     ['Fire watch', 'Staying behind to guard the set and gear, often during lunch.'],
     ['Magic hour', 'The soft light around sunrise and sunset.'],
+    ['Crew call', 'The start time for most of the crew.', 'Crew call is 7 AM'],
+    ['French hours', 'Working straight through with no lunch break. Food goes around instead.'],
+    ['Splits', 'A day that starts around midday and ends in the middle of the night.'],
+    ['Fraturday', 'A Friday that runs into Saturday morning.'],
+    ['Golden time', 'Very high overtime pay after a very long day.'],
+    ['Losing the light', 'The sun is going down. Hurry.', null, ['losing light', 'losing our light']],
+    ['On the day', "When it's really being filmed, not the rehearsal."],
+    ['Day for night', 'Filming in daytime and making it look like night.'],
+    ['Wrap out', 'Packing everything up.'],
   ],
   'Watch out': [
     ['Hold the work', "Stop what you're doing. You're making noise.", 'Hold the work'],
-    ['Points', "I'm carrying something long or sharp. Move."],
-    ['Hot points', 'Same as points.'],
+    ['Points', "I'm carrying something long or sharp. Move.", null, ['sharp points']],
+    ['Hot points', "I'm carrying something long or sharp. Move. Same as points."],
     ['Crossing', "I'm about to walk in front of the camera."],
     ['Striking', 'A bright light is about to turn on. Look away.'],
     ['Flashing', "I'm taking a photo with a flash. It warns people that a light isn't broken."],
     ['Medic', 'Someone needs medical help. On a real set, follow the safety plan, not an app.', 'We need a medic at the pool'],
+    ['Watch your back', 'Someone is coming through behind you. Move.', null, ['watch your backs', 'watch backs', 'behind you']],
+    ['Eyeline', "Where the actor is looking. Don't stand in it.", null, ['eye line', 'my eyeline']],
+    ['Fire in the hole', "A gunshot or explosion effect is about to go off. It'll be loud."],
+    ['Squib', 'A tiny explosive that looks like a bullet hit.'],
+    ['Safety meeting', "Everyone hears what's dangerous today. Don't skip it.", 'Safety meeting in 5'],
   ],
   Gear: [
     ['Stinger', 'Extension cord.', 'Can I get a stinger at camera'],
@@ -144,17 +203,43 @@ export const LINGO = {
     ['Gaff tape', 'Strong cloth tape that comes off clean.', 'I need gaff tape at camera'],
     ['Expendables', 'Supplies that get used up, like tape and gels.'],
     ['Hero', 'The good version of a prop, the one the camera sees up close.', 'I need the hero lamp on set'],
+    ['Baby legs', 'A short tripod.', 'I need baby legs at camera'],
+    ['Hi hat', 'A mount that gets the camera very low.', null, ['high hat']],
+    ['Combo stand', 'A strong stand for heavier lights and frames.', 'Need a combo stand at the pool'],
+    ['Speed rail', 'Metal pipe used to build rigs.'],
+    ['Cardellini', 'A clamp that grabs almost anything.'],
+    ['Mafer', 'Another clamp that grabs almost anything.'],
+    ['Butterfly', 'A big frame of fabric that softens or blocks the sun.'],
+    ['Show card', 'A stiff board, often white on one side and black on the other, for bouncing or blocking light.'],
+    ['Barn doors', 'Metal flaps on a light that shape where it goes.'],
+    ['Negative fill', 'Something black that makes the shadows darker.', null, ['neg fill']],
+    ['Practical', 'A light you can see in the shot, like a lamp.', null, ['practicals']],
+    ['Courtesy', 'Shade put up for people, not for the shot.', 'I need a courtesy at video village'],
+    ['Pop up', 'A folding tent.', 'Need a pop up at video village', ['pop-up', 'ez up']],
+    ['Layout board', 'Sheets of cardboard that protect the floor.', 'I need layout board on set'],
+    ['Dance floor', 'Smooth flooring laid down so the dolly can go anywhere.'],
+    ['Steadicam', 'A camera rig worn on the body for smooth moves.'],
+    ['Taco cart', 'A rolling cart full of grip gear.'],
+    ['Hollywood it', 'Hold a light or flag by hand instead of putting it on a stand.', null, ['hollywood that']],
+    ['Greek it', 'Cover up a brand name.', null, ['greek that']],
   ],
 };
 
 const plain = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const all = Object.entries(LINGO).flatMap(([group, list]) => list.map(([term, means, say]) => ({ term, means, group, say: say || null })));
+const all = Object.entries(LINGO).flatMap(([group, list]) => list.map(([term, means, say, also]) => ({ term, means, group, say: say || null, also: also || [] })));
 export const terms = () => all;
 
 /** Look up set talk. explain("what's a stinger?") finds Stinger. Returns null when it doesn't know. */
 export function explain(question) {
   const p = plain(question.toLowerCase().replace(/^\s*(?:what(?:'s| is| are| does)|define|explain)\s+(?:(?:an?|the)\s+)?/, '').replace(/\s+means?\W*$/, ''));
   const one = s => plain(s).replace(/(?:es|s)$/, '');
-  return all.find(t => plain(t.term) === p) || all.find(t => one(t.term) === one(p))
+  return all.find(t => plain(t.term) === p) || all.find(t => t.also.some(a => plain(a) === p)) || all.find(t => one(t.term) === one(p))
     || (p.length > 3 && all.find(t => plain(t.term).startsWith(p) || (plain(t.term).length > 4 && p.startsWith(plain(t.term))))) || null;
+}
+
+/** Find a term inside a longer call. mention('Careful, hot points') finds Hot points. */
+export function mention(text) {
+  const words = text.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' -]/g, '').trim().replace(/ (please|everybody|guys)$/, '').split(/\s+/), t = ` ${words.join(' ')} `;
+  // A single word like "speed" is only set talk when it's most of the call.
+  return all.flatMap(x => [x.term, ...x.also].map(h => [h.toLowerCase(), x])).filter(([h]) => t.includes(` ${h} `) && (/[ 0-9-]/.test(h) || words.length < 4)).sort((a, b) => b[0].length - a[0].length)[0]?.[1] || null;
 }

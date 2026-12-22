@@ -1,6 +1,6 @@
 # Set radio dictionary
 
-128 things you'll hear on a film set, in plain English.
+206 things you'll hear on a film set, in plain English.
 
 [Rolling the camera](#rolling-the-camera) | [Talking on the radio](#talking-on-the-radio) | [People](#people) | [Places](#places) | [Time and food](#time-and-food) | [Watch out](#watch-out) | [Gear](#gear)
 
@@ -35,6 +35,23 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Pickup** | Shooting only part of a scene again. |
 | **Room tone** | Everyone freezes while sound records the quiet room. |
 | **Wild track** | Sound recorded without the camera. |
+| **Hold the roll** | Stop. Don't start recording yet. |
+| **First positions** | Same as back to one. |
+| **Turning around** | Moving the camera and lights to shoot the other side of the scene. |
+| **Blocking** | Working out where the actors stand and move. |
+| **Marking rehearsal** | The actors walk through it while the crew marks where they stand. |
+| **Mark** | The spot where an actor needs to stand. Usually tape on the floor. |
+| **Take** | One try at a shot. |
+| **Setup** | One camera position. Move the camera and it's a new setup. |
+| **Coverage** | Filming the same scene from different angles. |
+| **Insert** | A close shot of a thing, like a hand or a phone. |
+| **Oner** | A whole scene in one shot, with no cuts. |
+| **Over the shoulder** | A shot of one actor from behind another. Also called an over. |
+| **Choker** | A very tight close up of a face. |
+| **Cowboy** | A shot of someone from about the middle of the thigh up. |
+| **Cheat** | Move something a little so it looks better on camera. |
+| **Banana** | Walk in a curve instead of a straight line, so it looks right on camera. |
+| **Second unit** | A separate crew that films extra shots. |
 
 ## Talking on the radio
 
@@ -55,7 +72,7 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Go to 2** | Switch to channel 2 so we don't tie up the main one. |
 | **Channel 1** | Usually the main channel. Keep it short, because everyone hears it. |
 | **Keying** | Your talk button is stuck and everyone hears you. |
-| **Radio check** | Does my radio work? |
+| **Radio check** | Does my radio work? Answer "good check." |
 | **Good check** | Yes, your radio works. |
 | **Going off walkie** | I'm taking my radio off. Tell someone before you do it. |
 | **Strike that** | Forget what I just said. |
@@ -63,6 +80,18 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Hot brick** | A charged battery. |
 | **Cold brick** | A dead battery. |
 | **Surveillance** | The earpiece for your radio. |
+| **Standing by** | I'm ready and waiting. |
+| **On it** | I'm doing it right now. |
+| **Go again** | Say that again. On set it can also mean do another take. |
+| **Spin that** | Repeat it on the other channels so every department hears it. |
+| **Stepped on** | Two people talked at once, so nobody heard it. |
+| **Back on 1** | I'm on the main channel again. |
+| **Cover me** | Do my job for a minute while I step away. |
+| **ETA** | When will it get here? |
+| **Kill** | Turn it off. |
+| **Strike** | Take it away. |
+| **Lose** | Same as strike. |
+| **Hot mic** | A microphone that's on. People can hear you. |
 
 ## People
 
@@ -92,6 +121,18 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Second AC** | Claps the slate and marks where actors stand. |
 | **Scripty** | Script supervisor. Makes sure everything matches from shot to shot. |
 | **Day player** | Hired for a day or a few days, not the whole job. |
+| **Number one** | The lead actor. The cast is numbered on the call sheet. |
+| **Photo double** | Someone who looks like the actor, filmed from behind or far away. |
+| **UPM** | Unit production manager. Runs the budget and the crew. |
+| **Juicer** | An electrician on the lighting crew. |
+| **Swing** | Someone who works two jobs, often grip and electric. |
+| **Camera op** | Runs the camera during the shot. |
+| **DIT** | Digital imaging technician. Looks after the footage and how it looks. |
+| **Boom op** | Holds the microphone on a pole over the actors. |
+| **Mixer** | Records the sound. |
+| **Set dec** | Set decorating. Everything that dresses the room, like furniture and curtains. |
+| **Transpo** | The drivers and trucks. |
+| **Looky loo** | Someone from the public who stopped to watch. |
 
 ## Places
 
@@ -105,6 +146,10 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Hot set** | Don't touch or move anything. They're not finished shooting here. |
 | **Company move** | The whole crew is going to a new place. |
 | **Staging** | Where a department keeps its gear. |
+| **Catering** | The meals. Crafty is the snacks. |
+| **Three banger** | A trailer split into three rooms. There are two bangers and four bangers too. |
+| **Cover set** | A backup place to film indoors if the weather turns bad. |
+| **Closed set** | Only the people who are needed can be there, usually for a private scene. |
 
 ## Time and food
 
@@ -126,6 +171,15 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Pre-call** | Coming in before everyone else. |
 | **Fire watch** | Staying behind to guard the set and gear, often during lunch. |
 | **Magic hour** | The soft light around sunrise and sunset. |
+| **Crew call** | The start time for most of the crew. |
+| **French hours** | Working straight through with no lunch break. Food goes around instead. |
+| **Splits** | A day that starts around midday and ends in the middle of the night. |
+| **Fraturday** | A Friday that runs into Saturday morning. |
+| **Golden time** | Very high overtime pay after a very long day. |
+| **Losing the light** | The sun is going down. Hurry. |
+| **On the day** | When it's really being filmed, not the rehearsal. |
+| **Day for night** | Filming in daytime and making it look like night. |
+| **Wrap out** | Packing everything up. |
 
 ## Watch out
 
@@ -133,11 +187,16 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | --- | --- |
 | **Hold the work** | Stop what you're doing. You're making noise. |
 | **Points** | I'm carrying something long or sharp. Move. |
-| **Hot points** | Same as points. |
+| **Hot points** | I'm carrying something long or sharp. Move. Same as points. |
 | **Crossing** | I'm about to walk in front of the camera. |
 | **Striking** | A bright light is about to turn on. Look away. |
 | **Flashing** | I'm taking a photo with a flash. It warns people that a light isn't broken. |
 | **Medic** | Someone needs medical help. On a real set, follow the safety plan, not an app. |
+| **Watch your back** | Someone is coming through behind you. Move. |
+| **Eyeline** | Where the actor is looking. Don't stand in it. |
+| **Fire in the hole** | A gunshot or explosion effect is about to go off. It'll be loud. |
+| **Squib** | A tiny explosive that looks like a bullet hit. |
+| **Safety meeting** | Everyone hears what's dangerous today. Don't skip it. |
 
 ## Gear
 
@@ -168,5 +227,24 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Gaff tape** | Strong cloth tape that comes off clean. |
 | **Expendables** | Supplies that get used up, like tape and gels. |
 | **Hero** | The good version of a prop, the one the camera sees up close. |
+| **Baby legs** | A short tripod. |
+| **Hi hat** | A mount that gets the camera very low. |
+| **Combo stand** | A strong stand for heavier lights and frames. |
+| **Speed rail** | Metal pipe used to build rigs. |
+| **Cardellini** | A clamp that grabs almost anything. |
+| **Mafer** | Another clamp that grabs almost anything. |
+| **Butterfly** | A big frame of fabric that softens or blocks the sun. |
+| **Show card** | A stiff board, often white on one side and black on the other, for bouncing or blocking light. |
+| **Barn doors** | Metal flaps on a light that shape where it goes. |
+| **Negative fill** | Something black that makes the shadows darker. |
+| **Practical** | A light you can see in the shot, like a lamp. |
+| **Courtesy** | Shade put up for people, not for the shot. |
+| **Pop up** | A folding tent. |
+| **Layout board** | Sheets of cardboard that protect the floor. |
+| **Dance floor** | Smooth flooring laid down so the dolly can go anywhere. |
+| **Steadicam** | A camera rig worn on the body for smooth moves. |
+| **Taco cart** | A rolling cart full of grip gear. |
+| **Hollywood it** | Hold a light or flag by hand instead of putting it on a stand. |
+| **Greek it** | Cover up a brand name. |
 
 <sub>This page is made from [src/lingo.js](src/lingo.js).</sub>

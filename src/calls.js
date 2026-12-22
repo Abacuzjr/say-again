@@ -1,0 +1,199 @@
+// The everyday calls: countdowns, doors, power, messages, people on the move.
+// Each rule looks at one call in lower case and returns what to do, or nothing to let the next rule try.
+// Add yours here, with an example of the call above it.
+
+const ASK = '(?:can (?:i|we|you|someone|somebody) (?:please )?|(?:i|we) need to |please )?';
+const DEPTS = 'hair and makeup|hair|makeup|wardrobe|props|grips?|electric|sound|camera|transpo|locations|catering|crafty|art|set dec|stunts|effects';
+const DOORS = 'traffic|hallway|street|road|sidewalk|elevators?|stairs|lobby|.*door|.*gate|parking lot|alley';
+const IS = "(?: is| are|'s|'re)";
+const min = '(?: min(?:ute)?s?)?';
+const re = (...x) => new RegExp(`^${x.join('')}$`);
+
+// Emergencies come before everything, and work even when the call is a question or says "not".
+export function urgent(s, clean) {
+  let m;
+  const alert = (what, place) => [{ op: 'add', key: 'a:' + what, kind: 'alert', what, place: place ? clean(place) : null }];
+  if (/\bfalse alarm\b/.test(s)) return ['medic', 'fire', 'power'].map(k => ({ op: 'clear', key: 'a:' + k }));
+  if (m = s.match(/\b(?:bleeding|unconscious|passed out|fainted|collapsed|seizure|not breathing|can't breathe|isn't breathing|ambulance|nine one one|911|having a heart attack|went down hard|just fell|fell (?:off|down|from))\b(?:.*?\b(?:by|at|near|on|in) (.+))?/)) return alert('medic', m[1]);
+  if (!/fire (?:watch|in the hole|marshal|safety|lane|exit|truck|extinguisher|pit|drill)|\bfire(?:d|place)\b/.test(s) && (m = s.match(/^(?:there(?:'s| is) |we have |we've got |i see |i smell )?(?:an? |some )?(?:fire|smoke)(?: (?:on|in|at|by|near|coming from) (.+))?$/))) return alert('fire', m[1]);
+  if (/^(?:the )?fire(?: is|'s) out$/.test(s)) return [{ op: 'clear', key: 'a:fire' }];
+  if (/^(?:we )?(?:just )?lost power\b|^(?:the )?(?:power|genny|generator)(?: is|'s)? (?:out|down|dead)\b/.test(s)) return alert('power');
+  if (/^(?:the )?(?:power|genny|generator)(?: is|'s) (?:back|on|up)\b/.test(s)) return [{ op: 'clear', key: 'a:power' }];
+  // "Don't let anyone through the front door." "Nobody through the lobby." "Keep the hallway clear."
+  if (m = s.match(/^(?:don't let (?:anyone|anybody)|do not let (?:anyone|anybody)|nobody|no one) (?:goes |walks |comes )?(?:through|in|into|past|by|near) (.+)$/) || s.match(/^keep (.+) (?:clear|empty|closed|locked up)$/)) return [{ op: 'add', key: 'k:' + clean(m[1]), kind: 'lock', what: clean(m[1]) }];
+  return null;
+}
+
+const R = {
+  inShot: /^(?:there(?:'s| is| are)|we(?:'ve| have)(?: got)?|we got|i see) (?:an? |some )?(.+?)(?: (?:walking|coming|driving|standing|parked|running))? (?:in|into|through) (?:the |our |my )?(?:shot|frame)$/,
+  coming: /^(cars?|trucks?|bus|bikes?|trains?|vehicles?) coming(?: through)?$/,
+  through: /^(?:there(?:'s| is)|we(?:'ve| have)(?: got)?|we got|got) (?:an? )?(car|truck|bus|bike|train|cart|vehicle|cars) (?:coming|passing|going|driving)(?: (?:through|by|up|down))?$/,
+  until: /^(?:we(?:'re| are) )?(?:about )?(\d+) minutes? (?:to|till|until|from|away from|out from) (lunch|dinner|wrap|rolling|picture|picture's up|camera|last looks)$/,
+  soon: /^(?:that's )?(?:pictures?(?:'s| is)? up|we(?:'re| are) rolling|rolling|we roll)$/,
+  watchDoor: re(ASK, `(?:watch|clear|cover|close|sit on|stand at|get on) (?:the )?(${DOORS})`),
+  onDoor: re(`i(?:'m| am) (?:on|at|watching) (?:the )?(${DOORS})`),
+  swap: re(ASK, '(?:swap|change|replace)(?: out)? (?:my|the|a) (battery|brick|walkie|radio)'),
+  handTo: re(ASK, '(?:get|bring|grab|give|hand|run) (\\S+) (an?|some|the|his|her|their|another|more) (.+)'),
+  howLong: [re("(?:where are we (?:with|on)|how (?:long|much longer|are we doing)(?: (?:on|with|for|until))|what's the (?:time|status) on) (.+)")],
+  withDept: re(`(.+?)${IS} with (${DEPTS})`),
+  company: /^we(?:'re| are) (?:all )?moving to (?!set\b|scene\b)(.+)$/,
+  tomorrowCall: t => re("(?:tomorrow is|tomorrow's|we have) an? ", t, ' (?:crew )?call(?: time)?'),
+  pushWho: re("(?:push(?:ing)? )?(.+?)(?:'s) (call time|call|pickup) (?:is |has been |got |was |just )*(?:pushed )?(?:back |by )*(\\d+) minutes?"),
+  push1: re("(?:we(?:'re| are) )?push(?:ing)? (lunch|dinner|wrap|call time|call|rehearsal) (?:back |by )*(\\d+) minutes?"),
+  push2: re('(?:the )?(lunch|dinner|wrap|call time|crew call|call|rehearsal) (?:is |has been |got |was |just )*pushed (?:back |by )*(\\d+) minutes?'),
+  lock: re("(?:can (?:i|we|you|someone|somebody) (?:get |have )?(?:a |someone to )?|(?:i |we )?need (?:a |someone to )?)?(?:lock ?(?:up|down|off)(?: at| on| by)?|hold) (?!it\\b|up\\b|for\\b|on\\b|that\\b|the work\\b|the roll\\b)(.+)"),
+  open1: re(`(?:release|open up|open|unlock) (?:the )?(${DOORS})`),
+  open2: re(`(?:the )?(${DOORS})${IS}? (?:open|clear|released)`),
+  power1: re(ASK, '(?:get |turn |switch )(?:the )?(.+?) (back on|on|off)'),
+  power2: re(ASK, '(?:kill|turn off|switch off|shut off) (?:the )?(.+)'),
+  power3: re(ASK, 'turn on (?:the )?(.+)'),
+  powered: re(`(?:the )?(.+?)${IS} (?:back )?(?:on|off)`),
+  outOf: re("we(?:'re| are) (?:all |running )?(?:out of|low on) (.+?)(?: (?:at|on|in|by) (.+))?"),
+  spin: re(ASK, 'spin (?:that|it)(?: around)?(?: (?:to|on) (.+))?'),
+  knock: re(ASK, "knock on (.+?)'s?(?: (?:door|trailer))?"),
+  give: re(ASK, `give (.+?) (?:an? |their |her |his )?(\\d+)${min}(?: (?:warning|call|heads up))?`),
+  tellTime: re(`(?:tell|let) (.+?) (?:it's |we're )?(?:in )?(\\d+)${min}`),
+  letKnow: /^(?:.{0,14} )?let (.+?) know (?:that )?(.+)$/i,
+  cover: /^(?:can (?:someone|somebody|anyone|you) )?cover (?:for )?me$/,
+  ready: re(`(?:(.+?)${IS} )?ready for (.+?)(?: (?:on|in|at|to) (.+))?`),
+  outFrom: re(`(.+?)${IS}? (?:about )?(\\d+) minutes? (?:out|away) (?:from|of) (.+)`),
+  done: re(`(.+?)${IS}? (?:all )?(?:done|finished|ready)(?: (?:in|with|from|at) (.+))?`),
+  heading: /^(?:heading|going|walking|moving|headed|en route|on the way) (?:over )?(?:to|into) (.+)$/,
+  walked: /^(.+?) (?:just |has |have )?(?:walked|stepped|walks|steps) (?:on ?to|in ?to|on|in) (.+)$/,
+  invited: /^(.+?)(?: is| are) invited(?: (?:to|on) (.+))?$/,
+  bringing: /^(?:i'm )?(?:bringing|walking|taking|sending|driving) (\S+)(?: (?:over|in))? now$/,
+  freeUp: new RegExp(`^let (?:the )?(${DOORS}) (?:go|through|pass|move)$`),
+  sweep: re(ASK, '(sweep|mop|clean up|clean|move|wipe|check|fix|empty|cover|paint|tape down) (?:up )?(?:the |that |those )?(.+)'),
+  wrapAt: t => re("(?:wrap|lunch|dinner)(?:'s| is) (?:looking like|around|about|roughly) ", t),
+  backAt: t => re('back (?:from lunch )?(?:in )?at ', t),
+  stepping: re(`(.+?)${IS}? (?:now )?(?:stepping|walking) (?:on ?to|in ?to|on) (.+)`),
+  moving1: re(`(.+?)${IS} (?:heading|headed|on (?:her|his|their|its) way|walking|going) (?:over )?to (.+)`),
+  moving2: re(`(.+?)${IS}? (?:on (?:her|his|their|its) way|walking now|walking over|heading over|headed over|en route|on the move|moving)`),
+  works: re(`(.+?)${IS} (?:still )?in the works`),
+  home: [/^(?:send|let) (.+?) (?:go )?home$/, re(`(.+?)${IS} (?:good|clear|free|okay|ok) to (?:go(?: home)?|leave)`), /^(.+?) can (?:go(?: home)?|leave)$/],
+  wrapped: /^we(?:'ve| have)? (?:just )?wrapped (.+)$/,
+  toLunch: /^(?:send|break|take) (.+?) to (?:the )?lunch$/,
+  have: /^(?:i(?:'ve| have) got|i have|i got|we have|we(?:'ve| have) got) (?:the|that|those) (.+)$/,
+  got: /^got (?:the|that|those) (.+)$/,
+  here: re(`(?:the )?(.+?)${IS} (?:here|in place|set|on set)`),
+  dept: re(`(?:can |could )?(${DEPTS}),? (?:please )?(?:bring|get|send|run|fly in) (.+?)(?: (?:to|at|for|on|in) (.+))?`),
+  find: [re("where(?:'s| is| are|'re) (.+)"), /^has any(?:one|body) seen (.+)$/, /\beyes on (.+)$/],
+  leaves: re(`(?:the |a )?(.+?)(?: leaves| leaving|${IS} leaving| departs)`),
+  event: /^(safety meeting|stunt rehearsal|rehearsal|last looks|company move)(?: (?:at|on|by|in) (.+))?$/,
+  times: [
+    t => [re("(?:push(?:ing)? |moving |new time on )?(.+?)(?:'s|'),? (call time|call|pickup|fitting)\\b.*?\\b(?:to|at|is|now) (?:now |at |pushed to )?", t), [1, 2, 3]],
+    t => [re("(call time|call|pickup|fitting) (?:for|on) (.+?)(?: is|'s)?(?: now| pushed to| moved to| at)? ", t), [2, 1, 3]],
+    t => [re('(.+?) (?:has|gets) an? ', t, ' (call time|call|pickup|fitting)'), [1, 3, 2]],
+  ],
+  lunchBack: t => re("lunch is \\d+ minutes,? (?:we're )?back (?:in )?(?:at )?", t),
+};
+
+/** `h` holds the helpers from engine.js that need to know the crew. */
+export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, last, person, at, clean, pretty, move, thing, TIME, cleanTime }) {
+  let m, w;
+  if (/^let me know\b|\banyone (?:need|want)\b/.test(s)) return [{ op: 'none', no: true }];
+  const p = x => 'p:' + x.toLowerCase(), add = o => [{ op: 'add', ...o }];
+  const time = (what, extra) => add({ key: 's:' + what, kind: 'time', what, ...extra });
+  const first = list => { for (const r of list) if (m = s.match(r)) return m; return null; };
+
+  // "There's a car in the shot." "Shot is clear."
+  if (m = s.match(R.inShot)) return add({ key: 'a:shot', kind: 'alert', what: 'shot', thing: m[1] });
+  if (m = s.match(R.through) || s.match(R.coming)) return add({ key: 'a:car', kind: 'alert', what: 'car', thing: m[1] });
+  if (/^(?:the )?(?:car|truck|bus|bike|train|cart|vehicle)(?: is|'s)? (?:clear|gone|passed|through)$/.test(s)) return [{ op: 'clear', key: 'a:car' }];
+  if (/^(?:shot|frame)(?: is|'s)? clear$/.test(s)) return [{ op: 'clear', key: 'a:shot' }];
+
+  // "Five minutes to lunch." "Picture's up in 2." "We're back in five." "Lunch is pushed 30 minutes."
+  if (m = s.match(R.until)) return time(/roll|pict|cam/.test(m[2]) ? 'rolling' : m[2], { mins: +m[1] });
+  if (mins && R.soon.test(s)) return time('rolling', { mins });
+  if (mins && /^(?:we(?:'re| are) )?back$/.test(s)) return time('back in', { mins });
+  if (m = s.match(R.push1) || s.match(R.push2)) return time(m[1].replace(/^(crew )?call$/, 'call time'), { push: +m[2] });
+  if (/^push|push/.test(s) && (m = s.match(R.pushWho)) && (w = person(m[1]))) { const what = m[2].replace(/^call$/, 'call time'); return add({ key: `s:${what}:${w.toLowerCase()}`, kind: 'time', what, who: w, push: +m[3] }); }
+  if (m = s.match(R.tomorrowCall(TIME))) return time('call time', { at: cleanTime(m[1]), tomorrow: /tomorrow/.test(s) || tomorrow });
+
+  // "It's starting to rain." "Rain in 20 minutes."
+  if (/^(?:it(?:'s| is) )?(?:starting to |about to )?(?:rain|raining|storm|storming)$/.test(s) || /^(?:we have |there's |heads up )?(?:rain|lightning|thunder)$/.test(s)) return mins ? time('rain', { mins }) : add({ key: 'a:rain', kind: 'alert', what: /lightning|thunder|storm/.test(s) ? 'lightning' : 'rain' });
+  if (/^(?:the )?(?:rain|storm|lightning)(?: has|'s| is)? (?:stopped|over|passed|clear|gone|done)$|^it stopped raining$/.test(s)) return [{ op: 'clear', key: 'a:rain' }];
+  if (m = s.match(R.wrapAt(TIME))) return time(s.match(/^\w+/)[0], { at: cleanTime(m[1]) });
+  if (m = s.match(R.lunchBack(TIME)) || s.match(R.backAt(TIME))) return time('back in', { at: cleanTime(m[1]) });
+
+  // "Lock up the hallway." "Hold traffic." "Traffic is clear."
+  if ((m = s.match(R.lock)) && !person(m[1])) return add({ key: 'k:' + clean(m[1]), kind: 'lock', what: clean(m[1]) });
+  if (m = s.match(R.watchDoor)) return add({ key: 'k:' + clean(m[1]), kind: 'lock', what: clean(m[1]) });
+  if (m = s.match(R.onDoor)) return [{ op: 'take', key: 'k:' + clean(m[1]), by: speaker }];
+  if (m = s.match(R.freeUp)) return [{ op: 'clear', key: 'k:' + clean(m[1]) }];
+  if (m = s.match(R.open1) || s.match(R.open2)) return [{ op: 'clear', key: 'k:' + clean(m[1]) }];
+
+  // "Kill the AC." "Can we get the AC back on?" "AC is off."
+  const power = (what, on) => person(what) || /^(it|that|cut)$/.test(what) ? null : add({ key: 'o:' + clean(what), kind: 'power', what: pretty(clean(what)), on });
+  if ((m = s.match(R.power1)) && (w = power(m[1], m[2] !== 'off'))) return w;
+  if ((m = s.match(R.power2)) && (w = power(m[1], false))) return w;
+  if ((m = s.match(R.power3)) && (w = power(m[1], true))) return w;
+  if (m = s.match(R.powered)) return [{ op: 'clear', key: 'o:' + clean(m[1]) }];
+
+  // "We're out of coffee at crafty."
+  if (m = s.match(R.outOf)) return [thing('more ' + clean(m[1]), { place: m[2] ? at(m[2]) : 'set' })];
+
+  // "Spin that." "Knock on Nora's trailer." "Give Nora a five minute warning." "Let Nora know we're close." "Cover me."
+  if (m = s.match(R.spin)) return add({ key: 'n:spin', kind: 'spin', place: m[1] ? clean(m[1]) : null });
+  if ((m = s.match(R.knock)) && (w = person(m[1]))) return add({ key: 'n:knock ' + w.toLowerCase(), kind: 'knock', who: w, mins });
+  if ((m = s.match(R.give) || s.match(R.tellTime)) && (w = person(m[1]))) return add({ key: 'n:' + w.toLowerCase(), kind: 'warn', who: w, mins: +m[2] });
+  if (m = raw.match(R.letKnow)) { w = person(m[1].toLowerCase()) || clean(m[1].toLowerCase()); return add({ key: 'n:' + w.toLowerCase(), kind: 'tell', what: `${w} ${m[2]}`, by: toWho }); }
+  if (R.cover.test(s)) return add({ key: 'v:' + speaker, kind: 'cover', who: speaker });
+
+  // "Can someone swap my battery?" "Get Elias an umbrella." "How long on Nora?" "Elias is with makeup."
+  if (m = s.match(R.swap)) return [thing('a fresh ' + m[1].replace(/walkie|radio/, 'radio'), { place: speaker })];
+  if ((m = s.match(R.handTo)) && (w = person(m[1]))) { const x = m[3].match(/^(.+?) (?:to|at|on|in) (.+)$/); return [thing(`${m[2]} ${x ? x[1] : m[3]}`.replace(/^(his|her|their) /, `${w}'s `), { place: x ? at(x[2]) : w, who: x ? w : null, mins })]; }
+  if (first(R.howLong)) { w = person(m[1]) || clean(m[1]); return add({ key: 'q:' + w.toLowerCase(), kind: 'ask', who: w }); }
+  if ((m = s.match(R.withDept)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w), place: m[2] }, { op: 'where', who: w, place: m[2] }];
+  if (m = s.match(R.company)) return add({ key: 'c:move', kind: 'company', place: clean(m[1]), mins });
+  if ((m = s.match(/^(?:i(?:'m| am) with|got|found|i found|i(?:'ve| have) found) (.+)$/)) && (w = person(m[1]))) return [{ op: 'take', key: p(w), by: speaker }];
+  if (m = s.match(/^(?:i )?(?:just )?found (?:the |my |a )?(.+)$/)) return [{ op: 'clear', key: 't:' + clean(m[1]) }, { op: 'clear', key: 'f:' + clean(m[1]) }];
+  if ((m = s.match(/^we(?:'re| are) (?:all )?wrapped (?:on|with) (.+)$/)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w) }, { op: 'where', who: w, place: 'wrapped' }];
+  if (m = s.match(/^(?:we |i )?need (\d+)(?: more)? minutes? (?:on|for|with) (.+)$/)) { w = person(m[2]) || clean(m[2]); return add({ key: 'd:' + w.toLowerCase(), kind: 'delay', who: w, mins: +m[1] }); }
+
+  // "We're ready for first team." "Nora's two minutes out from hair." "Elias is finished in makeup."
+  if ((m = s.match(R.ready)) && (w = person(m[2]))) return [move(w, { place: m[3] ? clean(m[3]) : m[1] && !/^(we|they|i|it|camera|director)$/.test(clean(m[1])) ? clean(m[1]) : 'set', mins })];
+  if ((m = s.match(R.outFrom)) && (w = person(m[1]))) return add({ key: 'e:' + w.toLowerCase(), kind: 'eta', who: w, mins: +m[2], place: clean(m[3]) });
+  if ((m = s.match(R.done)) && (w = person(m[1]))) return [...(m[2] ? [{ op: 'clear', key: p(w), place: clean(m[2]) }] : []), { op: 'where', who: w, place: m[2] ? clean(m[2]) : null, ready: true }];
+
+  if ((m = s.match(R.walked)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w) }, { op: 'where', who: w, place: clean(m[2]) }];
+  if ((m = s.match(R.invited)) && (w = person(m[1]))) return [move(w, { place: m[2] ? clean(m[2]) : 'set', mins })];
+  if ((m = s.match(R.bringing)) && (w = person(m[1]))) return [{ op: 'take', key: p(w), by: speaker }, { op: 'where', who: w, place: null, moving: true }];
+
+  // "Heading to wardrobe." "Nora stepping onto set." "Elias is on his way."
+  if ((m = s.match(R.heading)) && last()) return [{ op: 'where', who: last(), place: clean(m[1]), moving: true }];
+  if (m = s.match(R.stepping) || s.match(R.moving1) || s.match(R.moving2)) {
+    if (w = person(m[1])) return [{ op: 'take', key: p(w), by: speaker }, { op: 'where', who: w, place: m[2] ? clean(m[2]) : null, moving: true }];
+    if (!/^(i|we|you)$/.test(m[1])) return [{ op: 'take', key: 't:' + clean(m[1]), by: speaker }];
+  }
+  if ((m = s.match(R.works)) && (w = person(m[1]))) return [{ op: 'where', who: w, place: 'hair and makeup' }];
+
+  // "Send Nora home." "We wrapped Elias." "Send background to lunch."
+  if (first(R.home) && (w = person(m[1]))) return [{ op: 'drop', key: p(w) }, ...add({ key: 'r:' + w.toLowerCase(), kind: 'release', what: w })];
+  if ((m = s.match(R.wrapped)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w) }, { op: 'where', who: w, place: 'wrapped' }];
+  if ((m = s.match(R.toLunch)) && (w = person(m[1]))) return [move(w, { place: 'lunch' })];
+
+  // "I've got the ladder." "Got the jacket." "Van is here."
+  if ((m = s.match(R.have)) && !person(m[1])) return [{ op: 'take', key: 't:' + clean(m[1]), by: speaker }];
+  if (m = s.match(R.got)) return [{ op: 'clear', key: 't:' + clean(m[1]) }];
+  if ((m = s.match(R.here)) && !person(m[1]) && !/^(we|i|it|that|this|everyone|everybody)$/.test(m[1])) return [{ op: 'clear', key: 't:' + clean(m[1]) }, { op: 'clear', key: 'e:' + clean(m[1]) }];
+
+  // "Can someone sweep the floor by the pool?"
+  if (/^(can|please|we need to|i need to|sweep|mop|wipe|tape|clean|empty)\b/.test(s) && (m = s.match(R.sweep)) && !person(m[2]) && !/^(gate|it|on|with|in|if)\b/.test(m[2])) return add({ key: 'j:' + clean(m[2]), kind: 'job', what: `${m[1]} the ${pretty(clean(m[2]))}` });
+
+  // "Can props bring the lamp to set?" "Has anyone seen the first AD?" "Shuttle leaves in 10." "Safety meeting at camera in 5."
+  if (m = s.match(R.dept)) { w = person(m[2]); const place = m[3] ? at(m[3]) : 'set'; return [w ? move(w, { place, mins, by: m[1] }) : thing(m[2], { place, mins, by: m[1] })]; }
+  if (first(R.find) && !person(m[1])) return add({ key: 'f:' + clean(m[1]), kind: 'find', what: pretty(m[1].replace(/^(an?|some) /, 'the ')) });
+  if (mins && (m = s.match(R.leaves))) return add({ key: 'l:' + clean(m[1]), kind: 'leaves', what: pretty(clean(m[1])), mins });
+  if (mins && (m = s.match(R.event))) return time(m[1], { mins, place: m[2] ? clean(m[2]) : null });
+
+  // "Nora's call is 5:30 AM." "Pickup for Nora is 6." "Elias has a 7:15 pickup."
+  for (const make of R.times) {
+    const [r, [who, what, when]] = make(TIME);
+    if ((m = s.match(r)) && (w = person(m[who]))) {
+      const kind = m[what].replace(/^call$/, 'call time');
+      return add({ key: `s:${kind}:${w.toLowerCase()}`, kind: 'time', what: kind, who: w, at: cleanTime(m[when]), moved: /push|mov|now|new|bump/.test(s), tomorrow, quiet: acked });
+    }
+  }
+  return null;
+}

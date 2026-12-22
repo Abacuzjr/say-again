@@ -1,0 +1,319 @@
+# What Say Again should say for each call. Add a line, then run: npm test
+# Before each one, it hears: "Take Nora to hair" and "I need the jacket on set". Ty is talking.
+# The crew is Rosa, Dev, Mina and Gus. The cast is Nora and Elias.
+
+Can someone grab me a water for Nora?  =>  Bring a water to Nora
+Dev, what's the ETA on Elias?  =>  Find Elias
+Nora's about two minutes out from hair.  =>  Nora gets to hair in 2 minutes
+She's walking now.  =>  Bring Nora to hair (Ty) + Nora: on the way
+Nora stepping onto set.  =>  Bring Nora to hair (Ty) + Nora: on the way to set
+We're ready for first team.  =>  Bring first team to set
+They're ready for Nora on set.  =>  Bring Nora to set
+Makeup is ready for Elias.  =>  Bring Elias to makeup
+Elias is finished in makeup.  =>  Elias: done in makeup
+Nora's done with hair, heading to wardrobe.  =>  Done: Bring Nora to hair + Nora: on the way to wardrobe
+Let's get first team in please.  =>  Bring first team to set
+Let's bring in second team.  =>  Bring second team to set
+Can we lock up the hallway?  =>  Keep people out of the hallway
+Hold the hallway please.  =>  Keep people out of the hallway
+Need a lockup at the back door.  =>  Keep people out of the back door
+Quiet on set.  =>  PICTURE'S UP
+Quiet please, rolling.  =>  ROLLING
+Rolling rolling.  =>  ROLLING
+Sound speeds.  =>  ROLLING
+That's a cut.  =>  CUT
+Cut cut cut.  =>  CUT
+Going again right away.  =>  BACK TO ONE
+We're going again, same thing.  =>  BACK TO ONE
+Reset for take three.  =>  BACK TO ONE
+We're turning around.  =>  TURNING AROUND
+Turning around on Elias.  =>  TURNING AROUND
+We're moving on to scene 24.  =>  MOVING ON
+First positions everybody.  =>  BACK TO ONE
+Five minutes to lunch.  =>  Lunch in 5 minutes
+Lunch is in 15.  =>  Lunch in 15 minutes
+Lunch is one hour, back at 1:30.  =>  Back from lunch at 1:30
+We're on a half hour lunch.  =>  LUNCH
+Lunch has been called.  =>  LUNCH
+Lunch is pushed half an hour.  =>  Lunch pushed 30 minutes
+Lunch is pushed 30 minutes.  =>  Lunch pushed 30 minutes
+Last man is at 1:05.  =>  Last person through lunch at 1:05
+We're back in five.  =>  Back in 5 minutes
+We're in, we're back in.  =>  WE'RE BACK
+Crew call tomorrow is 6 AM.  =>  Tomorrow's call time is 6 AM
+Nora's call is 5:30 AM tomorrow.  =>  Tomorrow's call time for Nora is 5:30 AM
+Elias has a 7:15 pickup.  =>  Pickup for Elias at 7:15
+Elias's pickup is at 7:15.  =>  Pickup for Elias at 7:15
+Pickup for Nora is 6 AM.  =>  Pickup for Nora at 6 AM
+Pushing Nora's call to 8.  =>  Call time for Nora moved to 8
+Can you spin that please?  =>  Repeat that on the other channels
+Spin that to camera.  =>  Repeat that to camera
+Can you knock on Nora's trailer?  =>  Knock on Nora's door
+Knock on Elias's door, tell him 5 minutes.  =>  Tell Elias: 5 minutes + Knock on Elias's door
+Give Nora a five minute warning.  =>  Tell Nora: 5 minutes
+Give Nora her 10.  =>  Tell Nora: 10 minutes
+Let Nora know we're 10 minutes away.  =>  Tell Nora we're 10 minutes away
+Tell hair we're ready.  =>  Tell hair we're ready
+Nora is going 10-1.  =>  Nora: bathroom break
+Nora's 10-1, Dev is with her.  =>  Nora: bathroom break
+Can someone cover me?  =>  Cover for Ty
+Can I get a PA at the front door?  =>  Bring a PA to the front door
+I need two PAs at base camp.  =>  Bring two PAs to base camp
+We need more waters on set.  =>  Bring more waters to set
+We're out of coffee at crafty.  =>  Bring more coffee to crafty
+Can we kill the AC?  =>  Turn off the AC
+Kill the fan please.  =>  Turn off the fan
+Turn off the AC.  =>  Turn off the AC
+Can we get the AC back on?  =>  Turn on the AC
+Can props bring the gun to set?  =>  Bring the gun to set
+Can wardrobe bring a jacket for Elias?  =>  Bring a jacket to Elias (wardrobe)
+Bring Elias's jacket to set.  =>  Bring Elias's jacket to set
+The jacket is here.  =>  Done: Bring the jacket to set
+Got the jacket.  =>  Done: Bring the jacket to set
+Send the van to the hotel.  =>  Bring the van to the hotel
+Shuttle leaves in 10.  =>  Shuttle leaves in 10 minutes
+There's a car in the shot.  =>  Car in the shot
+We have a car coming through.  =>  Car coming through
+Hold traffic.  =>  Stop traffic
+Holding for sound.  =>  HOLDING
+We've got a pedestrian on the corner.  =>  Someone from the public, near the corner
+There's a guy walking into the shot.  =>  Guy in the shot
+Careful, hot points.  =>  Hot points: I'm carrying something long or sharp. Move. Same as points.
+Striking.  =>  Striking: A bright light is about to turn on. Look away.
+Flashing on set.  =>  Flashing: I'm taking a photo with a flash. It warns people that a light isn't broken.
+Watch your backs.  =>  Watch your back: Someone is coming through behind you. Move.
+Stunt rehearsal in 10 minutes.  =>  Stunt rehearsal in 10 minutes
+Safety meeting at camera in 5.  =>  Safety meeting in 5 minutes at camera
+Safety meeting at 9.  =>  Safety meeting at 9
+Rehearsal's up.  =>  REHEARSAL
+Private rehearsal.  =>  REHEARSAL
+Closed set please.  =>  CLOSED SET
+We need a medic on set, someone fell.  =>  Medic needed on set
+Rosa for Dev.  =>  Rosa for Dev: Rosa is calling Dev.
+Go for Dev.  =>  Go for Dev: Dev is listening. Go ahead.
+Dev, go to 2.  =>  Go to 2: Switch to channel 2 so we don't tie up the main one.
+Switching to 2.  =>  Go to 2: Switch to channel 2 so we don't tie up the main one.
+Walkie check.  =>  Radio check: Does my radio work? Answer "good check."
+Someone's keying.  =>  Keying: Your talk button is stuck and everyone hears you.
+Standing by.  =>  Standing by: I'm ready and waiting.
+Say again?  =>  Say again: I didn't catch that. Repeat it.
+Go again on that?  =>  Go again: Say that again. On set it can also mean do another take.
+Nora is still in the works.  =>  Nora: hair and makeup
+Who has eyes on the director?  =>  Find the director
+Has anyone seen the first AD?  =>  Find the first AD
+Where's my hot brick?  =>  Find Ty's hot brick
+Need a fresh battery at video village.  =>  Bring a fresh battery to video village
+Send background to lunch.  =>  Send background to lunch
+Background is wrapped.  =>  background: wrapped for the day
+Send Nora home.  =>  Release Nora + Never mind: Bring Nora to hair
+Nora is good to go home.  =>  Release Nora + Never mind: Bring Nora to hair
+We wrapped Elias.  =>  Elias: wrapped for the day
+That's a wrap on Elias everybody.  =>  Elias: wrapped for the day
+That's a series wrap on Nora.  =>  Done: Bring Nora to hair + Nora: wrapped for the day
+Abby is up.  =>  ABBY SINGER
+Martini shot is up.  =>  MARTINI
+We're losing the light.  =>  Losing the light: The sun is going down. Hurry.
+That's picture's up in 2.  =>  Rolling in 2 minutes
+Two minutes to rolling.  =>  Rolling in 2 minutes
+Hey Dev, can you grab Nora from her trailer?  =>  Bring Nora to set
+Can you go get Elias?  =>  Bring Elias to set
+Elias is walking to set now.  =>  Elias: on the way to set
+Nora is five minutes away.  =>  Nora arrives in 5 minutes
+Nora's in wardrobe.  =>  Done: Bring Nora to hair + Nora: wardrobe
+First team's on the move.  =>  Nora: on the way + Elias: on the way
+First team is in the van.  =>  Nora: the van + Elias: the van
+Elias is with makeup.  =>  Elias: makeup
+Where are we with Nora?  =>  How long on Nora?
+How long on Nora?  =>  How long on Nora?
+How much longer on hair?  =>  How long on hair?
+Hair needs five.  =>  Hair needs 5 more minutes
+We need five more minutes on lighting.  =>  Lighting needs 5 more minutes
+Lighting needs ten.  =>  Lighting needs 10 more minutes
+We're about to roll.  =>  PICTURE'S UP
+Rolling soon.  =>  PICTURE'S UP
+Stand by, we're rolling in one minute.  =>  Rolling in 1 minute
+Okay, that's a cut, reset please.  =>  BACK TO ONE
+Cut, reset.  =>  BACK TO ONE
+Check the gate please.  =>  CHECKING THE GATE
+Gate's good.  =>  MOVING ON
+We got it, moving on.  =>  MOVING ON
+We're moving to the pool.  =>  Company move to the pool
+Let's break for lunch.  =>  LUNCH
+Breaking for lunch.  =>  LUNCH
+Lunch is at one.  =>  Lunch at 1
+Lunch at 12:30, back at 1.  =>  Back from lunch at 1 + Lunch at 12:30
+Lunch got bumped to 2.  =>  Lunch moved to 2
+We're ten minutes from lunch.  =>  Lunch in 10 minutes
+Nobody through the lobby.  =>  Keep people out of the lobby
+Don't let anyone through the front door.  =>  Keep people out of the front door
+Keep the hallway clear.  =>  Keep people out of the hallway
+Can someone watch the back door?  =>  Keep people out of the back door
+Clear the eyeline please.  =>  Eyeline: Where the actor is looking. Don't stand in it.
+Clear the hallway.  =>  Keep people out of the hallway
+Can I get two C-stands and a sandbag to the lobby?  =>  Bring two C-stands and a sandbag to the lobby
+Need a ladder and two flags on set.  =>  Bring a ladder and two flags to set
+Can we fly in the dolly?  =>  Bring the dolly to set
+Fly in a sandbag please.  =>  Bring a sandbag to set
+Send me a hot brick.  =>  Bring a hot brick to Ty
+Can someone swap my battery?  =>  Bring a fresh battery to Ty
+Bring some water to background.  =>  Bring some water to background
+Background needs water.  =>  Bring water to background
+Nora wants a coffee, oat milk.  =>  Bring a coffee, oat milk to Nora
+Get Elias an umbrella.  =>  Bring an umbrella to Elias
+The generator is down.  =>  Power is out
+We lost power.  =>  Power is out
+Someone's bleeding by the truck.  =>  Medic needed at the truck
+Call the medic.  =>  Medic needed
+Fire on set.  =>  Fire on set
+Watch the wet floor by the lobby.  =>  Wet floor, near the lobby
+It's starting to rain.  =>  Rain
+Rain in 20 minutes.  =>  Rain in 20 minutes
+Van's leaving in five.  =>  Van leaves in 5 minutes
+Hold up.  =>  HOLDING
+Wait for my cue.  =>  HOLDING
+Action.  =>  ACTION
+Background action.  =>  ACTION
+Scratch that.  =>  Never mind: Bring the jacket to set
+Got Nora.  =>  Bring Nora to hair (Ty)
+I'm with Nora.  =>  Bring Nora to hair (Ty)
+Nora is ready.  =>  Nora: ready
+We're wrapped on Nora.  =>  Done: Bring Nora to hair + Nora: wrapped for the day
+Tomorrow is a 6 AM call.  =>  Tomorrow's call time is 6 AM
+Call time is 5:42.  =>  Call time at 5:42
+Call is pushed an hour.  =>  Call time pushed 60 minutes
+Copy, lunch in 10.  =>  Lunch in 10 minutes
+Copy, Nora to set.  =>  Bring Nora to set
+Can somebody get a chair for the director?  =>  Bring a chair to the director
+Nora just walked onto set.  =>  Done: Bring Nora to hair + Nora: set
+Elias is in the makeup trailer.  =>  Elias: the makeup trailer
+First team is invited to set.  =>  Bring first team to set
+I'm walking Nora to camera.  =>  Bring Nora to hair (Ty) + Nora: on the way to camera
+Nora's five out.  =>  Nora arrives in 5 minutes
+Elias needs his jacket.  =>  Bring the jacket to Elias
+Hair and makeup, last looks please.  =>  LAST LOOKS
+Last looks, last looks.  =>  LAST LOOKS
+Lock it up on the street side.  =>  LOCKED UP
+We need someone at the back gate.  =>  Bring someone to the back gate
+Rolling on rehearsal.  =>  ROLLING
+Quiet everybody, this is picture.  =>  PICTURE'S UP
+Pictures up everyone, settle.  =>  PICTURE'S UP
+Sound is speeding.  =>  ROLLING
+That's a cut on rehearsal.  =>  CUT
+Same thing one more time.  =>  BACK TO ONE
+Moving on, next setup.  =>  MOVING ON
+Tail slate.  =>  Tail slate: The slate is clapped at the end of the take, held upside down.
+Lunch is now 1:15.  =>  Lunch moved to 1:15
+Pushing lunch fifteen minutes.  =>  Lunch pushed 15 minutes
+Half hour to lunch.  =>  Lunch in 30 minutes
+Back from lunch at 2.  =>  Back from lunch at 2
+Everybody's back from lunch.  =>  WE'RE BACK
+Dinner's at 7.  =>  Dinner at 7
+Wrap is looking like 8:30.  =>  Wrap at 8:30
+We're wrapped, great day everybody.  =>  THAT'S A WRAP
+Elias is wrapped for the day.  =>  Elias: wrapped for the day
+Can I get transpo to send a van to base camp?  =>  Bring a van to base camp
+Need a shuttle at the lobby.  =>  Bring a shuttle to the lobby
+Need sandbags on that stand.  =>  Bring sandbags to the stand
+Strike the C-stand by the window.  =>  Take away the C-stand by the window
+Kill the lights in the hallway.  =>  Turn off the lights in the hallway
+Can someone sweep the floor by the pool?  =>  Sweep the floor by the pool
+Water spill by the elevator.  =>  Wet floor, near the elevator
+Somebody got hurt at the pool.  =>  Medic needed at the pool
+Medic to set.  =>  Medic needed on set
+There's a drone over set.  =>  Drone, near set
+There's a kid in the shot.  =>  Kid in the shot
+Hold the elevator.  =>  Keep people out of the elevator
+Cars coming, hold traffic.  =>  Stop traffic + Cars coming through
+Tell Nora ten minutes.  =>  Tell Nora: 10 minutes
+Mina, what's your 20?  =>  What's your 20: Where are you?
+10-4 on that.  =>  10-4: Same as copy.
+Copy, bringing her now.  =>  Bring Nora to hair (Ty) + Nora: on the way
+Crew call for tomorrow is 6:42 AM.  =>  Tomorrow's call time is 6:42 AM
+
+# These should do nothing.
+
+Are we rolling?
+Is that a wrap?
+We are not moving on.
+Don't roll yet.
+Don't cut.
+Nora hasn't landed yet.
+Did lunch get pushed?
+Really?
+I love this song
+Happy birthday Mina
+No more coffee
+Bill is here
+What a day
+See you at lunch
+Did you get that
+Who has the key
+Nobody move
+He is near the pool
+Role of a lifetime
+Cute dog
+Sign here
+I think it's going to rain
+My feet are killing me
+That was a good one
+How was your weekend
+I'm so tired
+This is a nice hotel
+Did you see the game last night
+The food was great today
+Can you believe that
+Where did you park
+My phone is dead
+Is it cold out there
+He told me about it yesterday
+What time is it
+They changed the script again
+That's what she told me
+I can't hear you
+Thanks everybody
+Good night
+Let me check
+We should get dinner sometime
+You want anything from the store
+I'll be there in a second
+It looks good to me
+That's funny
+Did anyone bring a charger?
+I left my jacket in the car
+My mom called me this morning
+That sandwich was amazing
+Who won the game last night?
+It's so hot today
+You're the best, thank you
+I can't believe it's only Tuesday
+Where did you get those shoes?
+I've got a headache
+Tell me about it
+That's what I thought
+He's such a nice guy
+Did you hear about the new movie?
+I might go to the beach this weekend
+We used to live near there
+She said she would call me
+That makes sense
+What are you doing after work?
+I forgot my badge
+Traffic was terrible this morning
+My back is killing me
+I'm starving
+I'll take the job if they offer it
+You look tired
+Do you have any gum?
+This place is beautiful
+I haven't slept in two days
+How long have you worked here?
+Let me know if you need help
+We should hang out sometime
+That scene was so funny
+I love your haircut
+Do we get paid on Friday?
+It took me an hour to get here
+I grew up in Ohio
+No way
+Good job today
+Have a good night

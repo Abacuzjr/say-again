@@ -7,8 +7,8 @@ Change the names first. Don't share anything from a real production.
 ## If you do write code
 
 1. Clone the repo. There is nothing to install.
-2. Add the call to `test/engine.test.js` with the answer you expect, then run `npm test` and watch it fail.
-3. Fix it in `src/engine.js` and run `npm test` again.
+2. Add the call to `test/calls.txt` with the answer you expect, then run `npm test` and watch it fail.
+3. Fix it and run `npm test` again. Most calls are one line in `src/calls.js`. The rest are in `src/engine.js`.
 
 **Adding a word to the dictionary:** edit `src/lingo.js`, then run `npm run lingo` to update the page.
 
