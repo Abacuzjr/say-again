@@ -33,6 +33,8 @@ export function splitCalls(text) {
   return text
     .replace(/[’‘]/g, "'")
     .replace(/\s+(?=(?:hair|makeup|wardrobe|camera|props|sound|grip) (?:needs?|wants?)\b)/gi, '. ')
+    .replace(/\b(cut|good|clean)\s+(?=going again|moving on|back to one|reset|check)/gi, '$1. ')
+    .replace(/\s+(?=(?:walking|flying|bringing|sending|driving) (?:her|him|them) (?:to|in|over)\b)/gi, '. ')
     .split(/(?<=[.?!;])\s+|,?\s+(?:and|but|also)\s+(?=(?:i|i'm|we|we're|she|he|they|lunch|dinner|call|wrap|tell|let|bring|take)\b)|,\s+(?=(?:rolling|moving on|back to one|going again)\b)/i)
     .map(s => s.replace(/[.?!;,]+$/, '').trim()).filter(Boolean);
 }
@@ -75,7 +77,7 @@ export function parse(text, speaker = 'You', ctx = {}) {
       ops.push({ op: 'add', key: 'a:' + what, kind: 'alert', what, place: m[2] ? clean(m[2]) : null }); continue;
     }
     if (/^(strike that|scratch that|never ?mind|disregard)( that)?$/.test(s)) { ops.push({ op: 'drop' }); continue; }
-    if (m = s.match(/^(?:cancel|86|lose|strike) (.+)$/)) { const w = person(m[1]); ops.push({ op: 'drop', key: w ? 'p:' + w.toLowerCase() : 't:' + clean(m[1]) }); continue; }
+    if (m = s.match(/^(?:cancel|86|lose|strike) (.+)$/)) { const w = person(m[1]); ops.push({ op: 'drop', key: w ? 'p:' + w.toLowerCase() : (/^(lunch|dinner|rehearsal)$/.test(clean(m[1])) ? 's:' : 't:') + clean(m[1]) }); continue; }
 
     // 2. Things that are finished.
     if (m = s.match(/^(.+?)(?: is|'s)? wrapped$/) || s.match(/\bwrap (?:on|for) (.+)$/)) { const w = person(m[1]); if (w) { ops.push({ op: 'clear', key: 'p:' + w.toLowerCase() }, { op: 'where', who: w, place: 'wrapped' }); continue; } }
@@ -97,7 +99,7 @@ export function parse(text, speaker = 'You', ctx = {}) {
     if (m = s.match(/^(.+?) (?:needs?|wants?) (\d+)(?: more)?(?: min(?:ute)?s?)?$/)) { const w = person(m[1]) || clean(m[1]); ops.push({ op: 'add', key: 'd:' + w.toLowerCase(), kind: 'delay', who: w, mins: +m[2] }); continue; }
     if (m = s.match(/^(first team|second team|background|talent|hair and makeup|hair|makeup|wardrobe|props|grip|electric|sound) to (.+)$/)) { ops.push(move(m[1], { place: clean(m[2]), mins })); continue; }
     if (m = s.match(/^release (.+)$/)) { ops.push({ op: 'add', key: 'r:' + clean(m[1]), kind: 'release', what: person(m[1]) || clean(m[1]) }); continue; }
-    if (m = s.match(/^company move(?: to (.+))?$/)) { ops.push({ op: 'add', key: 'c:move', kind: 'company', place: m[1] ? clean(m[1]) : null, mins }); continue; }
+    if (m = s.match(/^company moved?(?: to (.+))?$/)) { ops.push({ op: 'add', key: 'c:move', kind: 'company', place: m[1] ? clean(m[1]) : null, mins }); continue; }
     if (m = s.match(/^(?:(.+?)(?:'s| is|'m| am)? )?(?:going |need a )?(?:at |on )?(?:a )?(10-1|10-100|10-2|10-200)$/)) { const w = (m[1] && !/^i\b/.test(m[1]) && person(m[1])) || speaker; ops.push({ op: 'where', who: w, place: '10-1' }); continue; }
     if (m = s.match(/\beyes on (.+)$/) || s.match(/^has any(?:one|body) seen (.+)$/) || s.match(/^(?:where(?:'s| is)|what's) (.+?)(?:'s 20)?$/)) { const w = person(m[1]); if (w) { ops.push(move(w, { find: true, mins })); continue; } }
     if (m = s.match(/^(.+?) (?:needs?|wants?) (.+)$/)) { const w = person(m[2]); if (w && !/^(i|we)$/.test(m[1])) { ops.push(move(w, { place: clean(m[1]), mins })); continue; } }
@@ -113,7 +115,7 @@ export function parse(text, speaker = 'You', ctx = {}) {
 
     // 4. Schedule. Acknowledging a time never adds a second strip.
     if (mins && /^(lunch|dinner|wrap)( is)?$/.test(s)) { ops.push({ op: 'add', key: 's:' + s.split(' ')[0], kind: 'time', what: s.split(' ')[0], mins }); continue; }
-    if (m = s.match(new RegExp(`^(?:new time on (.+?), )?(?:.*?\\b)?${SCHED}\\b.*?\\b(?:to|at|is|now|for|until)\\s+(?:now |at |pushed to )?${TIME}$`))) {
+    if (m = s.match(new RegExp(`^(?:new time on (.+?),? (?=pickup|call|lunch|rehearsal))?(?:.*?\\b)?${SCHED}\\b.*?\\b(?:to|at|is|now|for|until)\\s+(?:now |at |pushed to )?${TIME}$`))) {
       const what = m[2].replace(/^call$/, 'call time'); const w = m[1] ? person(m[1]) : null;
       ops.push({ op: 'add', key: `s:${what}${w ? ':' + w.toLowerCase() : ''}`, kind: 'time', what, who: w, at: cleanTime(m[3]), moved: /push|mov|now|new|bump/.test(s), tomorrow: tomorrow, quiet: acked });
       continue;

@@ -10,5 +10,5 @@
   "engines": { "node": ">=20" },
   "repository": "github:Abacuzjr/say-again",
   "keywords": ["film", "production", "walkie-talkie", "radio", "assistant-director", "set"],
-  "scripts": { "start": "node bin/say-again.js", "test": "node --test" }
+  "scripts": { "start": "node bin/say-again.js", "test": "node --test", "lingo": "node bin/make-lingo.js" }
 }

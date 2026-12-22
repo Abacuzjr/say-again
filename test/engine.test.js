@@ -5,6 +5,8 @@ import { createBoard } from '../src/engine.js';
 import { DAY, CREW } from '../src/day.js';
 import { LANGS } from '../src/words.js';
 import { sayAgain } from '../src/index.js';
+import { tidy } from '../src/ears.js';
+import { explain, terms } from '../src/lingo.js';
 
 const names = Object.keys(CREW);
 const hear = (...calls) => { const b = createBoard(names, ['Nora', 'Elias']); calls.forEach(([t, s = 'Ty'], i) => b.hear(t, s, `9:0${i}`)); return b; };
@@ -78,12 +80,37 @@ test('hear returns only what changed', () => {
   assert.equal(r.board().open.length, 0);
 });
 test('an unknown language says what to do', () => { assert.throws(() => sayAgain({ lang: 'xx' }), /en, es/); });
-test('every call in the dictionary is understood', () => {
-  const rows = [...readFileSync(new URL('../LINGO.md', import.meta.url), 'utf8').matchAll(/^\| (?!You hear|---)(.+?) \|/gm)].map(m => m[1]);
-  assert.ok(rows.length > 25);
-  for (const call of rows) {
-    const b = createBoard(names, ['Nora', 'Elias']); b.hear('Bring a ladder to camera', 'Rosa', '9:00'); b.hear('Take Nora to hair', 'Rosa', '9:00'); b.hear('I need the ladder at camera', 'Rosa', '9:00');
-    const before = JSON.stringify([b.state, b.open, b.done, b.where]); b.hear(call, 'Dev', '9:01');
-    assert.notEqual(JSON.stringify([b.state, b.open, b.done, b.where]), before, call);
+test('every example call in the dictionary is understood', () => {
+  const said = terms().filter(t => t.say); assert.ok(said.length > 50);
+  for (const { say } of said) {
+    const r = sayAgain({ crew: ['Dev'], cast: ['Nora'] }); r.hear('Take Nora to hair'); r.hear('I need the ladder at camera');
+    const x = r.hear(say, { speaker: 'Dev' }); assert.ok(x.set || x.strips.length || x.people.length, say);
   }
+});
+test('LINGO.md matches src/lingo.js', () => {
+  const page = readFileSync(new URL('../LINGO.md', import.meta.url), 'utf8');
+  for (const t of terms()) assert.ok(page.includes(`| **${t.term}** | ${t.means} |`), `${t.term}: run npm run lingo`);
+});
+test('looks up set talk', () => {
+  for (const [q, a] of [["what's a stinger?", 'Stinger'], ['c47', 'C-47'], ['what does abby mean', 'Abby Singer'], ['apple boxes', 'Apple box']]) assert.equal(explain(q)?.term, a);
+  assert.equal(explain('what is a spaceship'), null);
+});
+test('step away and see only what you missed', () => {
+  const r = sayAgain({ cast: ['Nora'] }); r.hear('I need a flag at camera'); r.hear('Take Nora to hair'); r.leave();
+  r.hear('Nora landed'); r.hear('Cancel the flag'); r.hear('Lunch is pushed to 2'); r.hear('Rolling');
+  const m = r.back(); assert.deepEqual(m.strips.map(s => s.status), ['new', 'done', 'dropped']); assert.equal(m.set.say, 'Rolling'); assert.equal(r.back(), null);
+});
+test('the day in numbers', () => {
+  const r = sayAgain({ crew: names, cast: ['Nora', 'Elias'] }); for (const c of DAY) r.hear(c.text, c);
+  assert.deepEqual(r.report(), { takes: 3, movedOn: 1, firstRoll: '8:24', lunch: '1:30', backFromLunch: '2:30', wrap: '6:28', stillOpen: ["Tomorrow's call time is 7 AM"] });
+});
+
+
+test('fixes what speech to text gets wrong', () => {
+  const fix = { 'Puppy flying in.': 'Copy, flying in.', 'Nor is in the chair.': 'Nora is in the chair.', 'lunch is pushed to one-thirty': 'lunch is pushed to 1:30', 'Lunch at 130': 'Lunch at 1:30', 'Luck it up.': 'Lock it up.', "Nora's rap": "Nora's wrapped", 'Ruling.': 'Rolling.', 'Nina is ten one': 'Mina is 10-1' };
+  for (const [bad, good] of Object.entries(fix)) assert.equal(tidy(bad, names), good);
+});
+test('leaves normal talk alone', () => {
+  for (const s of ['I love this song', 'Happy birthday Mina', 'No more coffee', 'Really?', 'Nobody move', 'What a day', 'Did you get that', 'Rolling!', 'Take Nora to hair please.']) assert.equal(tidy(s, names), s);
+  for (const c of DAY) assert.equal(tidy(c.text, names), c.text);
 });
