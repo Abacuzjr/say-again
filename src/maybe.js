@@ -1,9 +1,10 @@
 // When no rule fits, this looks for who, where, when and what's happening, and makes one careful guess.
 // A guess is only ever shown as "Maybe". It never changes the board.
 
+import { NUM, NUMS } from './shared.js';
+
 const DEPT = ['hair and makeup', 'hair', 'makeup', 'wardrobe', 'sound', 'props', 'the works'];
 const PLACE = ['set', 'camera', 'base camp', 'video village', 'crafty', 'catering', 'holding', 'trailer', 'lobby', 'hotel', 'pool', 'van', 'truck', 'stage', 'parking lot', ...DEPT];
-const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30 };
 
 // Order matters: the first one that matches wins.
 const HAPPENING = [
@@ -25,7 +26,7 @@ export function guess(text, people, crew = []) {
   const who = has(['first team', 'second team', 'background', ...people]).filter(([x]) => !crew.includes(x) || people.length === crew.length)[0]?.[0] ?? has(crew)[0]?.[0];
   if (!who) return null;
   const spots = has(PLACE).map(x => x[0]), dept = spots.find(p => DEPT.includes(p)), to = s.match(/ (?:to|into|for) (?:the |her |his |their )?(set|camera|base camp|video village|crafty|catering|holding|trailer|lobby|hotel|pool|van|truck|stage|hair and makeup|hair|makeup|wardrobe) /)?.[1];
-  const n = s.match(new RegExp(` (\\d+|${Object.keys(NUM).join('|')})(?: more)?(?: minutes?| mins?)? `)), mins = n ? NUM[n[1]] || +n[1] : null;
+  const n = s.match(new RegExp(` (\\d+|${NUMS})(?: more)?(?: minutes?| mins?)? `)), mins = n ? NUM[n[1]] || +n[1] : null;
   const what = HAPPENING.find(([, r]) => r.test(s.replace(` ${who.toLowerCase()} `, ' _ ')))?.[0];
   // "Nora doesn't want to come out" isn't "Nora wants something".
   if (/ (?:doesn't|don't|won't|isn't|can't|hasn't|haven't|not|never|no) /.test(s) && !['notyet', 'ask'].includes(what)) return null;

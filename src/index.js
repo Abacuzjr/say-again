@@ -1,5 +1,6 @@
-import { createBoard, parse } from './engine.js';
-import { LANGS } from './words.js';
+import { createBoard } from './board.js';
+import { parse } from './engine.js';
+import { STATES, maybe, say, where } from './words.js';
 import { guess } from './maybe.js';
 import { explain, mention, terms } from './lingo.js';
 
@@ -7,21 +8,18 @@ export const DEPARTMENTS = ['talent', 'hair and makeup', 'wardrobe', 'camera', '
 
 /**
  * Start listening.
- * crew: every name you might hear on the radio. cast: who "first team" means today. lang: 'en' or 'es'.
+ * crew: every name you might hear on the radio. cast: who "first team" means today.
  * department: only return calls for one department, like 'hair and makeup'. Everyone still gets the ones for the whole crew.
  */
-export function sayAgain({ crew = [], cast = [], lang = 'en', department = null } = {}) {
-  const L = LANGS[lang];
+export function sayAgain({ crew = [], cast = [], department = null } = {}) {
   if (department && !DEPARTMENTS.includes(department)) throw new Error(`No department called "${department}". Try one of: ${DEPARTMENTS.join(', ')}`);
-  if (!L) throw new Error(`No words for "${lang}" yet. Try one of: ${Object.keys(LANGS).join(', ')}`);
-  const board = createBoard([...new Set([...crew, ...cast])], cast);
-  const strip = (i, status) => ({ id: i.id, status, kind: i.kind, say: L.item(i), by: i.by || null, minutes: i.mins || null, departments: i.depts });
+  const everyone = [...new Set([...crew, ...cast])], board = createBoard(everyone, cast), day = { takes: 0, moves: 0 };
+  const strip = (i, status) => ({ id: i.id, status, kind: i.kind, say: say(i), by: i.by || null, minutes: i.mins || null, departments: i.depts });
   const mine = list => department ? list.filter(s => s.departments.includes('all') || s.departments.includes(department)) : list;
-  const everyone = [...new Set([...crew, ...cast])], day = { takes: 0, moves: 0 };
   let away = null;
-  const mark = i => JSON.stringify([L.item(i), i.by, i.mins ?? null]);
+  const mark = i => JSON.stringify([say(i), i.by, i.mins ?? null]);
   const snap = () => ({ items: [...board.open], open: new Map(board.open.map(i => [i.id, mark(i)])), done: new Set(board.done.map(i => i.id)), where: JSON.stringify(board.where) });
-  const set = () => board.state && { name: board.state, say: L.states[board.state][0], means: L.states[board.state][1] };
+  const set = () => board.state && { name: board.state, say: STATES[board.state][0], means: STATES[board.state][1] };
   const changes = was => {
     const left = new Set([...board.open, ...board.done].map(i => i.id));
     return [
@@ -31,14 +29,14 @@ export function sayAgain({ crew = [], cast = [], lang = 'en', department = null 
     ];
   };
   const mentioned = text => { const t = ` ${text.toLowerCase().replace(/'s\b/g, '').replace(/[^a-z0-9 ]/g, ' ')} `; return everyone.filter(n => t.includes(` ${n.toLowerCase()} `)); };
-  const people = () => Object.entries(board.where).map(([who, w]) => ({ who, where: L.where(w) }));
+  const people = () => Object.entries(board.where).map(([who, w]) => ({ who, where: where(w) }));
 
   return {
     /**
      * Give it one radio call. Returns only what that call changed.
      */
     hear(text, { speaker = 'You', at = null } = {}) {
-      const was = snap(); const { ops } = board.hear(text, speaker, at);
+      const was = snap(); const { ops } = board.hear(text, speaker);
       for (const o of ops) if (o.op === 'state') {
         if (o.state === 'rolling') { day.takes++; day.firstRoll ??= at; }
         if (o.state === 'moving') day.moves++;
@@ -54,7 +52,7 @@ export function sayAgain({ crew = [], cast = [], lang = 'en', department = null 
         strips: mine(strips),
         note: t && { term: t.term, means: t.means },
         // It isn't sure, so this is a guess in words. It never changes the board.
-        maybe: g ? L.maybe(g) : null,
+        maybe: g ? maybe(g) : null,
         about: !strips.length && !moved && !state && !chat ? mentioned(text) : [],
         people: !moved ? [] : people().filter(p => JSON.stringify(JSON.parse(was.where)[p.who]) !== JSON.stringify(board.where[p.who])),
       };
@@ -70,7 +68,7 @@ export function sayAgain({ crew = [], cast = [], lang = 'en', department = null 
     /** How many things got done. */
     get done() { return board.done.length; },
     /** The day in numbers. Times are whatever you passed as `at`. */
-    report: () => ({ takes: day.takes, movedOn: day.moves, firstRoll: day.firstRoll ?? null, lunch: day.lunch ?? null, backFromLunch: day.back ?? null, wrap: day.wrap ?? null, stillOpen: board.open.map(i => L.item(i)) }),
+    report: () => ({ takes: day.takes, movedOn: day.moves, firstRoll: day.firstRoll ?? null, lunch: day.lunch ?? null, backFromLunch: day.back ?? null, wrap: day.wrap ?? null, stillOpen: board.open.map(say) }),
   };
 }
 // "Rosa for Dev" and "Go for Dev" are how people start talking to each other.
@@ -81,4 +79,4 @@ const talk = (text, names) => {
 };
 export { quiz } from './practice.js';
 export { draw } from './screen.js';
-export { LANGS, explain, terms };
+export { explain, terms };

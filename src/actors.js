@@ -1,9 +1,9 @@
 // Calls about the actors: trailers, the works, who has eyes on them, and what they need.
 // Same idea as calls.js. Each rule has an example of the call above it.
 
+import { IS, TIME, clean, cleanTime, re } from './shared.js';
+
 const DEPT = 'hair and makeup|hair|makeup|wardrobe|sound|props|stunts';
-const IS = "(?: is| are|'s|'re)";
-const re = (...x) => new RegExp(`^${x.join('')}$`);
 
 const R = {
   works: re(`(.+?)${IS}? (?:all the way |all )?(?:through|out of|done with) (?:the works|hair and makeup)`),
@@ -47,7 +47,7 @@ const R = {
   waiting: re("(?:we(?:'re| are) )?(?:still )?waiting (?:on|for) (.+)"),
 };
 
-export function actors(s, raw, { mins, asks, speaker, last, tomorrow, TIME, cleanTime, person, at, clean, pretty, move, thing }) {
+export function actors(s, raw, { mins, asks, speaker, last, tomorrow, person, at, pretty, move, thing }) {
   let m, w;
   const p = x => 'p:' + x.toLowerCase(), add = o => [{ op: 'add', ...o }];
   const first = list => { for (const r of list) if (m = s.match(r)) return m; return null; };

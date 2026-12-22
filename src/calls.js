@@ -2,15 +2,15 @@
 // Each rule looks at one call in lower case and returns what to do, or nothing to let the next rule try.
 // Add yours here, with an example of the call above it.
 
+import { IS, TIME, clean, cleanTime, re } from './shared.js';
+
 const ASK = '(?:can (?:i|we|you|someone|somebody) (?:please )?|(?:i|we) need to |please )?';
 const DEPTS = 'hair and makeup|hair|makeup|wardrobe|props|grips?|electric|sound|camera|transpo|locations|catering|crafty|art|set dec|stunts|effects';
 const DOORS = 'traffic|hallway|street|road|sidewalk|elevators?|stairs|lobby|.*door|.*gate|parking lot|alley';
-const IS = "(?: is| are|'s|'re)";
 const min = '(?: min(?:ute)?s?)?';
-const re = (...x) => new RegExp(`^${x.join('')}$`);
 
 // Emergencies come before everything, and work even when the call is a question or says "not".
-export function urgent(s, clean, person) {
+export function urgent(s, person) {
   let m;
   const alert = (what, place) => [{ op: 'add', key: 'a:' + what, kind: 'alert', what, place: place ? clean(place) : null }];
   if (/\bfalse alarm\b/.test(s)) return ['medic', 'fire', 'power'].map(k => ({ op: 'clear', key: 'a:' + k }));
@@ -76,7 +76,6 @@ const R = {
   heading: /^(?:heading|going|walking|moving|headed|en route|on the way) (?:over )?(?:to|into) (.+)$/,
   walked: /^(.+?) (?:just |has |have )?(?:walked|stepped|walks|steps) (?:on ?to|in ?to|on|in) (.+)$/,
   invited: /^(.+?)(?: is| are) invited(?: (?:to|on) (.+))?$/,
-  bringing: /^(?:i'm )?(?:bringing|walking|taking|sending|driving) (\S+)(?: (?:over|in))? now$/,
   freeUp: new RegExp(`^let (?:the )?(${DOORS}) (?:go|through|pass|move)$`),
   turnTo: /^(?:can (?:we|you|someone) )?turn (?:the )?(.+?) (up|down)$|^(?:can (?:we|you|someone) )?turn (up|down) (?:the )?(.+)$/,
   sweep: re(ASK, '(sweep|mop|clean up|clean|move|wipe|check|fix|empty|cover|paint|tape down|print|copy|refill|restock|empty out|charge|set up|break down|open|close) (?:up )?(?:the |that |those )?(.+)'),
@@ -88,7 +87,6 @@ const R = {
   works: re(`(.+?)${IS} (?:still )?in the works`),
   home: [/^(?:send|let) (.+?) (?:go )?home$/, re(`(.+?)${IS} (?:good|clear|free|okay|ok) to (?:go(?: home)?|leave)`), /^(.+?) can (?:go(?: home)?|leave)$/],
   wrapped: /^we(?:'ve| have)? (?:just )?wrapped (.+)$/,
-  toLunch: /^(?:send|break|take) (.+?) to (?:the )?lunch$/,
   have: /^(?:i(?:'ve| have) got|i have|i got|we have|we(?:'ve| have) got) (?:the|that|those) (.+)$/,
   got: /^got (?:the|that|those) (.+)$/,
   here: re(`(?:the )?(.+?)${IS} (?:here|in place|set|on set)`),
@@ -105,7 +103,7 @@ const R = {
 };
 
 /** `h` holds the helpers from engine.js that need to know the crew. */
-export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, last, person, at, clean, pretty, move, thing, TIME, cleanTime }) {
+export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, last, person, at, pretty, move, thing }) {
   let m, w;
   if (/^let me know\b|\banyone (?:need|want)\b/.test(s)) return [{ op: 'none', no: true }];
   const p = x => 'p:' + x.toLowerCase(), add = o => [{ op: 'add', ...o }];
@@ -176,7 +174,6 @@ export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, 
   if ((m = s.match(R.walked)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w) }, { op: 'where', who: w, place: clean(m[2]) }];
   if ((m = s.match(/^(.+?) needs? to (?:be|go|get|head|come)(?: back| over)?(?: (?:to|in|on|at) (.+))?$/)) && (w = person(m[1]))) return [move(w, { place: m[2] ? clean(m[2]) : 'set', mins })];
   if ((m = s.match(R.invited)) && (w = person(m[1]))) return [move(w, { place: m[2] ? clean(m[2]) : 'set', mins })];
-  if ((m = s.match(R.bringing)) && (w = person(m[1]))) return [{ op: 'take', key: p(w), by: speaker }, { op: 'where', who: w, place: null, moving: true }];
 
   // "Heading to wardrobe." "Nora stepping onto set." "Elias is on his way."
   if ((m = s.match(R.heading)) && last()) return [{ op: 'where', who: last(), place: clean(m[1]), moving: true }];
@@ -189,7 +186,6 @@ export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, 
   // "Send Nora home." "We wrapped Elias." "Send background to lunch."
   if (first(R.home) && (w = person(m[1]))) return [{ op: 'drop', key: p(w) }, ...add({ key: 'r:' + w.toLowerCase(), kind: 'release', what: w })];
   if ((m = s.match(R.wrapped)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w) }, { op: 'where', who: w, place: 'wrapped' }];
-  if ((m = s.match(R.toLunch)) && (w = person(m[1]))) return [move(w, { place: 'lunch' })];
 
   // "I've got the ladder." "Got the jacket." "Van is here."
   if ((m = s.match(R.have)) && !person(m[1])) return [{ op: 'take', key: 't:' + clean(m[1]), by: speaker }];

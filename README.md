@@ -54,8 +54,6 @@ It hears two things:
 
 **It shows only what's yours.** Add `--for "hair and makeup"` and the sandbags disappear. Calls for the whole crew still come through.
 
-**It speaks Spanish.** Add `--lang es` and the board comes back in Spanish. The calls still need to be in English.
-
 Use your own crew with `--crew "Dev,Mina" --cast "Nora,Elias"`.
 
 ## Use it in your own project
@@ -92,7 +90,7 @@ Start a line with a name, like `Rosa: Rolling`, to say who's talking.
 Plain rules, no AI. It runs on your computer and sends nothing anywhere.
 
 1. [`plainly.js`](src/plainly.js) turns the way people talk into something simpler. "Would you mind grabbing Elias a water when you get a sec" becomes "can you grab elias a water."
-2. [`actors.js`](src/actors.js), [`calls.js`](src/calls.js) and [`engine.js`](src/engine.js) match it to a rule and update the board.
+2. [`actors.js`](src/actors.js), [`calls.js`](src/calls.js) and [`engine.js`](src/engine.js) match it to a rule, and [`board.js`](src/board.js) updates the board.
 3. If nothing fits, [`maybe.js`](src/maybe.js) looks for who, where and what's happening, and makes one guess.
 
 ## How good is it?

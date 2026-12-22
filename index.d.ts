@@ -27,9 +27,9 @@ export interface SayAgain {
   readonly done: number;
   report(): Report;
 }
-export function sayAgain(options?: { crew?: string[]; cast?: string[]; lang?: 'en' | 'es'; department?: Department | null }): SayAgain;
+export function sayAgain(options?: { crew?: string[]; cast?: string[]; department?: Department | null }): SayAgain;
 export function explain(question: string): Term | null;
 export function terms(): Term[];
 export function quiz(count?: number, options?: { group?: string | null; random?: () => number }): { hear: string; choices: string[]; answer: number; term: string; means: string }[];
-export function draw(state: { board: Board; last?: Heard | null; done?: number; time?: string }, options?: { width?: number; height?: number; lang?: 'en' | 'es'; color?: boolean }): string[];
+export function draw(state: { board: Board; last?: Heard | null; done?: number; time?: string }, options?: { width?: number; height?: number; color?: boolean }): string[];
 export const DEPARTMENTS: Department[];

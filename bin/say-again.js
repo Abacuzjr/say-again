@@ -15,13 +15,12 @@ const HELP = `
   --crew "Dev,Mina"              names you might hear
   --cast "Nora,Elias"            who "first team" means
   --for "hair and makeup"        only show calls for one department
-  --lang es                      answer in Spanish
   --fast                         play the day without waiting
   --plain                        print one call after another, without the live board
 `;
 let o, words;
 try {
-  ({ values: o, positionals: words } = parseArgs({ allowPositionals: true, options: { for: { type: 'string' }, type: { type: 'boolean' }, json: { type: 'boolean' }, crew: { type: 'string' }, cast: { type: 'string' }, lang: { type: 'string', default: 'en' }, fast: { type: 'boolean' }, plain: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }));
+  ({ values: o, positionals: words } = parseArgs({ allowPositionals: true, options: { for: { type: 'string' }, type: { type: 'boolean' }, json: { type: 'boolean' }, crew: { type: 'string' }, cast: { type: 'string' }, fast: { type: 'boolean' }, plain: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }));
 } catch (e) { console.error(e.message + '\n' + HELP); process.exit(1); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -31,7 +30,7 @@ const names = own ? { crew: list(o.crew), cast: list(o.cast) } : { crew: Object.
 const SHORT = { hair: 'hair and makeup', makeup: 'hair and makeup', grips: 'grip', transport: 'transpo', transportation: 'transpo', prop: 'props', location: 'locations', lighting: 'electric' };
 const dept = o.for ? SHORT[o.for.toLowerCase()] || o.for.toLowerCase() : null;
 let radio;
-try { radio = sayAgain({ ...names, lang: o.lang, department: dept }); } catch (e) { console.error(e.message); process.exit(1); }
+try { radio = sayAgain({ ...names, department: dept }); } catch (e) { console.error(e.message); process.exit(1); }
 
 const known = q => { const t = explain(q); console.log(t ? `\n${color(1, t.term)}\n${t.means}\n` : `\nI don't know that one. Add it: https://github.com/Abacuzjr/say-again/issues\n`); };
 const color = process.stdout.isTTY || process.env.FORCE_COLOR ? (c, s) => `\x1b[${c}m${s}\x1b[0m` : (c, s) => s;
@@ -54,7 +53,7 @@ function show(r, call) {
 // The live board, redrawn after every call.
 const screen = process.stdout.isTTY && !o.json && !o.plain && !o.fast;
 function redraw(last, time) {
-  const lines = draw({ board: radio.board(), last, done: radio.done, time }, { width: process.stdout.columns || 80, height: process.stdout.rows || 24, lang: o.lang });
+  const lines = draw({ board: radio.board(), last, done: radio.done, time }, { width: process.stdout.columns || 80, height: process.stdout.rows || 24 });
   process.stdout.write('\x1b[2J\x1b[H' + lines.join('\n') + '\n');
 }
 async function practice() {
