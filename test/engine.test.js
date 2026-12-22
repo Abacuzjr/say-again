@@ -172,3 +172,15 @@ test('the screens are served, and nothing else is', async () => {
   const get = async p => (await fetch(`http://127.0.0.1:${port}${p}`)).status;
   try { for (const p of ['/', '/screens/app.js', '/screens/style.css', '/screens/plex-400.woff2', '/src/index.js', '/src/lang/fr.js']) assert.equal(await get(p), 200, p); for (const p of ['/package.json', '/src/%2e%2e/package.json', '/bin/say-again.js', '/screens/nope.js']) assert.equal(await get(p), 404, p); } finally { server.closeAllConnections(); server.close(); }
 });
+test('each role gets its own list, and it survives midnight and undo', async () => {
+  const D = await import('../screens/day.js'), real = Date.now; let at = new Date(2026, 0, 5, 23, 50).getTime(); Date.now = () => at;
+  try {
+    D.load(); D.use(false); D.day.people.push({ name: 'Rosa', role: '1st AD' }, { name: 'Dev', role: 'Talent PA' }, { name: 'Lou', role: 'Props' }, { name: 'Nora', role: 'Cast' }); D.sync();
+    const who = Object.fromEntries(D.day.people.map(p => [p.name, () => D.jobs(p).map(s => s.say)]));
+    D.say('Take Nora to set', 'Rosa'); D.say('Can I get the motel key on set?', 'Rosa');
+    assert.deepEqual(who.Dev(), ['Bring Nora to set']); assert.deepEqual(who.Nora(), ['Bring Nora to set']); assert.equal(who.Rosa().length, 2); assert.match(who.Lou()[0], /motel key/);
+    assert.equal(D.undo().text, 'Can I get the motel key on set?'); assert.deepEqual(who.Lou(), []);
+    at += 20 * 60000; assert.equal(D.wait(D.jobs(D.day.people[1])[0]), 20); assert.equal(D.clock(D.now()), '12:10'); assert.equal(D.stale(), false);
+    at += 9 * 3600000; assert.equal(D.stale(), true); D.restart(); D.sync(); assert.equal(D.stale(), false); assert.deepEqual(who.Dev(), []); assert.equal(D.day.people.length, 4);
+  } finally { Date.now = real; }
+});
