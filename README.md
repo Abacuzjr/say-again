@@ -66,7 +66,7 @@ python listen/listen.py listen/sample.ogg | node bin/say-again.js --radio
 
 Use your own recording in place of `listen/sample.ogg`, or `--mic` to listen live.
 
-**How well does it hear?** Not well enough to rely on yet. I tested it on 30 calls it had never heard, read by computer voices and made to sound like a bad radio. It got 17 of 30 right. With more static, 13 of 30. Radios are hard: "Copy" comes out as "Puppy" and "Rolling" as "Really?" It fixes the mistakes it's sure about and skips the rest.
+**How well does it hear?** Not well enough to rely on yet. In a test of 30 new calls, read by computer voices and made to sound like a bad radio, it got 17 right. With more static, 13 of 30. Radios are hard: "Copy" comes out as "Puppy" and "Rolling" as "Really?" It fixes the mistakes it's sure about and skips the rest.
 
 ## Use it in your own project
 
