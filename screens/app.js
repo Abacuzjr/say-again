@@ -1,6 +1,6 @@
 // Draws the screens. Everything stays in this browser. Open a window for each person and they all keep up with each other.
 import { DAY } from '../src/day.js';
-import { DEMO_AT, ago, asked, clock, day, demo, done, forActor, jobs, load, now, over, radio, restart, save, say, since, stale, sync, undo, use, view, wait } from './day.js';
+import { DEMO_AT, ago, asked, clock, day, demo, done, edit, forActor, jobs, load, now, over, radio, remove, restart, save, say, since, slug, stale, sync, taken, undo, use, view, wait } from './day.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -9,7 +9,6 @@ const up = s => s && s[0].toUpperCase() + s.slice(1);
 const color = role => `c-${view(role).split(' ')[0]}`;
 const who = n => { const p = day.people.find(x => x.name === n); return `<span class="${p ? color(p.role) : ''}">${esc(n)}</span>`; };
 const place = w => { const s = esc(up(w)), c = /hair|makeup/i.test(w) ? 'hair' : /wardrobe/i.test(w) ? 'wardrobe' : /base camp|van|pickup/i.test(w) ? 'transpo' : /\bset\b/i.test(w) ? 'ad' : ''; return c ? `<span class="c-${c}">${s}</span>` : s; };
-const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 // ---- Pieces of a screen ----
 const table = (name, cols, head, rows) => `<section class="table ${name}" style="--cols:${cols}"><div class="row head">${head.map(h => `<span>${h}</span>`).join('')}</div>${rows.join('')}</section>`;
@@ -55,8 +54,8 @@ function theDay() {
 const field = (k, label, hint) => `<label>${label}<input data-field="${k}" value="${esc(day[k])}" placeholder="${hint}"></label>`;
 function setUp() {
   if (demo) return top('Set up', 'Your own day') + '<p>You\'re looking at the demo crew. Your own day starts empty, and the demo stays as it is.</p><div class="actions"><button data-do="mine">Use my own crew</button></div>';
-  return top('Set up', 'Your own day') + `<div class="set">${field('show', 'Show', 'Name of the show')}${field('day', 'Day', '4 of 12')}${field('place', 'Location', 'Where you are')}${field('lunch', 'Lunch', '1:00')}${field('wrap', 'Wrap', '6:30')}</div><h2>People</h2><p class="dim">The role decides what they see: 1st AD, Talent PA, Set PA, Hair, Wardrobe, Props, Key grip, Cast.</p>
-  ${table('people', '1fr 1fr 110px', ['Name', 'Role', ''], [...day.people.map((p, i) => row([`<input data-person="${i}" data-key="name" aria-label="Name" class="${color(p.role)}" value="${esc(p.name)}">`, `<input data-person="${i}" data-key="role" class="${color(p.role)}" aria-label="Role of ${esc(p.name)}" value="${esc(p.role)}">`, `<button data-remove="${i}">Remove</button>`])), row(['<input id="new-name" aria-label="New name" placeholder="Name">', '<input id="new-role" aria-label="New role" placeholder="Role">', '<button data-do="add">Add</button>'])])}
+  return top('Set up', 'Your own day') + `<div class="set">${field('show', 'Show', 'Name of the show')}${field('day', 'Day', '4 of 12')}${field('place', 'Location', 'Where you are')}${field('lunch', 'Lunch', '1:00')}${field('wrap', 'Wrap', '6:30')}</div><h2>People</h2><p class="dim">The role decides what they see: 1st AD, Talent PA, Set PA, Hair, Wardrobe, Props, Key grip, Cast. Any other role gets what\'s for the whole crew.</p>
+  ${table('people', '1fr 1fr 110px', ['Name', 'Role', ''], [...day.people.map(p => row([`<input data-person="${esc(p.name)}" data-key="name" aria-label="Name" class="${color(p.role)}" value="${esc(p.name)}">`, `<input data-person="${esc(p.name)}" data-key="role" class="${color(p.role)}" aria-label="Role of ${esc(p.name)}" value="${esc(p.role)}">`, `<button data-remove="${esc(p.name)}">Remove</button>`])), row(['<input id="new-name" aria-label="New name" placeholder="Name">', '<input id="new-role" aria-label="New role" placeholder="Role">', '<button data-do="add">Add</button>'])])}
   <div class="actions"><button data-do="clear">Start a new day</button><button data-do="demo">See the demo day</button></div>`;
 }
 
@@ -80,16 +79,20 @@ const DO = {
   play() { if (timer) stop(); else { if (day.step >= DAY.length) restart(); timer = setInterval(step, 2600); step(); } draw(); },
   mine() { stop(); use(false); location.hash = 'set-up'; draw(); },
   demo() { stop(); use(true); location.hash = ''; draw(); },
-  add() { const name = $('#new-name').value.trim(), role = $('#new-role').value.trim(); if (!name || !role) return ($('#new-name').value ? $('#new-role') : $('#new-name')).focus(); if (day.people.some(p => slug(p.name) === slug(name))) return $('#new-name').select(); day.people.push({ name, role }); save(); draw(); $('#new-name').focus(); },
+  add() { const name = $('#new-name').value.trim(), role = $('#new-role').value.trim(); if (!name || !role) return ($('#new-name').value ? $('#new-role') : $('#new-name')).focus(); if (taken(name)) { $('#new-name').setCustomValidity('Someone already has that name'); return $('#new-name').reportValidity(); } day.people.push({ name, role }); save(); draw(); $('#new-name').focus(); },
   clear(b) { if (b.dataset.sure) { restart(); draw(); } else { b.dataset.sure = 1; b.textContent = 'Erase today\'s calls? Press again'; } },
   fresh() { restart(); draw(); },
   print() { print(); },
 };
-$('#page').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.do) DO[b.dataset.do](b); if (b.dataset.remove) { day.people.splice(+b.dataset.remove, 1); save(); draw(); } });
+$('#page').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.do) DO[b.dataset.do](b); if (b.dataset.remove) { load(); remove(b.dataset.remove); draw(); } });
 $('#page').addEventListener('keydown', e => { if (e.key === 'Enter' && /^new-/.test(e.target.id)) DO.add(); });
 $('#page').addEventListener('change', e => {
   const { field: f, person: p, key: k } = e.target.dataset, v = e.target.value.trim();
-  if (f) { if (/lunch|wrap/.test(f) && v && !/^\d{1,2}(:\d{2})?( ?[ap]m)?$/i.test(v)) { e.target.setCustomValidity('Write it like 1:00'); return e.target.reportValidity(); } day[f] = v; } else if (p && v) day.people[p][k] = v; else return; save(); sync(); if (k === 'role') draw();
+  if (f) { if (/lunch|wrap/.test(f) && v && !/^(?:[01]?\d|2[0-3])(?::[0-5]\d)?(?: ?[ap]m)?$/i.test(v)) { e.target.setCustomValidity('Write it like 1:00'); return e.target.reportValidity(); } day[f] = v; save(); return sync(); }
+  if (!p) return; if (!v) return e.target.value = e.target.defaultValue;
+  if (k === 'name' && taken(v, p)) { e.target.setCustomValidity('Someone already has that name'); return e.target.reportValidity(); }
+  // Fill in the new name on this row without redrawing, so nothing half typed is lost.
+  load(); edit(p, k, v); e.target.defaultValue = v; if (k === 'name') for (const x of e.target.closest('.row').querySelectorAll('[data-person], [data-remove]')) x.dataset[x.dataset.remove ? 'remove' : 'person'] = v; else e.target.closest('.row').querySelectorAll('input').forEach(x => { x.className = color(v); });
 });
 $('#page').addEventListener('input', e => { e.target.setCustomValidity?.(''); if (e.target.className === 'find') { find = e.target.value; draw(); } });
 $('#call').addEventListener('submit', e => {
@@ -100,6 +103,6 @@ $('#call').addEventListener('submit', e => {
 });
 $('#undo').addEventListener('click', () => { stop(); load(); const c = undo(); reply = c ? `Took back: ${c.text}` : ''; draw(); });
 addEventListener('hashchange', () => { find = reply = ''; draw(); scrollTo(0, 0); });
-addEventListener('storage', () => { load(); if (location.hash !== '#set-up') draw(); });
+addEventListener('storage', () => { load(); if (location.hash !== '#set-up' || !$('#page').contains(document.activeElement)) draw(); });
 setInterval(() => { if (location.hash !== '#set-up') draw(); }, 5000);
 load(); draw();

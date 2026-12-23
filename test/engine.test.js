@@ -243,3 +243,19 @@ test('first team is there when the last one gets there', () => {
   const r = sayAgain({ cast: ['Nora', 'Elias'] }); r.hear('First team to set'); r.hear('Nora landed on set'); assert.equal(r.board().open.length, 1);
   assert.deepEqual(r.hear('Elias landed on set').strips.map(s => s.status), ['done']); assert.equal(r.board().open.length, 0);
 });
+
+test('the screens: right jobs for actors, any name, any role', async () => {
+  const D = await import('../screens/day.js'); D.load(); D.use(false); D.day.people = []; D.restart();
+  const crew = { Rosa: '1st AD', Dev: 'Talent PA', Nora: 'Cast', 'Zoë': 'Cast', 'J.R.': 'Cast', Kit: 'Wardrobe', Bo: 'Medic', Flo: 'Director of photography' };
+  for (const name in crew) D.day.people.push({ name, role: crew[name] }); D.save(); D.sync();
+  const jobs = n => D.jobs(D.day.people.find(p => p.name === n)), actor = n => jobs(n).map(D.forActor);
+  D.say("Can wardrobe bring Nora's robe to set?", 'Rosa'); D.say('Can we get a chair for Nora?', 'Rosa'); assert.deepEqual(actor('Nora'), []); assert.equal(jobs('Kit').length, 1);
+  for (const n of ['Nora', 'Zoë', 'J.R.']) { D.say(`Take ${n} to hair`, 'Rosa'); assert.deepEqual(actor(n), ['Go to hair'], n); }
+  D.say('Can we mic Nora?', 'Rosa'); D.say('Nora needs a van to the hotel', 'Rosa'); assert.deepEqual(actor('Nora').sort(), ['Get your mic on', 'Go to hair', 'They are getting you a van to the hotel']);
+  assert.deepEqual(jobs('Bo'), []); assert.equal(D.view('Cast PA'), 'pa'); assert.equal(D.view('Contractor'), 'other'); assert.equal(D.view(crew.Flo), 'camera');
+  // A finished job that gets taken back isn't done any more.
+  const was = D.done.length; D.say('Nora landed in hair', 'Dev'); assert.ok(D.done.length > was); D.say('Strike that', 'Dev'); assert.equal(D.done.length, was); assert.ok(actor('Nora').includes('Go to hair'));
+  // Names: no two the same, none that hide a page, and a new name keeps your jobs.
+  assert.ok(D.taken('nora')); assert.ok(!D.taken('Nora', 'Nora')); assert.notEqual(D.slug('The Day'), 'the-day'); assert.ok(D.slug('+++')); assert.notEqual(D.slug('José'), D.slug('Jos'));
+  D.say('I have Nora', 'Dev'); D.edit('Dev', 'name', 'Dana'); assert.ok(jobs('Dana').some(s => s.by === 'Dana')); D.remove('Rosa'); D.remove('Rosa'); assert.equal(D.day.people.length, 7);
+});

@@ -22,7 +22,7 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
   const { states, say, where, maybe } = LANGS[lang];
   if (department && !DEPARTMENTS.includes(department)) throw new Error(`No department called "${department}". Try one of: ${DEPARTMENTS.join(', ')}`);
   const everyone = [...new Set([...crew, ...cast])], board = createBoard(everyone, cast), day = { takes: 0, moves: 0 };
-  const strip = (i, status) => ({ id: i.id, status, kind: i.kind, say: say(i), by: i.by || null, minutes: i.mins || null, departments: i.depts });
+  const strip = (i, status) => ({ id: i.id, status, kind: i.kind, say: say(i), who: i.who || null, by: i.by || null, minutes: i.mins || null, departments: i.depts });
   const mine = list => department ? list.filter(s => s.departments.includes('all') || s.departments.includes(department)) : list;
   let away = null;
   const mark = i => JSON.stringify([say(i), i.by, i.mins ?? null]);
