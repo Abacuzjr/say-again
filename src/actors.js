@@ -1,7 +1,7 @@
 // Calls about the actors: trailers, the works, who has eyes on them, and what they need.
 // Same idea as calls.js. Each rule has an example of the call above it.
 
-import { IS, TIME, clean, cleanTime, re } from './shared.js';
+import { IS, NUM, NUMS, TIME, clean, cleanTime, re } from './shared.js';
 
 const DEPT = 'hair and makeup|hair|makeup|wardrobe|sound|props|stunts';
 
@@ -32,6 +32,7 @@ const R = {
   scene: /^(?:(?:we(?:'re| are) )?(?:going to|on to|jumping to|starting with) scene (\w+)(?: next)?|next (?:up |one )?is scene (\w+)|scene (\w+) is (?:next|up|up next))$/,
   moment: /^(.+?) needs? (?:just )?(?:a|another|one more|a quick|one) (?:minute|moment|second|sec|minutes)$/,
   says: /^(.+?) (?:says|said|is asking for|wants) (\d+)(?: more)? minutes?$/,
+  finishing: re(`(.+?) needs? (?:about |another )?(\\d+|${NUMS})(?: more)?(?: min(?:ute)?s?)? to (?:finish|wrap up|touch up|get ready|be ready|get dressed|change)\\b.*`),
   change: re(`(?:wardrobe change (?:for|on) (.+)|(.+?) (?:has|needs) a (?:quick |wardrobe |costume )*change)`),
   into: re(`(.+?)${IS} (?:heading|going|getting|stepping|headed) (?:in to|into|in) (.+)`),
   stepIn: /^(?:can )?(.+?) (?:can )?(?:step|come|jump) in$/,
@@ -72,6 +73,9 @@ export function actors(s, raw, { mins, asks, speaker, last, tomorrow, person, at
   if ((m = s.match(R.into)) && (w = person(m[1]))) return [{ op: 'where', who: w, place: /works/.test(m[2]) ? 'hair and makeup' : clean(m[2]) }];
   if ((m = s.match(R.moment)) && !/^(i|we|you)$/.test(m[1])) { w = person(m[1]) || clean(m[1]); return add({ key: 'd:' + w.toLowerCase(), kind: 'delay', who: w }); }
   if ((m = s.match(R.says)) && (w = person(m[1]) || (new RegExp(`^(${DEPT}|camera|lighting|grip|electric)$`).test(clean(m[1])) && clean(m[1])))) return add({ key: 'd:' + w.toLowerCase(), kind: 'delay', who: w, mins: +m[2] });
+
+  // "Nora needs five to finish her makeup."
+  if ((m = s.match(R.finishing)) && (w = person(m[1]))) return add({ key: 'd:' + w.toLowerCase(), kind: 'delay', who: w, mins: NUM[m[2]] || +m[2] });
 
   // "Can second team step in?" "Second team, thank you." "Can someone check on Elias?" "Nora's ready to go home."
   if ((m = s.match(R.stepIn)) && (w = person(m[1]))) return [move(w, { place: 'set', mins })];

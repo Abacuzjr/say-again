@@ -66,7 +66,7 @@ Kill the fan please.  =>  Turn off the fan
 Turn off the AC.  =>  Turn off the AC
 Can we get the AC back on?  =>  Turn on the AC
 Can props bring the gun to set?  =>  Bring the gun to set
-Can wardrobe bring a jacket for Elias?  =>  Bring a jacket to Elias (wardrobe)
+Can wardrobe bring a jacket for Elias?  =>  Bring a jacket to Elias
 Bring Elias's jacket to set.  =>  Bring Elias's jacket to set
 The jacket is here.  =>  Done: Bring the jacket to set
 Got the jacket.  =>  Done: Bring the jacket to set
@@ -832,3 +832,17 @@ Where are you from?
 Lunch was so good
 This chair is broken
 Have you seen that movie
+
+# From a review: calls that put nonsense on the board, or were missed when they mattered
+Elias is in the works, ready in 15.  =>  Elias needs 15 more minutes + Elias: hair and makeup
+Nora needs five to finish her makeup.  =>  Nora needs 5 more minutes
+Nora's wrapped, get her out of here.  =>  Done: Bring Nora to hair + Nora: wrapped for the day
+Swap out the 50 for the 85.  =>  
+Can we get the fridge turned back on?  =>  Turn on the fridge
+Can we get a last man on lunch?  =>  Find the last person through lunch
+Can we get a last man on lunch?  >  Last man was 1:12.  =>  Last person through lunch at 1:12 + Done: Find the last person through lunch
+Paramedic to set right now!  =>  Medic needed on set
+Smoke coming out of the genny.  =>  Fire at the genny
+Need a ladder at camera  >  Need a ladder at base camp  =>  Bring a ladder to base camp
+Need a ladder at camera  >  Need the ladder at base camp  =>  Bring the ladder to base camp
+Need a ladder  >  Need a ladder at camera  =>  Bring a ladder to camera

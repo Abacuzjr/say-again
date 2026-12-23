@@ -2,7 +2,7 @@
 
 const up = s => s && s[0].toUpperCase() + s.slice(1);
 const NO_THE = /^(set|base camp|hair|makeup|wardrobe|camera|video village|crafty|catering|holding|props|locations|grip|sound|electric|hair and makeup|lunch|background|first team|second team|talent|lighting|everybody|everyone|school|the .+)$/;
-const place = p => NO_THE.test(p) || /^[A-Z]/.test(p) ? p : 'the ' + p;
+const place = p => p === 'You' ? 'you' : NO_THE.test(p) || /^[\p{Lu}\p{Lo}]/u.test(p) ? p : 'the ' + p;
 const spot = p => p ? ` ${p === 'set' ? 'on' : 'at'} ${place(p)}` : '';
 const minutes = n => `${n} minute${n === 1 ? '' : 's'}`;
 

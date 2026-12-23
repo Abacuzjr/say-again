@@ -24,7 +24,7 @@ const JOB = { 'phones off': 'Apagar los teléfonos', 'return your radios': 'Devo
 
 const SAY = {
   move: i => i.place === 'lunch' ? `Mandar ${to(i.who)} a comer` : i.find ? `Buscar ${to(i.who)}${i.place ? ` y llevar ${to(i.place)}` : ''}` : `Llevar ${to(i.who)} ${to(i.place)}`,
-  item: i => `Llevar ${isPerson(i.what) ? `a ${thing(i.what, i.art)}`.replace('a el ', 'al ') : thing(i.what, i.art)}${i.who ? ` para ${name(i.who)}` : ''} ${to(i.place)}`,
+  item: i => `Llevar ${isPerson(i.what) ? `a ${thing(i.what, i.art)}`.replace('a el ', 'al ') : thing(i.what, i.art)}${i.who ? ` para ${name(i.who)}` : ''} ${i.place === 'You' ? 'a ti' : to(i.place)}`,
   find: i => `Buscar ${known(i.what) || quote(i.what)}`, ask: i => `¿Cuánto falta? ${up(name(i.who))}`, keep: i => `Mantener ${to(i.who)} ${i.place ? at(i.place) : 'aquí'}`, release: i => `Liberar ${to(i.what)}`, fetch: i => `Recoger ${to(i.who)}`,
   sit: i => `${i.check ? 'Ver cómo está' : 'Quedarse con'} ${name(i.who)}`, mic: i => `Poner micrófono ${to(i.who)}`, talk: i => `${up(name(i.who))} necesita hablar con ${name(i.what)}`, cover: i => i.who === 'You' ? 'Busca quien te cubra' : `Cubrir ${to(i.who)}`,
   delay: i => `${up(name(i.who))}: falta ${i.mins ? `${i.mins} min` : 'un momento'}`, late: i => `${up(name(i.who))}: ${i.late ? `${i.late} min de retraso` : 'con retraso'}`, eta: i => `${up(name(i.who))}: llegada ${i.place ? to(i.place) + ' ' : ''}en ${i.mins} min`, leaves: i => `${up(name(i.what))}: salida en ${i.mins} min`,

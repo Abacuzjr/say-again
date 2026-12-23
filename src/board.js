@@ -1,11 +1,11 @@
 // Keeps track of the day: what the set is doing, where everyone is, and what still needs to happen.
 
 import { parse } from './engine.js';
-import { NUMS, esc } from './shared.js';
+import { NUMS, esc, showName } from './shared.js';
 
 // Words that tell you which department a job belongs to.
 const PLACE_DEPT = [
-  [/\b(hair|makeup|glam)\b/, 'hair and makeup'], [/\b(wardrobe|jacket|shoes|costume|dress|shirt)\b/, 'wardrobe'], [/\bcamera\b/, 'camera'],
+  [/\b(background|first team|second team|talent)\b/i, 'talent'], [/\b(hair|makeup|glam)\b/, 'hair and makeup'], [/\b(wardrobe|jacket|shoes|costume|dress|shirt)\b/, 'wardrobe'], [/\bcamera\b/, 'camera'],
   [/\b(grips?|apple box|pancake|c.?stand|combo stand|sandbag|flag|floppy|cutter|silk|dolly|dance floor|speed rail|clamp|cardellini|mafer|butterfly|show card|bounce|courtesy|furni|ladder|layout|floor|deck)/, 'grip'],
   [/\b(electric|stinger|lights?|lighting|lamp|genny|generator|power|gel)\b/, 'electric'], [/\b(sound|lav|boom|mic|ac|fan|fridge)\b/, 'sound'], [/\b(props?|key|gun|knife)\b/, 'props'], [/\b(sticks|tripod|baby legs|monitor|lens)\b/, 'camera'],
   [/\b(catering|crafty|bogey|location|lot|water|waters|coffee|trash|tent|pop up|chairs?|heater)\b/, 'locations'], [/\b(van|car|transpo|pickup|hotel|shuttle)\b/, 'transpo'],
@@ -19,31 +19,66 @@ function deptsFor(it) {
   if (it.kind === 'strike') return ['grip', 'props'];
   if (FOR_ALL.includes(it.kind) || it.key === 'j:phones' || (it.kind === 'time' && !it.who)) return ['all'];
   const about = [it.what, it.place, /^(delay|ask)$/.test(it.kind) ? it.who : '', it.by === it.who ? '' : it.by].filter(Boolean);
-  return [...new Set([...(it.who ? ['talent'] : []), ...PLACE_DEPT.filter(([r]) => about.some(x => r.test(x))).map(x => x[1])])];
+  const depts = [...new Set([...(it.who ? ['talent'] : []), ...PLACE_DEPT.filter(([r]) => about.some(x => r.test(x.toLowerCase()))).map(x => x[1])])];
+  // If it isn't clearly one department's job, everyone sees it. A job nobody sees doesn't get done.
+  return depts.length ? depts : ['all'];
 }
 
-// 1:30 plus 45 minutes is 2:15.
+// 1:30 plus 45 minutes is 2:15. 11:45 PM plus 30 minutes is 12:15 AM.
 function later(time, mins) {
   const [, h, m = 0, half] = time.match(/^(\d+)(?::(\d+))?(?: ([AP]M))?$/) || [];
   if (!h) return time;
-  const all = +h * 60 + +m + mins, left = all % 60;
-  return `${(Math.floor(all / 60) - 1) % 12 + 1}${left ? ':' + String(left).padStart(2, '0') : ''}${half ? ' ' + half : ''}`;
+  const two = n => String(n).padStart(2, '0');
+  // 13:30 is a 24 hour clock, so it stays one.
+  if (+h > 12) { const all = (+h * 60 + +m + mins) % 1440; return `${two(Math.floor(all / 60))}:${two(all % 60)}`; }
+  const all = +h % 12 * 60 + +m + mins, left = all % 60, flip = Math.floor(all / 720) % 2 === 1;
+  return `${Math.floor(all / 60) % 12 || 12}${left ? ':' + two(left) : ''}${half ? ' ' + (flip ? { AM: 'PM', PM: 'AM' }[half] : half) : ''}`;
 }
 
 /** names: everyone you might hear about. cast: who "first team" means today. */
 export function createBoard(names = [], cast = []) {
+  cast = cast.map(showName);
   const b = { state: null, open: [], done: [], where: {} };
   const ctx = { names, last: null, age: 0 };
   let id = 0, lastKey = null;
 
   // "The apple boxes" should match "two apple boxes".
-  const find = key => {
-    const i = b.open.findIndex(x => x.key === key);
-    return i >= 0 || !/^t:./.test(key || '') ? i : b.open.findIndex(x => x.key.startsWith('t:') && x.key.endsWith(' ' + key.slice(2)));
+  // There can be a ladder at camera and another at base camp, so go by the place first, then the one nobody has.
+  const find = (key, near) => {
+    let all = b.open.filter(x => x.key === key);
+    if (!all.length && /^t:./.test(key || '')) all = b.open.filter(x => x.key.startsWith('t:') && x.key.endsWith(' ' + key.slice(2)));
+    return b.open.indexOf((near && all.find(x => x.place === near)) || all.find(x => !x.by) || all[0]);
   };
   const finish = i => { if (i >= 0) b.done.unshift(...b.open.splice(i, 1)); return i >= 0; };
   const sweep = (...keys) => keys.forEach(k => finish(find(k)));
   const put = it => { b.open.unshift({ id: ++id, ...it, depts: deptsFor(it) }); lastKey = it.key; return true; };
+
+  // "Need a ladder at base camp" is a second ladder. "Need the ladder at base camp" is the same one.
+  // "I need a ladder" and then "need a ladder at camera" is one person saying where.
+  const another = (old, it) => it.kind === 'item' && it.art !== 'the ' && old.place && it.place && old.place !== it.place && !(old.asker === it.asker && [old.place, it.place].includes(it.asker));
+
+  // "Strike that" puts back whatever the call changed, and leaves alone anything that changed since.
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const freeze = () => ({ open: b.open.map(i => ({ ...i })), where: { ...b.where }, state: b.state, lastKey });
+  const calls = []; let struck = false;
+  const undo = ({ before, after }) => {
+    const start = freeze();
+    for (const now of after.open) {
+      const was = before.open.find(i => i.id === now.id), it = b.open.find(i => i.id === now.id);
+      if (!it) continue;
+      if (!was) { b.open.splice(b.open.indexOf(it), 1); continue; }
+      for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) if (!same(was[k], now[k]) && same(it[k], now[k])) { if (k in was) it[k] = was[k]; else delete it[k]; }
+      it.depts = deptsFor(it);
+    }
+    before.open.forEach((was, n) => {
+      if (after.open.some(i => i.id === was.id) || b.open.some(i => i.key === was.key && i.place === was.place)) return;
+      b.done = b.done.filter(i => i.id !== was.id); b.open.splice(n, 0, { ...was });
+    });
+    for (const w of new Set([...Object.keys(before.where), ...Object.keys(after.where)])) if (!same(before.where[w], after.where[w]) && same(b.where[w], after.where[w])) { if (before.where[w]) b.where[w] = before.where[w]; else delete b.where[w]; }
+    if (b.state === after.state) b.state = before.state;
+    lastKey = before.lastKey;
+    return !same({ ...start, lastKey }, freeze());
+  };
 
   // Each one changes the board, and says whether anything changed.
   const apply = {
@@ -60,13 +95,19 @@ export function createBoard(names = [], cast = []) {
         if (b.where[w]?.place === 'set' && !ready) sweep('d:' + k); // Even on the way there, they're done needing more time.
         if (place === 'wrapped') sweep('r:' + k);
       }
+      // Once the last one gets there, first team is there.
+      const team = b.open[find('p:first team')], there = w => b.where[w]?.place === team.place && !b.where[w].moving && !b.where[w].ready;
+      if (team?.place && cast.length && cast.every(there)) sweep('p:first team');
       return true;
     },
     add({ op, quiet, ...it }) {
       if (/^[de]:/.test(it.key)) sweep('q:' + it.key.slice(2));
-      const old = b.open[find(it.key)];
-      if (!old) return put(it);
+      if (it.key === 's:last man') sweep('f:last man');
+      const old = b.open[find(it.key, it.place)];
+      if (!old || another(old, it)) return put(it);
       if (quiet) return false;
+      // "I still need a ladder" doesn't change where it was going.
+      if (it.kind === 'item' && it.place === it.asker && old.asker === it.asker) it.place = old.place;
       // "Lunch is at 1" and then "lunch is pushed 30 minutes" makes 1:30.
       if (it.push && old.at) Object.assign(it, { at: later(old.at, it.push), moved: true, push: null });
       else if (it.push && old.push) it.push += old.push;
@@ -101,7 +142,7 @@ export function createBoard(names = [], cast = []) {
       return o.otherwise ? put(o.otherwise) : false;
     },
     clear(o) {
-      const i = find(o.key), changed = (!o.place || b.open[i]?.place === o.place) && finish(i);
+      const i = find(o.key, o.near), changed = (!o.place || b.open[i]?.place === o.place) && finish(i);
       if (o.key.startsWith('p:')) sweep('d:' + o.key.slice(2));
       return changed;
     },
@@ -119,8 +160,15 @@ export function createBoard(names = [], cast = []) {
     // Where each person was already headed, so "Nora landed" and "walking her over" know the place.
     const headed = Object.fromEntries(b.open.filter(i => i.kind === 'move' && i.place).map(i => [i.who.toLowerCase(), i.place]));
     const inCast = who => cast.some(c => c.toLowerCase() === who.toLowerCase());
-    let changed = false;
+    let changed = false, start = freeze(), undid = null;
     for (const o of ops) {
+      if (o.op === 'drop' && !o.key) {
+        // Take back what was just said in this call, or this speaker's last one, or the last one from anybody.
+        const call = changed ? { before: start, after: freeze() } : struck ? null : calls.findLast(c => c.speaker === speaker) || calls.at(-1);
+        if (!call) continue;
+        if (calls.includes(call)) calls.splice(calls.indexOf(call), 1);
+        undid = call; struck = true; changed = undo(call); start = freeze(); continue;
+      }
       if (o.op === 'where' && (o.guess || (o.moving && !o.place))) o.place = headed[o.who.toLowerCase()] || (inCast(o.who) && headed['first team']) || o.place;
       changed = apply[o.op](o) || changed;
     }
@@ -132,7 +180,9 @@ export function createBoard(names = [], cast = []) {
     if (said('rolling')) sweep('z:wait');
     if (said('rehearsal')) sweep('s:rehearsal');
     for (const o of ops) if (o.op === 'where' && o.place === 'set') sweep('z:wait', 'g:' + o.who.toLowerCase());
-    return { ops, changed };
+    let call = null;
+    if (changed && (!undid || !same(start, freeze()))) { calls.push(call = { speaker, before: start, after: freeze() }); if (calls.length > 5) calls.shift(); struck = false; }
+    return { ops, changed, call, undid };
   };
   return b;
 }

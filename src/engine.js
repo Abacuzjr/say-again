@@ -3,7 +3,7 @@
 import { actors } from './actors.js';
 import { everyday, urgent } from './calls.js';
 import { plainly } from './plainly.js';
-import { NUM, NUMS, TIME, clean, cleanTime, esc } from './shared.js';
+import { NUM, NUMS, TIME, clean, cleanTime, esc, nameKey, showName } from './shared.js';
 
 const HOURS = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve', PAST = { fifteen: 15, twenty: 20, thirty: 30, forty: 40, 'forty five': 45, 'forty-five': 45 };
 
@@ -46,11 +46,12 @@ function everyoneNamed(list, people) {
 
 // A wrong answer is worse than none. If what it found reads like half a sentence, it didn't understand the call.
 const LOOSE = /\b(?:i|we|you|he|she|it|they|me|us|them|is|are|was|were|we're|you're|it's|before|after|because|until|unless|while|off|shut|empty|open|tell|asking|if|so|but|when|where|who|how|why|what|don't|doesn't)\b/;
-const garbled = o => {
+const garbled = (o, speaker) => {
   if (o.op !== 'add' && o.op !== 'where') return false;
   if (/^(?:tell|time|warn|alert|lock|power|scene|cover|job)$/.test(o.kind)) return false;
-  const place = (o.place || '').toLowerCase(), what = (o.what || '').toLowerCase();
-  return LOOSE.test(place) || place.split(' ').length > 5 || (o.kind === 'item' && (!what || LOOSE.test(what) || what.split(' ').length > 7 || /^(?:to|for|with|by|from) /.test(what)));
+  // "I need a ladder" goes to whoever said it, even when that's "You".
+  const place = o.place === speaker ? '' : (o.place || '').toLowerCase(), what = (o.what || '').toLowerCase();
+  return LOOSE.test(place) || place.split(' ').length > 5 || (o.kind === 'item' && (!what || LOOSE.test(what) || what.split(' ').length > 7 || /^(?:to|for|with|by|from|out) /.test(what)));
 };
 
 const BRITISH = [
@@ -64,14 +65,20 @@ const NOTHING = [{ op: 'none' }];
 
 /** Turn one radio call into a list of ops. */
 export function parse(text, speaker = 'You', ctx = {}) {
-  const names = (ctx.names || []).map(n => n.toLowerCase().trim()).filter(Boolean);
+  // Longest first, so "Sam B" isn't mistaken for "Sam".
+  const shown = new Map(); for (const n of ctx.names || []) if (nameKey(n) && !shown.has(nameKey(n))) shown.set(nameKey(n), showName(n));
+  const names = [...shown.keys()].sort((a, b) => b.length - a.length);
+  speaker = shown.get(nameKey(speaker)) || speaker;
+  // The dots in "A.J." and "Mr. K" aren't the end of a sentence.
+  text = text.replace(/[’‘]/g, "'");
+  for (const n of ctx.names || []) if (n.includes('.') && nameKey(n)) text = text.replace(new RegExp(`(?<![\\w.])${n.trim().split('.').map(x => esc(x)).join('\\.?')}(?!\\w)`, 'gi'), n.trim().replace(/\./g, ''));
   // How it's said in Britain, Australia and Canada.
   for (const [r, us] of BRITISH) text = text.replace(r, us);
   text = text.replace(/\b(?:the |our )?(?:actors|cast)\b(?! (?:list|number|trailer|tent|is on the))/gi, 'first team').replace(/\b(?:the |our )?(?:extras|bg)\b/gi, 'background').replace(/\b(?:the |our )?stand[- ]ins\b/gi, 'second team');
   // "Background, we need you on set."
   text = text.replace(/\b(first team|second team|background), (?!thank)(.*?)\b(?<!thank )you\b/gi, '$2$1');
   return everyoneNamed(pieces(text), [...GROUPS, ...names]).flatMap(piece => {
-    const make = p => { const r = read(p, names, speaker, ctx); return r.some(garbled) ? NOTHING : r; };
+    const make = p => { const r = read(p, names, speaker, ctx, shown); return r.some(o => garbled(o, speaker)) ? NOTHING : r; };
     const ops = make(piece);
     if (!ops.every(o => o.op === 'none' && !o.no) || !/, \S/.test(piece) || /^(copy|10-4)\b/i.test(piece)) return ops;
     // The whole thing didn't make sense, so try it one comma at a time.
@@ -80,13 +87,13 @@ export function parse(text, speaker = 'You', ctx = {}) {
   });
 }
 
-function read(piece, names, speaker, ctx) {
+function read(piece, names, speaker, ctx, shown) {
   const people = [...GROUPS, ...names];
-  const cap = p => names.includes(p) ? p[0].toUpperCase() + p.slice(1) : p;
+  const cap = p => shown.get(p) || p;
   const person = raw => {
     const p = clean(raw);
     if (PRONOUN.test(p)) return /^(them|they)$/.test(p) && !GROUPS.includes(ctx.last) && !/ and |^everyone/.test(ctx.last || '') ? null : ctx.last || null;
-    const hit = people.find(x => p === x || p.startsWith(x + ' ') || p.endsWith(' ' + x));
+    const hit = people.find(x => p === x) || people.find(x => p.startsWith(x + ' ') || p.endsWith(' ' + x));
     if (hit) return ctx.last = cap(hit);
     const role = ROLES.find(x => p === x); if (role) return ctx.last = 'the ' + role.replace(/\b(ad|pa|dp)$/, x => x.toUpperCase());
     return null;
@@ -95,10 +102,11 @@ function read(piece, names, speaker, ctx) {
   const move = (who, extra) => ({ op: 'add', key: 'p:' + who.toLowerCase(), kind: 'move', who, ...extra });
   const mine = speaker === 'You' ? 'your' : speaker + "'s";
   const pretty = t => names.reduce((x, n) => x.replace(new RegExp(`\\b${esc(n)}\\b`, 'g'), cap(n)), t).replace(/\bpa(s?)\b/g, 'PA$1').replace(/\bac\b/g, 'AC').replace(/\bc-(stands?|47s?)\b/g, 'C-$1').replace(/\b(first|second) ad\b/g, '$1 AD').replace(/\bmy\b/g, mine);
-  const thing = (what, extra) => ({ op: 'add', key: 't:' + clean(what), kind: 'item', what: pretty(clean(what)), art: (what.match(/^(the|an?|some) /) || [''])[0], ...extra });
+  const thing = (what, extra) => ({ op: 'add', key: 't:' + clean(what), kind: 'item', what: pretty(clean(what)), art: /^(his|her|their|my) /.test(what) ? 'the ' : (what.match(/^(the|an?|some) /) || [''])[0], asker: speaker, ...extra });
 
   // "Elias overslept, he's leaving now." Whoever is named in this call is who "he" means.
-  const named = people.map(p => [p, piece.toLowerCase().search(new RegExp(`(?<![\\w-])${esc(p)}(?![\\w-])`))]).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1])[0];
+  let rest = piece.toLowerCase();
+  const named = people.map(p => { const r = new RegExp(`(?<![\\w-])${esc(p)}(?![\\w-])`, 'g'), i = rest.search(r); rest = rest.replace(r, x => '#'.repeat(x.length)); return [p, i]; }).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1])[0];
   if (named) ctx.last = cap(named[0]);
   const asks = /\?[.!?]*$/.test(piece), raw = piece.replace(/[.?!;,]+$/, '').trim(), number = w => NUM[w];
 
@@ -158,7 +166,7 @@ function read(piece, names, speaker, ctx) {
   if (about(/^(.+?)(?: is|'s)? wrapped$/) || about(/\bwrap (?:on|for) (.+)$/)) return [{ op: 'clear', key: p() }, { op: 'where', who: w, place: 'wrapped' }];
   if (about(/^(?:i have|i've got|i got) (.+)$/)) return [{ op: 'take', key: p(), by: speaker }];
   const landed = is(/^(.+?) (?:just |has |have )?(?:landed|arrived|made it|pulled up|walked in)(?: (?:at|in|on|to) (.+))?$/);
-  if (landed && !person(m[1])) return [{ op: 'clear', key: 't:' + clean(m[1]) }, { op: 'clear', key: 'e:' + clean(m[1]) }];
+  if (landed && !person(m[1])) return [{ op: 'clear', key: 't:' + clean(m[1]), near: m[2] && clean(m[2]) }, { op: 'clear', key: 'e:' + clean(m[1]) }];
   if ((landed && (w = person(m[1]))) || (!/\b(need|needs|get|bring|send|take|invite|can)\b/.test(s) && about(/^(.+?)(?: is| are|'s) (?:now |back )?(?:in|on|at) (.+)$/))) {
     const place = m[2] ? clean(m[2]).replace(/ chair$/, '').replace(/^chair$/, 'hair') : /pulled up/.test(s) ? 'base camp' : null;
     return [{ op: 'clear', key: p() }, { op: 'where', who: w, place: place || 'set', guess: !place }];
@@ -169,7 +177,7 @@ function read(piece, names, speaker, ctx) {
 
   // 3. People.
   if (about(/^(.+?)(?: is| are|'s)? (?:running )?(?:about )?(\d+) (?:min(?:ute)?s? )?(?:late|behind)$/)) return add({ key: 'e:' + w.toLowerCase(), kind: 'late', who: w, late: +m[2] });
-  if (is(/^(?!i\b|we\b)(.+?)(?: is| are|'s)? (?:about )?(?:eta )?(\d+)(?: min(?:ute)?s?)?(?: (?:away|out))?$/) && /\b(eta|away|out)\b/.test(s)) { w = person(m[1]); return add({ key: 'e:' + (w ? w.toLowerCase() : clean(m[1])), kind: 'eta', who: w || 'the ' + clean(m[1]), mins: +m[2] }); }
+  if (is(/^(?!i\b|we\b)(.+?)(?: is| are|'s)? (?:about )?(?:eta )?(\d+)(?: min(?:ute)?s?)?(?: (?:away|out))?$/) && (/\beta\b/.test(s) || /\d(?: min(?:ute)?s?)? (?:away|out)$/.test(s))) { w = person(m[1]); return add({ key: 'e:' + (w ? w.toLowerCase() : clean(m[1])), kind: 'eta', who: w || 'the ' + clean(m[1]), mins: +m[2] }); }
   if (is(/^(.+?) (?:needs?|wants?) (\d+)(?: more)?(?: min(?:ute)?s?)?$/)) { w = person(m[1]) || clean(m[1]); return add({ key: 'd:' + w.toLowerCase(), kind: 'delay', who: w, mins: +m[2] }); }
   if (is(/^(hair and makeup|hair|makeup|wardrobe|props|grip|electric|sound) to (.+)$/)) return [move(m[1], { place: clean(m[2]), mins })];
   if (about(/^(first team|second team|\S+) to (.+)$/)) return [move(w, { place: clean(m[2]), mins })];
