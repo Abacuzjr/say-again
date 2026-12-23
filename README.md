@@ -99,7 +99,7 @@ Plain rules, no AI. It runs on your computer and sends nothing anywhere.
 
 ## How good is it?
 
-On 48 new calls it had never seen, it got 33 right and 3 wrong. The rest it missed or marked as a guess. The stranger the phrasing, the worse it does. More than 500 calls are [checked on every change](test/calls.txt).
+On 48 new calls it had never seen, it got 33 right and 3 wrong. The rest it missed or marked as a guess. On another 50 it got only 25 right, and some of those misses have been fixed since. The stranger the phrasing, the worse it does. More than 500 calls are [checked on every change](test/calls.txt).
 
 It hasn't been used on a real set yet. Never use it for emergencies or in place of a radio, and get production's OK before you write down what's said on a real one.
 
