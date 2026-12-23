@@ -57,7 +57,7 @@ function hear({ text, as, speaker, min }) {
     // Somebody else passing it along doesn't start the time over.
     else if (s.status === 'changed' && s.kind === 'delay') { if (!old || old.minutes !== s.minutes || old.by === speaker || min > old.due) asked[s.id] = { by: speaker, min, minutes: s.minutes, due, before: old }; }
     else if (s.status === 'changed' && old && old.minutes !== s.minutes) asked[s.id] = { ...old, minutes: s.minutes, due, before: old };
-    if (s.status === 'done') done.push({ id: s.id, min, say: s.say, by: s.by, kind: s.kind });
+    if (s.status === 'done') done.push({ id: s.id, min, say: plain(s.say), by: s.by, kind: s.kind });
   }
   for (const p of r.people) since[named(p.who)] = min;
   return r;
@@ -91,11 +91,13 @@ export function jobs({ name, role }) {
   // First team can still be waiting on someone else once this actor is there.
   const at = radio.board().people.find(p => named(p.who) === name)?.where, there = s => s.who === 'first team' && s.say === `Bring first team to ${at}`;
   const mine = s => (s.by && named(s.by) === name) || (v === 'ad' ? true : v === 'cast' ? (named(s.who) === name || (s.who === 'first team' && !there(s))) && (/^(?:move|find|mic)$/.test(s.kind) || RIDE.test(s.say)) : v === 'talent' ? s.departments.includes('talent') && !late(s) : v === 'pa' ? !s.departments.includes('talent') && !s.by : s.departments.includes(v) || s.departments.includes('all'));
-  return open.filter(mine).sort((a, b) => (over(b) > 0) - (over(a) > 0) || !!a.by - !!b.by || wait(b) - wait(a));
+  return open.filter(mine).map(s => ({ ...s, say: plain(s.say) })).sort((a, b) => (over(b) > 0) - (over(a) > 0) || !!a.by - !!b.by || wait(b) - wait(a));
 }
 /** The same job, said to the actor it's about. */
 export const forActor = s => s.kind === 'mic' ? 'Get your mic on' : RIDE.test(s.say) && s.kind !== 'move' ? s.say.replace(/^(?:Get|Bring) .+? (an? .+)$/, 'They are getting you $1') : s.say.replace(/^(?:Find|Bring) .+? (?:and bring )?to (.+)$/, 'Go to $1').replace(/^Find .+$/, 'They are looking for you');
 
+/** A walkie call doesn't say who asked, so "Bring a ladder to Someone" is just "Bring a ladder". */
+export const plain = s => s.replace(/ to Someone$/, '');
 export function say(text, speaker, min) { if (!demo) day.date ||= midnight(); day.log.push({ text, speaker, min: min ?? now() }); save(); return sync(); }
 export function undo() { const c = day.log.pop(); save(); sync(); return c; }
 

@@ -302,3 +302,11 @@ test('what a walkie sounds like gets put right, and ordinary words are left alon
   assert.equal(mend('Coffee for Nora please', names), 'Coffee for Nora please'); assert.equal(mend('Ruling!'), 'Rolling'); assert.equal(mend('Elias landed a base camp.', names), 'Elias landed at base camp.');
   assert.equal(mend('Bring Norah to hair', names), 'Bring Nora to hair'); assert.equal(mend('Bring Laura to hair', names), 'Bring Laura to hair'); assert.equal(mend('Bring Nora to hair', ['Nora', 'Norah']), 'Bring Nora to hair');
 });
+
+test('calls that run together over a walkie come apart', async () => {
+  const { calls } = await import('../screens/listen.js');
+  assert.deepEqual(calls('Bring Nora to hair copy walking her over now'), ['Bring Nora to hair.', 'Copy walking her over now']);
+  assert.deepEqual(calls('I need the motel key on set copy flying in cut moving on'), ['I need the motel key on set.', 'Copy flying in.', 'Cut moving on']);
+  assert.deepEqual(calls('rolling rolling rolling'), ['Rolling']); assert.deepEqual(calls('Crew call is 6. 30'), ['Crew call is 6:30']);
+  assert.deepEqual(calls('Dev did you copy'), ['Dev did you copy']); assert.deepEqual(calls('Can someone print a copy of the sides'), ['Can someone print a copy of the sides']); assert.deepEqual(calls('  '), []);
+});

@@ -1,7 +1,7 @@
 // Draws the screens. Everything stays in this browser. Open a window for each person and they all keep up with each other.
 import { DAY } from '../src/day.js';
 import * as ear from './listen.js';
-import { DEMO_AT, ago, asked, clock, day, demo, done, due, edit, forActor, jobs, load, named, now, over, radio, remove, restart, save, say, since, slug, stale, sync, taken, tidy, undo, use, view, wait } from './day.js';
+import { DEMO_AT, ago, asked, clock, day, demo, done, due, edit, forActor, jobs, load, named, now, over, plain, radio, remove, restart, save, say, since, slug, stale, sync, taken, tidy, undo, use, view, wait } from './day.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -97,17 +97,23 @@ $('#page').addEventListener('change', e => {
   load(); edit(p, k, v); e.target.value = e.target.defaultValue = v; if (k === 'name') for (const x of e.target.closest('.row').querySelectorAll('[data-person], [data-remove]')) x.dataset[x.dataset.remove ? 'remove' : 'person'] = v; else e.target.closest('.row').querySelectorAll('input').forEach(x => { x.className = color(v); });
 });
 $('#page').addEventListener('input', e => { e.target.setCustomValidity?.(''); if (e.target.className === 'find') { find = e.target.value; draw(); } });
+/** Something it isn't sure it heard. It waits in the box for a person, and the screens stay as they are. */
+function ask(text, why) { const box = $('#text'), free = !box.value.trim() || box.dataset.heard === box.value; if (free) box.value = box.dataset.heard = text; reply = free ? `${why} Fix it if it's wrong, then press Send.` : `${why} It heard: ${text}`; draw(); }
 /** One call, typed or heard. A microphone hears the whole room, so what it hears is only kept if it's a call. */
 function take(text, speaker, heard) {
-  stop(); load(); sync(); const r = say(text, speaker);
-  if (heard && !r.strips.length && !r.set && !r.people.length) { undo(); reply = r.maybe ? `Maybe: ${r.maybe}. The screens didn't change.` : 'That wasn\'t a call, so it wasn\'t kept.'; return draw(); }
-  reply = r.strips.length ? r.strips.map(s => ({ done: 'Done: ', dropped: 'Never mind: ' }[s.status] || '') + s.say).join('. ') : r.set ? `${r.set.say}. ${r.set.means}` : r.people.length ? r.people.map(p => `${p.who}: ${p.where}`).join('. ') : r.maybe ? `Maybe: ${r.maybe}. The screens didn't change.` : r.note ? `${r.note.term}: ${r.note.means}` : 'Heard it. Nothing changed.';
+  stop(); load(); sync();
+  // Everybody repeats "Rolling". Once is enough.
+  const last = day.log.at(-1); if (heard && last?.speaker === speaker && last.text === text && now() - last.min < 2) return;
+  const r = say(text, speaker);
+  if (heard && !(r.strips.length || r.set || r.people.length)) { undo(); if (r.maybe) return ask(text, `Maybe: ${r.maybe}.`); reply = 'That wasn\'t a call, so it wasn\'t kept.'; return draw(); }
+  if (heard && !ear.likely(r, day.people.map(p => p.name))) { undo(); return ask(text, 'Not sure it heard that right.'); }
+  reply = r.strips.length ? r.strips.map(s => ({ done: 'Done: ', dropped: 'Never mind: ' }[s.status] || '') + plain(s.say)).join('. ') : r.set ? `${r.set.say}. ${r.set.means}` : r.people.length ? r.people.map(p => `${p.who}: ${p.where}`).join('. ') : r.maybe ? `Maybe: ${r.maybe}. The screens didn't change.` : r.note ? `${r.note.term}: ${r.note.means}` : 'Heard it. Nothing changed.';
   draw();
 }
 $('#call').addEventListener('submit', e => { e.preventDefault(); const text = $('#text').value.trim(); if (!text) return; $('#text').value = ''; take(text, $('#speaker').value); });
 // A walkie next to the computer. It can't tell who's talking, so those calls come from "Someone".
 $('#listen').addEventListener('click', () => {
-  const show = (s, over) => { $('#ear span').textContent = s; $('#listen').textContent = over ? 'Listen to a walkie' : 'Stop listening'; $('#ear').className = ear.listening() && !over ? 'on' : ''; };
+  const show = (s, over) => { $('#ear span').textContent = s; $('#listen').textContent = over ? 'Listen to a walkie' : 'Stop listening'; $('#ear').className = !over && s.startsWith('Listening') ? 'on' : ''; };
   if (ear.listening()) { ear.stop(); return show('', true); }
   ear.start({ names: () => day.people.map(p => p.name), heard: t => take(t, 'Someone', true), tell: show });
 });
