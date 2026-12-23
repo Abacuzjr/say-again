@@ -20,16 +20,39 @@ Give it radio calls and it keeps a live board: what needs doing, who's on it, an
 
 ![The board filling in as calls come in on a made up shoot day](docs/demo.gif)
 
-You need [Node](https://nodejs.org) 20 or newer.
+### Set it up
+
+Nothing to install.
+
+1. On this page, press the green **Code** button, then **Download ZIP**.
+2. Open the ZIP and double click **Say Again.html**. Use Chrome, it's the one we test.
+3. Press **Set up**, then **Use my own crew**. Add your people and what they do.
+4. Give each person's screen its own window.
+
+Now set a walkie next to the computer and press **Listen to a walkie**. It hears a call, works out what it means, and changes the right screens. You can type a call any time, too.
+
+* The first time, Chrome downloads what it needs to listen, about 60 MB. After that it works without internet.
+* The sound never leaves your computer and is never saved. Only real calls are kept, as text.
+* It can't tell who's talking, so those calls come from "Someone".
+* Listening is new and hasn't been tried with a real walkie yet. It will mishear things. Press **Undo** when it does.
+
+Everything runs on that one computer, so a second computer won't see it.
+
+### Or use the terminal
+
+You need [Node](https://nodejs.org) 20 or newer and [Git](https://git-scm.com).
+
+```
+git clone https://github.com/Abacuzjr/say-again
+cd say-again
+```
 
 | Do this | Get this |
 | --- | --- |
-| `npx github:Abacuzjr/say-again` | Watch a made up shoot day |
-| `npx github:Abacuzjr/say-again --type` | Type your own calls |
-| `npx github:Abacuzjr/say-again screens` | Open a screen for each person, in your browser |
-| `npx github:Abacuzjr/say-again what is a stinger` | Look something up |
-
-It doesn't listen to the radio. You type the calls, or send it text from another program.
+| `node bin/say-again.js` | Watch a made up shoot day |
+| `node bin/say-again.js --type` | Type your own calls |
+| `node bin/say-again.js screens` | Open the screens |
+| `node bin/say-again.js what is a stinger` | Look something up |
 
 ### What it does
 
@@ -84,7 +107,7 @@ explain('martini').means // 'Last shot of the day.'
 No dependencies, and TypeScript types are included. From any other language, send one call per line and get one line of JSON back:
 
 ```
-your-program | npx github:Abacuzjr/say-again --json --crew "Dev,Rosa" --cast "Nora"
+your-program | node bin/say-again.js --json --crew "Dev,Rosa" --cast "Nora"
 ```
 
 Start a line with a name, like `Rosa: Rolling`, to say who's talking.

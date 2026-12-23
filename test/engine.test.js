@@ -290,3 +290,15 @@ test('the clock is right the day the clocks change', async () => {
   try { D.load(); D.use(false); D.restart(); Date.now = () => Date.parse('2027-03-14T01:50:00-08:00'); D.say('Rolling', 'Rosa'); Date.now = () => Date.parse('2027-03-14T03:10:00-07:00'); assert.equal(D.clock(D.now()), '3:10'); assert.equal(D.now() - D.day.log[0].min, 20); }
   finally { Date.now = real; if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
 });
+
+test('Say Again.html matches the screens', async () => {
+  const { page } = await import('../bin/make-page.js');
+  assert.equal(readFileSync(new URL('../Say Again.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n'), page(), 'Run npm run page');
+});
+
+test('what a walkie sounds like gets put right, and ordinary words are left alone', async () => {
+  const { mend } = await import('../screens/listen.js'), names = ['Nora', 'Elias', 'Dev', 'Mary Ann'];
+  assert.equal(mend('We have a boogie by the motel sign!'), 'We have a bogey by the motel sign!'); assert.equal(mend('Coffee! First team is traveling'), 'Copy! First team is traveling');
+  assert.equal(mend('Coffee for Nora please', names), 'Coffee for Nora please'); assert.equal(mend('Ruling!'), 'Rolling'); assert.equal(mend('Elias landed a base camp.', names), 'Elias landed at base camp.');
+  assert.equal(mend('Bring Norah to hair', names), 'Bring Nora to hair'); assert.equal(mend('Bring Laura to hair', names), 'Bring Laura to hair'); assert.equal(mend('Bring Nora to hair', ['Nora', 'Norah']), 'Bring Nora to hair');
+});

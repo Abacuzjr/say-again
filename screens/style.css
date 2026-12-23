@@ -23,6 +23,7 @@ mark { background: var(--now); color: var(--back); padding: 4px 14px; margin-lef
 .radio .row:not(.new):not(.head) [class^="c-"] { opacity: .8 } .radio .row.new { color: var(--text) } .radio .row.new .time { color: var(--time) } .radio .time { color: inherit }
 #call { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px 14px; align-items: center; margin-top: 22px; font-size: 17px }
 #reply { grid-column: 1 / -1; min-height: 24px; color: var(--dim) }
+#ear { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; color: var(--dim); margin-bottom: 8px } #ear.on span { color: var(--now) } #ear.on button { border-color: var(--now) }
 input, select, button { font: inherit; color: var(--text); background: #162235; border: 1px solid var(--line); border-radius: 4px; padding: 9px 12px; min-width: 0 }
 button { color: var(--bright); cursor: pointer } button:hover { border-color: var(--dim) } input::placeholder { color: var(--dim) }
 label { color: var(--dim) } #speaker { max-width: 260px }

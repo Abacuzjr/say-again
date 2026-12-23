@@ -1,5 +1,6 @@
 // Draws the screens. Everything stays in this browser. Open a window for each person and they all keep up with each other.
 import { DAY } from '../src/day.js';
+import * as ear from './listen.js';
 import { DEMO_AT, ago, asked, clock, day, demo, done, due, edit, forActor, jobs, load, named, now, over, radio, remove, restart, save, say, since, slug, stale, sync, taken, tidy, undo, use, view, wait } from './day.js';
 
 const $ = s => document.querySelector(s);
@@ -96,11 +97,19 @@ $('#page').addEventListener('change', e => {
   load(); edit(p, k, v); e.target.value = e.target.defaultValue = v; if (k === 'name') for (const x of e.target.closest('.row').querySelectorAll('[data-person], [data-remove]')) x.dataset[x.dataset.remove ? 'remove' : 'person'] = v; else e.target.closest('.row').querySelectorAll('input').forEach(x => { x.className = color(v); });
 });
 $('#page').addEventListener('input', e => { e.target.setCustomValidity?.(''); if (e.target.className === 'find') { find = e.target.value; draw(); } });
-$('#call').addEventListener('submit', e => {
-  e.preventDefault(); const text = $('#text').value.trim(); if (!text) return; stop(); load(); sync();
-  const r = say(text, $('#speaker').value); $('#text').value = '';
+/** One call, typed or heard. A microphone hears the whole room, so what it hears is only kept if it's a call. */
+function take(text, speaker, heard) {
+  stop(); load(); sync(); const r = say(text, speaker);
+  if (heard && !r.strips.length && !r.set && !r.people.length) { undo(); reply = r.maybe ? `Maybe: ${r.maybe}. The screens didn't change.` : 'That wasn\'t a call, so it wasn\'t kept.'; return draw(); }
   reply = r.strips.length ? r.strips.map(s => ({ done: 'Done: ', dropped: 'Never mind: ' }[s.status] || '') + s.say).join('. ') : r.set ? `${r.set.say}. ${r.set.means}` : r.people.length ? r.people.map(p => `${p.who}: ${p.where}`).join('. ') : r.maybe ? `Maybe: ${r.maybe}. The screens didn't change.` : r.note ? `${r.note.term}: ${r.note.means}` : 'Heard it. Nothing changed.';
   draw();
+}
+$('#call').addEventListener('submit', e => { e.preventDefault(); const text = $('#text').value.trim(); if (!text) return; $('#text').value = ''; take(text, $('#speaker').value); });
+// A walkie next to the computer. It can't tell who's talking, so those calls come from "Someone".
+$('#listen').addEventListener('click', () => {
+  const show = (s, over) => { $('#ear span').textContent = s; $('#listen').textContent = over ? 'Listen to a walkie' : 'Stop listening'; $('#ear').className = ear.listening() && !over ? 'on' : ''; };
+  if (ear.listening()) { ear.stop(); return show('', true); }
+  ear.start({ names: () => day.people.map(p => p.name), heard: t => take(t, 'Someone', true), tell: show });
 });
 $('#undo').addEventListener('click', () => { stop(); load(); const c = undo(); reply = c ? `Took back: ${c.text}` : ''; draw(); });
 addEventListener('hashchange', () => { find = reply = ''; draw(); scrollTo(0, 0); });

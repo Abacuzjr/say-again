@@ -32,7 +32,8 @@
   "scripts": {
     "start": "node bin/say-again.js",
     "test": "node --test",
-    "lingo": "node bin/make-lingo.js"
+    "lingo": "node bin/make-lingo.js",
+    "page": "node bin/make-page.js"
   },
   "types": "index.d.ts"
 }
