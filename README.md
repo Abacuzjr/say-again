@@ -51,7 +51,7 @@ It hears two things:
 
 **It catches you up.** In `--type`, enter `away` when you step out and `back` when you return. You only see what changed.
 
-**It shows only what's yours.** Add `--for "hair and makeup"` and the sandbags disappear. Calls for the whole crew still come through.
+**It shows only what's yours.** Add `--for "hair and makeup"` and the sandbags disappear. Calls for the whole crew still come through, and so does anything it can't match to a department.
 
 **It answers in other languages.** Add `--lang es`, `fr` or `it` for Spanish, French or Italian. The calls still have to be in English, and a word it can't translate stays in English. No native speaker has checked these yet, so [tell us](CONTRIBUTING.md) what sounds wrong.
 

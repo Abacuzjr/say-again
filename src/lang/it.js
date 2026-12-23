@@ -29,7 +29,7 @@ const on = p => p === 'set' ? 'sul set' : to(p);
 
 const SAY = {
   move: i => i.place === 'lunch' ? `Mandare ${name(i.who)} a pranzo` : i.find ? `Trovare ${name(i.who)}${i.place ? ` e portare ${on(i.place)}` : ''}` : `Portare ${name(i.who)} ${on(i.place)}`,
-  item: i => `Portare ${thing(i.what, i.art)}${i.who ? ` per ${name(i.who)}` : ''} ${on(i.place)}`,
+  item: i => `Portare ${thing(i.what, i.art)}${i.who ? ` per ${name(i.who)}` : ''} ${i.place === 'You' ? 'a te' : on(i.place)}`,
   find: i => `Trovare ${known(i.what) || quote(i.what)}`, ask: i => `Quanto manca? ${up(name(i.who))}`, keep: i => `Tenere ${name(i.who)} ${i.place ? on(i.place) : 'qui'}`, release: i => `Liberare ${name(i.what)}`, fetch: i => `Andare a prendere ${name(i.who)}`,
   sit: i => `${i.check ? 'Controllare come sta' : 'Restare con'} ${name(i.who)}`, mic: i => `Microfonare ${name(i.who)}`, talk: i => `Vuole parlare con ${name(i.what)}: ${name(i.who)}`, cover: i => i.who === 'You' ? 'Trova qualcuno che ti sostituisca' : `Sostituire ${name(i.who)}`,
   delay: i => `${up(name(i.who))}: ancora ${i.mins ? `${i.mins} min` : 'un attimo'}`, late: i => `${up(name(i.who))}: ${i.late ? `${i.late} min di ritardo` : 'in ritardo'}`, eta: i => `${up(name(i.who))}: arrivo ${i.place ? on(i.place) + ' ' : ''}tra ${i.mins} min`, leaves: i => `${up(name(i.what))}: parte tra ${i.mins} min`,

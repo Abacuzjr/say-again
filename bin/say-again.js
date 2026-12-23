@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { LANGS, draw, sayAgain } from '../src/index.js';
 import { DAY, CREW, CAST } from '../src/day.js';
 import { explain } from '../src/lingo.js';
+import { nameKey } from '../src/shared.js';
 
 const HELP = `
   say-again                      play a made up shoot day
@@ -57,7 +58,8 @@ function redraw(last, time) {
   process.stdout.write('\x1b[2J\x1b[H' + lines.join('\n') + '\n');
 }
 // "Rosa: Rolling" sets the speaker. Anything else is just the call.
-const split = line => { const m = line.match(/^([A-Za-z][\w'.-]{0,20}):\s+(.+)$/); return m ? { speaker: m[1], text: m[2] } : { speaker: 'You', text: line }; };
+const crewNames = new Set([...names.crew, ...names.cast].map(nameKey));
+const split = line => { const m = line.match(/^([^:]{1,40}):\s+(.+)$/); return m && (/^\p{L}[\p{L}\p{N}_'’.-]{0,20}$/u.test(m[1]) || crewNames.has(nameKey(m[1]))) ? { speaker: m[1], text: m[2] } : { speaker: 'You', text: line }; };
 
 if (words.length) known(words.join(' '));
 else if (live) {

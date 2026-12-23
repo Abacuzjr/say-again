@@ -18,7 +18,7 @@ export function urgent(s, person) {
   // "Elias twisted his ankle." "Nora's not feeling well." "Can I get a medic for Elias?"
   if ((m = s.match(/^(.+?)(?: just|'s| is| has)? (?:twisted|sprained|broke|broken|cut|burned|hit|hurt|rolled|banged) (?:his|her|their) (?:\w+ )?(?:ankle|knee|wrist|arm|leg|hand|finger|head|foot|back|shoulder|elbow|toe|neck|face|eye|nose)\b/) || s.match(/^(.+?)(?:'s| is|'re| are)? (?:not feeling (?:well|good|great)|feeling (?:sick|dizzy|faint|lightheaded)|dizzy|throwing up|having (?:chest pain|trouble breathing|an allergic reaction)|overheated|dehydrated)$/) || s.match(/\bmedic (?:for|to look at|to check on) (.+)$/)) && !/^(i|you)$/.test(m[1])) { const who = person(m[1]); return [{ op: 'add', key: 'a:medic', kind: 'alert', what: 'medic', place: null, who }]; }
   if (/^(?:is there|do we have|where(?:'s| is)|can (?:i|we|you|someone) (?:get|find|call)) (?:a |the |our )?medic\b/.test(s)) return alert('medic', (s.match(/\b(?:at|by|near|on|to) (.+)$/) || [])[1]);
-  if (!/fire (?:watch|in the hole|marshal|safety|lane|exit|truck|extinguisher|pit|drill)|\bfire(?:d|place)\b/.test(s) && (m = s.match(/^(?:there(?:'s| is) |we have |we've got |i see |i smell )?(?:an? |some )?(?:fire|smoke)(?: (?:on|in|at|by|near|coming from) (.+))?$/))) return alert('fire', m[1]);
+  if (!/fire (?:watch|in the hole|marshal|safety|lane|exit|truck|extinguisher|pit|drill)|\bfire(?:d|place)\b/.test(s) && (m = s.match(/^(?:there(?:'s| is) |we have |we've got |i see |i smell )?(?:an? |some )?(?:fire|smoke)(?: (?:on|in|at|by|near|from|(?:coming|pouring) (?:from|out of|off(?: of)?)) (.+))?$/))) return alert('fire', m[1]);
   // "Gun on set." "Somebody spilled coffee in the hallway." "Lightning."
   if (/^(?:we have |there's |heads up )?(?:an? )?(?:cold |hot |prop |live )?(?:gun|weapon|firearm)s? (?:is |are )?(?:on|coming to|walking to|heading to) set$|^(?:gun|weapon)s? out$/.test(s)) return alert('gun', 'set');
   if (/^(?:the )?(?:gun|weapon|firearm)s? (?:is |are )?(?:clear|safe|locked up|off set|secured)$/.test(s)) return [{ op: 'clear', key: 'a:gun' }];
@@ -85,6 +85,7 @@ const R = {
   moving1: re(`(.+?)${IS} (?:heading|headed|on (?:her|his|their|its) way|walking|going) (?:over )?to (.+)`),
   moving2: re(`(.+?)${IS}? (?:on (?:her|his|their|its|the) way|walking now|walking over|heading over|headed over|en route|on the move|moving|coming|coming in|coming over)`),
   works: re(`(.+?)${IS} (?:still )?in the works`),
+  inUntil: re(`(.+?)${IS} (?:still )?in (the works|hair and makeup|hair|makeup|wardrobe),? (?:and )?(?:ready|done|out|finished)`),
   home: [/^(?:send|let) (.+?) (?:go )?home$/, re(`(.+?)${IS} (?:good|clear|free|okay|ok) to (?:go(?: home)?|leave)`), /^(.+?) can (?:go(?: home)?|leave)$/],
   wrapped: /^we(?:'ve| have)? (?:just )?wrapped (.+)$/,
   have: /^(?:i(?:'ve| have) got|i have|i got|we have|we(?:'ve| have) got) (?:the|that|those) (.+)$/,
@@ -165,6 +166,11 @@ export function everyday(s, raw, { mins, asks, tomorrow, acked, speaker, toWho, 
   if (m = s.match(/^(?:i )?(?:just )?found (?:the |my |a )?(.+)$/)) return [{ op: 'clear', key: 't:' + clean(m[1]) }, { op: 'clear', key: 'f:' + clean(m[1]) }];
   if ((m = s.match(/^we(?:'re| are) (?:all )?wrapped (?:on|with) (.+)$/)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w) }, { op: 'where', who: w, place: 'wrapped' }];
   if (m = s.match(/^(?:we |i )?need (\d+)(?: more)? minutes? (?:on|for|with) (.+)$/)) { w = person(m[2]) || clean(m[2]); return add({ key: 'd:' + w.toLowerCase(), kind: 'delay', who: w, mins: +m[1] }); }
+
+  // "Elias is in the works, ready in 15."
+  if (mins && (m = s.match(R.inUntil)) && (w = person(m[1]))) { const place = m[2] === 'the works' ? 'hair and makeup' : m[2]; return [{ op: 'clear', key: p(w), place }, { op: 'where', who: w, place }, ...add({ key: 'd:' + w.toLowerCase(), kind: 'delay', who: w, mins })]; }
+  // "Can we get a last man on lunch?"
+  if (/^(?:can (?:i|we) get|(?:do )?we have|need|who's|who is) (?:a |the )?last man(?: (?:on|for|through|at) lunch)?$/.test(s)) return add({ key: 'f:last man', kind: 'find', what: 'the last person through lunch' });
 
   // "We're ready for first team." "Nora's two minutes out from hair." "Elias is finished in makeup."
   if ((m = s.match(R.ready)) && (w = person(m[2]))) return [move(w, { place: m[3] ? clean(m[3]) : m[1] && !/^(we|they|i|it|camera|director)$/.test(clean(m[1])) ? clean(m[1]) : 'set', mins })];

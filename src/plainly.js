@@ -14,6 +14,8 @@ const RULES = [
   [/\b(?:when(?:ever)? (?:you|they|she|he)(?:'re| are|'s| is) (?:ready|done|free|able)|when(?:ever)? you (?:get|have) a (?:sec|second|minute|moment|chance)|if you (?:can|could|don't mind|get a chance)|as soon as (?:you can|possible)|(?:that )?would be (?:great|awesome|amazing)|thanks? (?:so much|a lot)|at some point|in a (?:sec|second|bit))\b,?/g, ' '],
   [/\bplease\b,?/g, ' '],
   [/\b(?:that|those|this|these) (?=(?:back |front |side )?(?:door|fan|light|lights|ladder|stand|chair|cart|van|truck|car|gate|hallway|lamp|flag|ac)\b)/g, 'the '],
+  [/\b(?:paramedics?|emts?)\b/g, 'medic'],
+  [/^last man (?:was|is)(?: at)? (?=\d)/, 'last man is at '],
   // Ways of asking
   [/\b(?:could|would|will)(?= (?:i|we|you|someone|somebody|anyone|anybody|one of you)\b)/g, 'can'],
   [/\b(?:one of you|any of you)\b/g, 'someone'],
@@ -138,7 +140,7 @@ const RULES = [
   [/^(?:the )?(?:director|they|he|she) needs? (.+?)(?: on set)?$/, "we're ready for $1"],
   // Small words
   [/ (?:back )?to you$/g, ''],
-  [/\bget (.+?) turned (on|off)\b/g, 'turn $1 $2'],
+  [/\bget (.+?) turned (?:back )?(on|off)\b/g, 'turn $1 $2'],
   [/\b(?:these|those) (?=\w+s\b)/g, 'the '],
   [/^let's (?=\w)/, ''],
   [/^(?:can (?:someone|somebody|you|we) )?find (?=(?:the|my|a|an|some) )/, "where's "],

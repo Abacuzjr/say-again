@@ -6,6 +6,7 @@ import fr from './lang/fr.js';
 import it from './lang/it.js';
 import { guess } from './maybe.js';
 import { explain, mention, terms } from './lingo.js';
+import { nameKey } from './shared.js';
 
 export const LANGS = { en, es, fr, it };
 export const DEPARTMENTS = ['talent', 'hair and makeup', 'wardrobe', 'camera', 'grip', 'electric', 'sound', 'props', 'locations', 'transpo'];
@@ -35,7 +36,8 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
       ...was.items.filter(i => !left.has(i.id)).map(i => strip(i, 'dropped')),
     ];
   };
-  const mentioned = text => { const t = ` ${text.toLowerCase().replace(/'s\b/g, '').replace(/[^a-z0-9 ]/g, ' ')} `; return everyone.filter(n => t.includes(` ${n.toLowerCase()} `)); };
+  const mentioned = text => { const plain = x => ` ${nameKey(x).replace(/'s\b/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/ +/g, ' ').trim()} `, t = plain(text); return everyone.filter(n => { const k = plain(n); return k.trim() && t.includes(k); }); };
+  const takeBack = ([before, after]) => { for (const k in after) if (typeof after[k] === 'number') day[k] -= after[k] - before[k]; else if (before[k] == null && day[k] === after[k]) day[k] = null; };
   const people = () => Object.entries(board.where).map(([who, w]) => ({ who, where: where(w) }));
 
   return {
@@ -43,16 +45,19 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
      * Give it one radio call. Returns only what that call changed.
      */
     hear(text, { speaker = 'You', at = null } = {}) {
-      const was = snap(); const { ops } = board.hear(text, speaker);
-      for (const o of ops) if (o.op === 'state') {
+      const was = snap(), wasState = board.state, before = { ...day }, { ops, changed, call, undid } = board.hear(text, speaker);
+      if (undid?.day) takeBack(undid.day);
+      // "Rolling. Strike that." was never a take.
+      if (!undid || undid.day) for (const o of ops) if (o.op === 'state') {
         if (o.state === 'rolling') { day.takes++; day.firstRoll ??= at; }
         if (o.state === 'moving') day.moves++;
         if (['lunch', 'back', 'wrap'].includes(o.state)) day[o.state] ??= at;
       }
-      const strips = changes(was), moved = was.where !== JSON.stringify(board.where), state = ops.some(o => o.op === 'state');
+      if (call) call.day = [before, { ...day }];
+      const strips = changes(was), moved = was.where !== JSON.stringify(board.where), state = !!board.state && (undid ? board.state !== wasState : ops.some(o => o.op === 'state'));
       // Nothing to do, but it may still be set talk worth explaining.
       const quiet = !strips.length && !moved && !state && ops.every(o => o.op === 'none' && !o.no), chat = quiet ? talk(text, everyone) : null, term = quiet ? mention(text) : null;
-      const g = quiet && !chat && !/^(Talking on the radio|Watch out)$/.test(term?.group) ? guess(text, cast.length ? cast : everyone, everyone) : null, t = chat || (g ? null : term);
+      const g = quiet && !chat && !/^(Talking on the radio|Watch out)$/.test(term?.group) ? guess(text, cast.length ? cast : everyone, everyone) : null, t = chat || (undid && changed && !strips.length && !moved && !state ? explain('strike that') : g ? null : term);
       return {
         heard: text, speaker, at,
         set: state ? set() : null,

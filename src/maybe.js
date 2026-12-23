@@ -1,7 +1,7 @@
 // When no rule fits, this looks for who, where, when and what's happening, and makes one careful guess.
 // A guess is only ever shown as "Maybe". It never changes the board.
 
-import { NUM, NUMS } from './shared.js';
+import { NUM, NUMS, nameKey } from './shared.js';
 
 const DEPT = ['hair and makeup', 'hair', 'makeup', 'wardrobe', 'sound', 'props', 'the works'];
 const PLACE = ['set', 'camera', 'base camp', 'video village', 'crafty', 'catering', 'holding', 'trailer', 'lobby', 'hotel', 'pool', 'van', 'truck', 'stage', 'parking lot', ...DEPT];
@@ -21,13 +21,13 @@ const HAPPENING = [
 ];
 
 export function guess(text, people, crew = []) {
-  const s = ` ${text.toLowerCase().replace(/[’‘]/g, "'").replace(/'s\b/g, ' is').replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ')} `;
-  const has = list => list.map(x => [x, s.indexOf(` ${x.toLowerCase()} `)]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1] || b[0].length - a[0].length);
+  const flat = x => nameKey(x).replace(/'s\b/g, ' is').replace(/[^\p{L}\p{N}' ]/gu, ' ').replace(/\s+/g, ' ').trim(), s = ` ${flat(text)} `;
+  const has = list => list.map(x => [x, flat(x) ? s.indexOf(` ${flat(x)} `) : -1]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1] || b[0].length - a[0].length);
   const who = has(['first team', 'second team', 'background', ...people]).filter(([x]) => !crew.includes(x) || people.length === crew.length)[0]?.[0] ?? has(crew)[0]?.[0];
   if (!who) return null;
   const spots = has(PLACE).map(x => x[0]), dept = spots.find(p => DEPT.includes(p)), to = s.match(/ (?:to|into|for) (?:the |her |his |their )?(set|camera|base camp|video village|crafty|catering|holding|trailer|lobby|hotel|pool|van|truck|stage|hair and makeup|hair|makeup|wardrobe) /)?.[1];
   const n = s.match(new RegExp(` (\\d+|${NUMS})(?: more)?(?: minutes?| mins?)? `)), mins = n ? NUM[n[1]] || +n[1] : null;
-  const what = HAPPENING.find(([, r]) => r.test(s.replace(` ${who.toLowerCase()} `, ' _ ')))?.[0];
+  const what = HAPPENING.find(([, r]) => r.test(s.replace(` ${flat(who)} `, ' _ ')))?.[0];
   // "Nora doesn't want to come out" isn't "Nora wants something".
   if (/ (?:doesn't|don't|won't|isn't|can't|hasn't|haven't|not|never|no) /.test(s) && !['notyet', 'ask'].includes(what)) return null;
   if (!what) return mins && / minutes? | mins? /.test(s) ? { who, what: 'time', mins } : null;

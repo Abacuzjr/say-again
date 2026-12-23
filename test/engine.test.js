@@ -167,3 +167,54 @@ test('translations read right', () => {
   assert.equal(said('it', 'Nora needs an umbrella'), 'Portare un ombrello a Nora'); assert.equal(said('it', 'Take Elias to wardrobe'), 'Portare Elias ai costumi');
   assert.equal(said('fr', 'Need a floofinator at camera'), 'Apporter “floofinator” à la caméra', 'a word it does not know stays in English');
 });
+
+test('someone with no name can still ask for things', () => {
+  const r = sayAgain(); assert.equal(r.hear('I need two sandbags').strips[0].say, 'Bring two sandbags to you');
+  for (const lang of ['es', 'fr', 'it']) assert.doesNotMatch(sayAgain({ lang }).hear('I need a ladder').strips[0].say, /You/);
+});
+test('strike that undoes the last thing, whatever it was', () => {
+  const after = (...calls) => { const r = sayAgain({ crew: ['Dev'], cast: ['Nora'] }); for (const [t, speaker] of calls.map(c => [].concat(c))) r.hear(t, { speaker }); return r; };
+  const open = r => r.board().open.map(s => s.say + (s.by ? ` (${s.by})` : ''));
+  let r = after('Need a ladder at camera', 'Rolling', 'Strike that'); assert.deepEqual(open(r), ['Bring a ladder to camera']); assert.equal(r.board().set, null); assert.equal(r.report().takes, 0);
+  assert.deepEqual(open(after('Lunch is at 1', 'Pushing lunch 30 minutes', 'Strike that')), ['Lunch at 1']);
+  r = after('Take Nora to hair', 'Nora landed', 'Strike that'); assert.deepEqual(open(r), ['Bring Nora to hair']); assert.deepEqual(r.board().people, []); assert.equal(r.done, 0);
+  assert.deepEqual(open(after('Take Nora to hair', ['I have Nora', 'Dev'], ['Strike that', 'Dev'])), ['Bring Nora to hair']);
+  // It's about what the person talking said, not what somebody else said after.
+  assert.deepEqual(open(after(['Need a flag at camera', 'Dev'], ['Need a ladder at camera', 'Rosa'], ['Strike that', 'Dev'])), ['Bring a ladder to camera']);
+  assert.deepEqual(open(after('Need a flag at camera', 'Need a ladder at camera. Scratch that.')), ['Bring a flag to camera']);
+  assert.deepEqual(open(after('Need a flag at camera', 'Need a ladder at camera', 'Strike that', 'Strike that')), ['Bring a flag to camera'], 'saying it twice only takes back one thing');
+});
+test('strike that says so when there is nothing else to show', () => {
+  const r = sayAgain(); r.hear('Rolling'); assert.equal(r.hear('Strike that').note.term, 'Strike that'); assert.equal(r.hear('Strike that').note, null);
+});
+test('strike that puts the board back exactly, for every call', () => {
+  const look = r => JSON.stringify([{ ...r.board(), open: r.board().open.map(({ id, ...s }) => s) }, r.report(), r.done]);
+  for (const l of lines) {
+    const call = l.split('  =>  ')[0].split('  >  ')[0]; if (/\b(?:strike|scratch) that\b|never ?mind/i.test(call)) continue;
+    const r = sayAgain({ crew: ['Rosa', 'Dev', 'Mina', 'Gus'], cast: ['Nora', 'Elias'] }); r.hear('Take Nora to hair'); r.hear('I need the jacket on set'); r.hear('Hair needs Elias in 5');
+    const was = look(r); r.hear(call); if (look(r) === was) continue;
+    r.hear('Strike that'); assert.equal(look(r), was, call);
+  }
+});
+test('a ladder at camera and a ladder at base camp are two jobs', () => {
+  const r = sayAgain(); r.hear('Need a ladder at camera'); r.hear('Need a ladder at base camp'); assert.equal(r.board().open.length, 2);
+  r.hear('Ladder landed at camera'); assert.deepEqual(r.board().open.map(s => s.say), ['Bring a ladder to base camp']);
+});
+test('no job is hidden from everybody', () => {
+  for (const l of lines) for (const s of sayAgain({ crew: ['Dev'], cast: ['Nora', 'Elias'] }).hear(l.split('  =>  ')[0].split('  >  ')[0]).strips) assert.ok(s.departments.length, s.say);
+  assert.equal(sayAgain({ department: 'grip' }).hear('Need a c-stand at the pool').strips.length, 1);
+});
+test('lunch does the math past noon and midnight', () => {
+  const push = (at, by) => { const r = sayAgain(); r.hear(`Lunch is at ${at}`); return r.hear(`Pushing lunch ${by} minutes`).strips[0].say.replace('Lunch moved to ', ''); };
+  for (const [at, by, want] of [['11:45 PM', 30, '12:15 AM'], ['11:45 AM', 30, '12:15 PM'], ['12:30 AM', 45, '1:15 AM'], ['12:30 PM', 30, '1 PM'], ['11:45', 30, '12:15'], ['13:30', 30, '14:00'], ['23:45', 30, '00:15']]) assert.equal(push(at, by), want, at);
+});
+test('names with dots, spaces, capitals and accents', () => {
+  const cast = ['A.J.', 'Mr. K', 'Sam', 'Sam B', 'Jean-Luc', 'D’Angelo', 'Mary Ann', 'José'];
+  for (const who of cast) { const r = sayAgain({ cast }); assert.equal(r.hear(`Take ${who.replace('’', "'")} to set`).strips[0]?.say, `Bring ${who} to set`); assert.deepEqual(r.hear(`${who} landed on set`).people, [{ who, where: 'set' }]); }
+  const r = sayAgain({ cast }); r.hear('Take Sam to hair'); r.hear('Take Sam B to set'); assert.equal(r.board().open.length, 2);
+  assert.equal(sayAgain({ cast: ['nora'] }).hear('Take Nora to set').strips[0].say, 'Bring Nora to set');
+});
+test('first team is there when the last one gets there', () => {
+  const r = sayAgain({ cast: ['Nora', 'Elias'] }); r.hear('First team to set'); r.hear('Nora landed on set'); assert.equal(r.board().open.length, 1);
+  assert.deepEqual(r.hear('Elias landed on set').strips.map(s => s.status), ['done']); assert.equal(r.board().open.length, 0);
+});
