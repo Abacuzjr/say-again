@@ -259,3 +259,34 @@ test('the screens: right jobs for actors, any name, any role', async () => {
   assert.ok(D.taken('nora')); assert.ok(!D.taken('Nora', 'Nora')); assert.notEqual(D.slug('The Day'), 'the-day'); assert.ok(D.slug('+++')); assert.notEqual(D.slug('José'), D.slug('Jos'));
   D.say('I have Nora', 'Dev'); D.edit('Dev', 'name', 'Dana'); assert.ok(jobs('Dana').some(s => s.by === 'Dana')); D.remove('Rosa'); D.remove('Rosa'); assert.equal(D.day.people.length, 7);
 });
+
+test('the screens: names, times and roles as people really type them', async () => {
+  const D = await import('../screens/day.js'), real = Date.now; let at = new Date(2026, 0, 5, 9, 0).getTime(); Date.now = () => at;
+  const later = m => { at += m * 60000; }, jobs = n => D.jobs(D.day.people.find(p => p.name === n)), says = n => jobs(n).map(s => D.forActor(s) + D.due(s));
+  const fresh = (crew, f = {}) => { D.load(); D.use(false); Object.assign(D.day, { lunch: '', wrap: '' }, f, { people: Object.entries(crew).map(([name, role]) => ({ name, role })) }); D.restart(); D.sync(); };
+  try {
+    fresh({ Rosa: '1st A.D.', dev: 'P.A.', nora: 'Cast', Elias: 'Cast', Sam: 'Cast', 'Sam B': 'Cast', 'A.J.': 'Cast', Jo: 'Hair' });
+    assert.equal(D.view('1st A.D.'), 'ad'); assert.equal(D.view('P.A.'), 'pa'); assert.equal(D.view('D.P.'), 'camera');
+    D.say('Hair needs Nora in 5', 'Rosa'); assert.deepEqual(says('nora'), ['Go to hair by 9:05']); assert.equal(jobs('Rosa').length, 1);
+    D.say('I have Nora', 'dev'); assert.equal(jobs('dev').length, 1); later(7); assert.equal(D.over(jobs('nora')[0]), 2);
+    D.say('Take Nora to wardrobe', 'Rosa'); assert.deepEqual(says('nora'), ['Go to wardrobe'], 'a new place drops the old time');
+    // A new name moves the jobs, and leaves what was said alone.
+    D.say('Take Sam to hair', 'Rosa'); D.say('Take Sam B to set', 'Rosa'); D.edit('nora', 'name', 'Norah'); D.edit('Sam', 'name', 'Samuel');
+    assert.deepEqual(says('Norah'), ['Go to wardrobe']); assert.deepEqual(says('Samuel'), ['Go to hair']); assert.deepEqual(says('Sam B'), ['Go to set']); assert.equal(D.day.log[0].text, 'Hair needs Nora in 5');
+    assert.ok(D.taken('AJ')); assert.ok(!D.taken('Al'));
+    // First team is still waiting on Elias, but not on someone who's there.
+    fresh({ Rosa: '1st AD', Nora: 'Cast', Elias: 'Cast', Jo: 'Hair', Ty: '2nd AD' }, { lunch: '1:00pm' });
+    D.say('Radio check', 'Rosa'); D.say('Strike that', 'Rosa'); assert.equal(D.radio.board().open[0].say, 'Lunch at 1:00 PM');
+    assert.equal(D.say('Lunch is pushed 30 minutes', 'Rosa').strips[0].say, 'Lunch moved to 1:30 PM'); assert.equal(D.say('Strike that', 'Rosa').strips[0].say, 'Lunch at 1:00 PM');
+    D.say('Invite first team to set', 'Rosa'); D.say('Nora landed on set', 'Rosa'); assert.deepEqual(says('Nora'), []); assert.deepEqual(says('Elias'), ['Go to set']);
+    // Asking again starts the time over. Passing it along doesn't, and strike that puts it back.
+    const over = () => D.over(jobs('Rosa').find(s => s.kind === 'delay'));
+    D.say('I need 5 more minutes with Elias', 'Jo'); later(2); D.say('5 more minutes on Elias', 'Ty'); assert.equal(over(), -3); later(8); assert.equal(over(), 5);
+    D.say('I need 5 more minutes with Elias', 'Jo'); assert.equal(over(), -5); D.say('Strike that', 'Jo'); assert.equal(over(), 5);
+  } finally { Date.now = real; }
+});
+test('the clock is right the day the clocks change', async () => {
+  const D = await import('../screens/day.js'), real = Date.now, tz = process.env.TZ; process.env.TZ = 'America/Los_Angeles';
+  try { D.load(); D.use(false); D.restart(); Date.now = () => Date.parse('2027-03-14T01:50:00-08:00'); D.say('Rolling', 'Rosa'); Date.now = () => Date.parse('2027-03-14T03:10:00-07:00'); assert.equal(D.clock(D.now()), '3:10'); assert.equal(D.now() - D.day.log[0].min, 20); }
+  finally { Date.now = real; if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
+});

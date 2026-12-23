@@ -15,6 +15,7 @@ h1 { font-size: 30px; line-height: 1.2 } h2, .head { font-size: 20px }
 .info { display: flex; flex-wrap: wrap; gap: 4px 36px; margin: 14px 0 28px; font-size: 18px }
 .table { margin-bottom: 32px }
 .row { display: grid; grid-template-columns: var(--cols); gap: 0 20px; align-items: center; min-height: 48px; padding: 5px 0; border-top: 1px solid var(--line) }
+.row > *, h1, .role, .info, #reply, nav a { min-width: 0; overflow-wrap: anywhere }
 .row:last-child { border-bottom: 1px solid var(--line) } .row.head { border: 0; min-height: 40px }
 a.row { color: inherit; text-decoration: none } a.row:hover b { color: var(--now) }
 mark { background: var(--now); color: var(--back); padding: 4px 14px; margin-left: -14px; -webkit-box-decoration-break: clone; box-decoration-break: clone }
@@ -24,7 +25,7 @@ mark { background: var(--now); color: var(--back); padding: 4px 14px; margin-lef
 #reply { grid-column: 1 / -1; min-height: 24px; color: var(--dim) }
 input, select, button { font: inherit; color: var(--text); background: #162235; border: 1px solid var(--line); border-radius: 4px; padding: 9px 12px; min-width: 0 }
 button { color: var(--bright); cursor: pointer } button:hover { border-color: var(--dim) } input::placeholder { color: var(--dim) }
-label { color: var(--dim) }
+label { color: var(--dim) } #speaker { max-width: 260px }
 :focus-visible { outline: 2px solid var(--now); outline-offset: 2px }
 nav { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 17px; border-top: 1px solid var(--line); padding-top: 14px }
 nav a { color: var(--dim) } nav a[aria-current] { color: var(--bright); text-decoration: none }

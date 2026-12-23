@@ -22,7 +22,7 @@ export interface Heard {
 }
 export interface Report { takes: number; movedOn: number; firstRoll: string | null; lunch: string | null; backFromLunch: string | null; wrap: string | null; stillOpen: string[] }
 export interface SayAgain {
-  hear(text: string, options?: { speaker?: string; at?: string | null }): Heard;
+  hear(text: string, options?: { speaker?: string; at?: string | null; plan?: boolean }): Heard;
   board(): Board;
   leave(): void;
   back(): { set: SetState | null; strips: Strip[] } | null;

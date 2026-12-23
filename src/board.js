@@ -112,6 +112,10 @@ export function createBoard(names = [], cast = []) {
       if (it.push && old.at) Object.assign(it, { at: later(old.at, it.push), moved: true, push: null });
       else if (it.push && old.push) it.push += old.push;
       if (it.kind === 'time') delete old[it.at ? 'mins' : 'at'];
+      // Somewhere new, with no time given, isn't due when the last place was.
+      if (it.kind === 'move' && it.place && it.place !== old.place && !it.mins) delete old.mins;
+      // "Five more minutes" said again is five more from now.
+      if (it.kind === 'delay') it.asks = (old.asks || 1) + 1;
       for (const k in it) if (it[k] != null && it[k] !== '') old[k] = it[k];
       old.depts = deptsFor(old); lastKey = it.key;
       return true;
@@ -149,7 +153,7 @@ export function createBoard(names = [], cast = []) {
   };
 
   /** Hear one call. Returns what it meant and whether the board changed. */
-  b.hear = (text, speaker) => {
+  b.hear = (text, speaker, plan = false) => {
     // After a few calls about other things, "her" could be anyone.
     const before = ctx.last; if (++ctx.age > 4) ctx.last = null;
     let ops = parse(text, speaker, ctx);
@@ -181,7 +185,7 @@ export function createBoard(names = [], cast = []) {
     if (said('rehearsal')) sweep('s:rehearsal');
     for (const o of ops) if (o.op === 'where' && o.place === 'set') sweep('z:wait', 'g:' + o.who.toLowerCase());
     let call = null;
-    if (changed && (!undid || !same(start, freeze()))) { calls.push(call = { speaker, before: start, after: freeze() }); if (calls.length > 5) calls.shift(); struck = false; }
+    if (changed && (!undid || !same(start, freeze()))) { call = { speaker, before: start, after: freeze() }; if (!plan) { calls.push(call); if (calls.length > 5) calls.shift(); } struck = false; }
     return { ops, changed, call, undid };
   };
   return b;

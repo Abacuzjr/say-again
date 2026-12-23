@@ -13,4 +13,4 @@ export const showName = n => { const t = n.trim(); return t && t === t.toLowerCa
 /** Make a name safe to use inside a rule. */
 export const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const clean = s => s.replace(/^(the|that|this|those|these|an?|some|her|his|their|my)\s+/, '').replace(/\b(please|real quick|right now|asap|over|now)\b/g, '').replace(/\s+/g, ' ').replace(/[,.!?\s]+$/, '').trim();
-export const cleanTime = t => t.replace(/\./g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+export const cleanTime = t => t.replace(/\./g, '').replace(/\s+/g, ' ').trim().toUpperCase().replace(/(\d)([AP]M)$/, '$1 $2');

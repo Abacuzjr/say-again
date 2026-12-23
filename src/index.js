@@ -25,7 +25,7 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
   const strip = (i, status) => ({ id: i.id, status, kind: i.kind, say: say(i), who: i.who || null, by: i.by || null, minutes: i.mins || null, departments: i.depts });
   const mine = list => department ? list.filter(s => s.departments.includes('all') || s.departments.includes(department)) : list;
   let away = null;
-  const mark = i => JSON.stringify([say(i), i.by, i.mins ?? null]);
+  const mark = i => JSON.stringify([say(i), i.by, i.mins ?? null, i.asks ?? null]);
   const snap = () => ({ items: [...board.open], open: new Map(board.open.map(i => [i.id, mark(i)])), done: new Set(board.done.map(i => i.id)), where: JSON.stringify(board.where) });
   const set = () => board.state && { name: board.state, say: states[board.state][0], means: states[board.state][1] };
   const changes = was => {
@@ -43,9 +43,10 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
   return {
     /**
      * Give it one radio call. Returns only what that call changed.
+     * plan: this is the plan for the day, not something said, so "strike that" leaves it alone.
      */
-    hear(text, { speaker = 'You', at = null } = {}) {
-      const was = snap(), wasState = board.state, before = { ...day }, { ops, changed, call, undid } = board.hear(text, speaker);
+    hear(text, { speaker = 'You', at = null, plan = false } = {}) {
+      const was = snap(), wasState = board.state, before = { ...day }, { ops, changed, call, undid } = board.hear(text, speaker, plan);
       if (undid?.day) takeBack(undid.day);
       // "Rolling. Strike that." was never a take.
       if (!undid || undid.day) for (const o of ops) if (o.op === 'state') {

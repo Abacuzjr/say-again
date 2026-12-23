@@ -1,13 +1,13 @@
 // Draws the screens. Everything stays in this browser. Open a window for each person and they all keep up with each other.
 import { DAY } from '../src/day.js';
-import { DEMO_AT, ago, asked, clock, day, demo, done, edit, forActor, jobs, load, now, over, radio, remove, restart, save, say, since, slug, stale, sync, taken, undo, use, view, wait } from './day.js';
+import { DEMO_AT, ago, asked, clock, day, demo, done, due, edit, forActor, jobs, load, named, now, over, radio, remove, restart, save, say, since, slug, stale, sync, taken, tidy, undo, use, view, wait } from './day.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const up = s => s && s[0].toUpperCase() + s.slice(1);
 // Each department has one color, used for its people, its place and its calls.
 const color = role => `c-${view(role).split(' ')[0]}`;
-const who = n => { const p = day.people.find(x => x.name === n); return `<span class="${p ? color(p.role) : ''}">${esc(n)}</span>`; };
+const who = x => { const n = named(x), p = day.people.find(x => x.name === n); return `<span class="${p ? color(p.role) : ''}">${esc(n)}</span>`; };
 const place = w => { const s = esc(up(w)), c = /hair|makeup/i.test(w) ? 'hair' : /wardrobe/i.test(w) ? 'wardrobe' : /base camp|van|pickup/i.test(w) ? 'transpo' : /\bset\b/i.test(w) ? 'ad' : ''; return c ? `<span class="c-${c}">${s}</span>` : s; };
 
 // ---- Pieces of a screen ----
@@ -22,25 +22,25 @@ const warnings = () => { const a = radio.board().open.filter(s => s.kind === 'al
 function list(me) {
   const v = view(me.role), rows = jobs(me); if (!rows.length) return `<section class="table"><div class="row head"><span>${v === 'ad' ? 'Waiting on' : 'To do'}</span></div><div class="row dim">${v === 'ad' ? 'Nothing. Everyone has what they need.' : 'Nothing for you right now.'}</div></section>`;
   return table('jobs', '1fr 150px 170px 120px', [v === 'ad' ? 'Waiting on' : 'To do', 'Asked by', 'Who has it', 'Waiting'], rows.map((s, i) => {
-    const o = over(s), say = esc(v === 'cast' ? forActor(s) : s.say), hot = !i && (o > 0 || !s.by || s.by === me.name);
-    return row([hot ? `<mark>${say}</mark>` : say, ['Asked by', who(asked[s.id]?.by)], ['Who has it:', s.by === me.name ? '<b>You</b>' : s.by ? who(s.by) : s.kind === 'delay' ? '' : '<span class="dim">Nobody yet</span>'], ['Waiting:', o > 0 ? `<span class="late">${o} over</span>` : `<span class="time">${ago(wait(s))}</span>`]]);
+    const o = over(s), say = esc((v === 'cast' ? forActor(s) : s.say) + due(s)), own = s.by && named(s.by) === me.name, hot = !i && (o > 0 || !s.by || own);
+    return row([hot ? `<mark>${say}</mark>` : say, ['Asked by', who(asked[s.id]?.by)], ['Who has it:', own ? '<b>You</b>' : s.by ? who(s.by) : s.kind === 'delay' ? '' : '<span class="dim">Nobody yet</span>'], ['Waiting:', o > 0 ? `<span class="late">${o} over</span>` : `<span class="time">${ago(wait(s))}</span>`]]);
   }));
 }
 function cast() {
   const b = radio.board(), names = day.people.filter(p => view(p.role) === 'cast'); if (!names.length) return '';
   return table('cast', '190px 260px 110px 1fr', ['Cast', 'Where', 'Since', ''], names.map(({ name }) => {
-    const p = b.people.find(x => x.who === name), d = b.open.find(s => /^(delay|late|eta)$/.test(s.kind) && s.say.startsWith(name + ' ')), o = d ? over(d) : 0;
-    const note = !d ? '' : d.kind !== 'delay' ? `<span class="late">${esc(up(d.say.slice(name.length + 1)))}</span>` : !d.minutes ? 'Needs a minute' : o > 0 ? `<span class="late">${o} min over</span> <span class="dim">asked for ${d.minutes} more at ${clock(asked[d.id].min)}</span>` : `${d.minutes - wait(d)} min left`;
+    const p = b.people.find(x => named(x.who) === name), d = b.open.find(s => /^(delay|late|eta)$/.test(s.kind) && s.who && named(s.who) === name), o = d ? over(d) : 0;
+    const note = !d ? '' : d.kind !== 'delay' ? `<span class="late">${esc(up(d.say.slice(d.who.length + 1)))}</span>` : !d.minutes ? 'Needs a minute' : o > 0 ? `<span class="late">${o} min over</span> <span class="dim">asked for ${d.minutes} more at ${clock(asked[d.id].min)}</span>` : `${-o} min left`;
     return row([`<b class="c-cast">${esc(name)}</b>`, p ? place(p.where) : '<span class="dim">Not here yet</span>', p ? `<span class="time">${clock(since[name])}</span>` : '', note]);
   }));
 }
 const said = (calls, n) => calls.slice(-n).reverse().map((c, i) => `<div class="row ${i ? '' : 'new'}"><span class="time">${clock(c.min)}</span>${who(c.speaker)}<span>${esc(c.text)}</span></div>`).join('');
-const onRadio = (n = 3) => `<section class="radio" style="--cols:80px 90px 1fr"><div class="row head"><span style="grid-column:1/-1">On the radio</span></div>${day.log.length ? said(day.log, n) : '<p class="dim">Nothing said yet.</p>'}</section>`;
+const onRadio = (n = 3) => `<section class="radio" style="--cols:80px 130px 1fr"><div class="row head"><span style="grid-column:1/-1">On the radio</span></div>${day.log.length ? said(day.log, n) : '<p class="dim">Nothing said yet.</p>'}</section>`;
 
 // ---- Pages ----
 function person(me) { const v = view(me.role); return top(me.name, `${me.role} screen`, color(me.role)) + warnings() + list(me) + (['talent', 'hair and makeup', 'wardrobe', 'transpo'].includes(v) || /2nd|second/i.test(me.role) ? cast() : '') + onRadio(); }
 function everyone() {
-  const rows = day.people.map(p => { const j = jobs(p)[0]; return `<a class="row" href="#${slug(p.name)}"><b class="${color(p.role)}">${esc(p.name)}</b><span class="${color(p.role)}">${esc(p.role)}</span><span>${j ? esc(view(p.role) === 'cast' ? forActor(j) : j.say) : '<span class="dim">Nothing right now</span>'}</span></a>`; });
+  const rows = day.people.map(p => { const j = jobs(p)[0]; return `<a class="row" href="#${slug(p.name)}"><b class="${color(p.role)}">${esc(p.name)}</b><span class="${color(p.role)}">${esc(p.role)}</span><span>${j ? esc((view(p.role) === 'cast' ? forActor(j) : j.say) + due(j)) : '<span class="dim">Nothing right now</span>'}</span></a>`; });
   return top('Everyone', 'Pick whose screen this is') + (rows.length ? table('people', '180px 200px 1fr', ['Name', 'Role', 'Right now'], rows) : '<p>Nobody here yet. <a class="late" href="#set-up">Set up your day</a> to add people.</p>')
     + `<div class="actions tight">${demo ? `<button data-do="play">${timer ? 'Pause' : day.step >= DAY.length ? 'Play the demo again' : 'Play the demo day'}</button><button data-do="mine">Use my own crew</button>` : '<button data-do="demo">See the demo day</button>'}</div>` + onRadio(1);
 }
@@ -67,11 +67,12 @@ function draw() {
   if (html !== last) { const f = document.activeElement?.className === 'find' ? document.activeElement.selectionStart : null; $('#page').innerHTML = last = html; if (f !== null) { const i = $('.find'); i?.focus(); i?.setSelectionRange(f, f); } }
   $('#undo').hidden = !day.log.length; $('#reply').textContent = reply;
   $('#call').hidden = at === 'the-day' || at === 'set-up' || !day.people.length;
-  const names = day.people.map(p => `<option>${esc(p.name)}</option>`).join(''), sp = $('#speaker'); if (sp.dataset.names !== names) { sp.innerHTML = names; sp.dataset.names = names; } if (me && sp.dataset.me !== at) sp.value = me.name; sp.dataset.me = at;
+  const names = day.people.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join(''), sp = $('#speaker'); if (sp.dataset.names !== names) { const was = sp.value; sp.innerHTML = names; sp.dataset.names = names; if (day.people.some(p => p.name === was)) sp.value = was; else if (me) sp.value = me.name; } if (me && sp.dataset.me !== at) sp.value = me.name; sp.dataset.me = at;
   const links = [['', 'Everyone'], ...(me ? [[at, me.name]] : []), ['the-day', 'The day'], ['set-up', 'Set up']]; $('#nav').innerHTML = links.map(([h, t]) => `<a href="#${h}" ${h === (me || ['the-day', 'set-up'].includes(at) ? at : '') ? 'aria-current="page"' : ''}>${esc(t)}</a>`).join('');
 }
 
 // ---- Things you can press ----
+const TAKEN = 'Someone already has that name, or one too close to it';
 let timer = null;
 const stop = () => { clearInterval(timer); timer = null; };
 const step = () => { load(); const n = day.step || 0, c = DAY[n]; if (!demo || !c) { stop(); return draw(); } day.step = n + 1; say(c.text, c.speaker, DEMO_AT[n]); reply = ''; draw(); };
@@ -79,20 +80,20 @@ const DO = {
   play() { if (timer) stop(); else { if (day.step >= DAY.length) restart(); timer = setInterval(step, 2600); step(); } draw(); },
   mine() { stop(); use(false); location.hash = 'set-up'; draw(); },
   demo() { stop(); use(true); location.hash = ''; draw(); },
-  add() { const name = $('#new-name').value.trim(), role = $('#new-role').value.trim(); if (!name || !role) return ($('#new-name').value ? $('#new-role') : $('#new-name')).focus(); if (taken(name)) { $('#new-name').setCustomValidity('Someone already has that name'); return $('#new-name').reportValidity(); } day.people.push({ name, role }); save(); draw(); $('#new-name').focus(); },
-  clear(b) { if (b.dataset.sure) { restart(); draw(); } else { b.dataset.sure = 1; b.textContent = 'Erase today\'s calls? Press again'; } },
+  add() { const name = tidy($('#new-name').value), role = $('#new-role').value.trim(); if (!name || !role) return ($('#new-name').value ? $('#new-role') : $('#new-name')).focus(); if (taken(name)) { $('#new-name').setCustomValidity(TAKEN); return $('#new-name').reportValidity(); } day.people.push({ name, role }); save(); draw(); $('#new-name').focus(); },
+  clear(b) { if (b.dataset.sure) { restart(); last = ''; draw(); $('[data-do=clear]').textContent = 'New day started'; } else { b.dataset.sure = 1; b.textContent = 'Erase today\'s calls? Press again'; } },
   fresh() { restart(); draw(); },
   print() { print(); },
 };
 $('#page').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.do) DO[b.dataset.do](b); if (b.dataset.remove) { load(); remove(b.dataset.remove); draw(); } });
 $('#page').addEventListener('keydown', e => { if (e.key === 'Enter' && /^new-/.test(e.target.id)) DO.add(); });
 $('#page').addEventListener('change', e => {
-  const { field: f, person: p, key: k } = e.target.dataset, v = e.target.value.trim();
+  const { field: f, person: p, key: k } = e.target.dataset, v = tidy(e.target.value);
   if (f) { if (/lunch|wrap/.test(f) && v && !/^(?:[01]?\d|2[0-3])(?::[0-5]\d)?(?: ?[ap]m)?$/i.test(v)) { e.target.setCustomValidity('Write it like 1:00'); return e.target.reportValidity(); } day[f] = v; save(); return sync(); }
   if (!p) return; if (!v) return e.target.value = e.target.defaultValue;
-  if (k === 'name' && taken(v, p)) { e.target.setCustomValidity('Someone already has that name'); return e.target.reportValidity(); }
+  if (k === 'name' && taken(v, p)) { e.target.setCustomValidity(TAKEN); return e.target.reportValidity(); }
   // Fill in the new name on this row without redrawing, so nothing half typed is lost.
-  load(); edit(p, k, v); e.target.defaultValue = v; if (k === 'name') for (const x of e.target.closest('.row').querySelectorAll('[data-person], [data-remove]')) x.dataset[x.dataset.remove ? 'remove' : 'person'] = v; else e.target.closest('.row').querySelectorAll('input').forEach(x => { x.className = color(v); });
+  load(); edit(p, k, v); e.target.value = e.target.defaultValue = v; if (k === 'name') for (const x of e.target.closest('.row').querySelectorAll('[data-person], [data-remove]')) x.dataset[x.dataset.remove ? 'remove' : 'person'] = v; else e.target.closest('.row').querySelectorAll('input').forEach(x => { x.className = color(v); });
 });
 $('#page').addEventListener('input', e => { e.target.setCustomValidity?.(''); if (e.target.className === 'find') { find = e.target.value; draw(); } });
 $('#call').addEventListener('submit', e => {
