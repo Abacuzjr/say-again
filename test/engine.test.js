@@ -217,7 +217,7 @@ test('strike that puts the board back exactly, for every call', () => {
   for (const l of lines) {
     const call = l.split('  =>  ')[0].split('  >  ')[0]; if (/\b(?:strike|scratch) that\b|never ?mind/i.test(call)) continue;
     const r = sayAgain({ crew: ['Rosa', 'Dev', 'Mina', 'Gus'], cast: ['Nora', 'Elias'] }); r.hear('Take Nora to hair'); r.hear('I need the jacket on set'); r.hear('Hair needs Elias in 5');
-    const was = look(r); r.hear(call); if (look(r) === was || r.board().open.some(s => /^(?:Medic|Fire\b)/.test(s.say) && s.kind === 'alert')) continue;
+    const was = look(r); r.hear(call); if (look(r) === was || r.board().open.some(s => /^(?:Medic|Fire|Smoke)\b/.test(s.say) && s.kind === 'alert')) continue;
     r.hear('Strike that'); assert.equal(look(r), was, call);
   }
 });
@@ -342,4 +342,15 @@ test('a heard emergency always goes up', async () => {
   const { likely, calls } = await import('../screens/listen.js'), names = ['Nora', 'Elias'];
   for (const c of ['Fire on set and bring a stretcher to the gate', 'Medic to 215', 'Medic to the blue thing']) { const r = sayAgain({ cast: names }); assert.ok(calls(c, names).some(q => { const x = r.hear(q); return x.strips.some(s => s.kind === 'alert') && likely(x, names); }), c); }
   assert.deepEqual(calls('Medic to 215', names), ['Medic to 215']); assert.deepEqual(calls('Last man is at 105.', names), ['Last man is at 1:05.']);
+});
+
+test('what the set radio research turned up', () => {
+  const say = (...c) => { const r = sayAgain({ crew: ['Rosa', 'Dev'], cast: ['Nora', 'Elias'] }); let x; for (const l of c) x = r.hear(l); return { set: x.set?.say || '', say: x.strips.map(s => s.say).join(' + '), open: r.board().open.map(s => s.say) }; };
+  for (const c of ['Scene 12 apple, take 3.', 'Ready 2, take 2!', "That's a wrap on stunts", "That's a wrap for this location", 'We were rolling all night yesterday.', 'She asked what back to one means.', 'Reset the envelope to the desk corner']) assert.equal(say(c).set, '', c);
+  for (const [c, want] of Object.entries({ 'This is picture.': "Picture's up", 'Back to ones.': 'Back to one', 'Finals!': 'Last looks', 'The window shot.': 'Martini', 'This shot and one more.': 'Abby Singer', 'Break for 5.': 'Break', 'Take five': 'Break', "That's a wrap for today.": "That's a wrap", 'Hold the red.': 'Holding' })) assert.equal(say(c).set, want, c);
+  assert.deepEqual(say('Lightning', 'Storm passed').open, ['Lightning. Get to shelter']); assert.deepEqual(say('Lightning', 'Lightning is clear').open, []);
+  assert.equal(say('Lunch is at 1', 'Lunch is pushed ten minutes', 'Lunch is pushed ten minutes').open[0], 'Lunch moved to 1:10');
+  assert.equal(say('Lunch is at 1', 'Lunch is pushed ten minutes', 'Lunch is pushed another ten minutes').open[0], 'Lunch moved to 1:20');
+  for (const c of ['Medic, switch to two for a routine question.', "Medic's en route to holding.", 'We hear an ambulance going by.']) assert.deepEqual(say(c).open, [], c);
+  assert.deepEqual(say('Medic for Nora', "Medic's on the way").open, ['Medic needed for Nora']); assert.equal(say('Smoke at the generator').say, 'Smoke at the generator');
 });

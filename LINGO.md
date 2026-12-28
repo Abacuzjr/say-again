@@ -1,6 +1,6 @@
 # Set radio dictionary
 
-222 things you'll hear on a film set, in plain English.
+231 things you'll hear on a film set, in plain English.
 
 [Rolling the camera](#rolling-the-camera) | [Talking on the radio](#talking-on-the-radio) | [People](#people) | [Places](#places) | [Time and food](#time-and-food) | [The call sheet](#the-call-sheet) | [Watch out](#watch-out) | [Outside the US](#outside-the-us) | [Gear](#gear)
 
@@ -30,6 +30,9 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Slate** | The clapper board. It names the take and helps line up picture and sound. |
 | **Second sticks** | The first clap didn't work, so they're clapping the slate again. |
 | **Tail slate** | The slate is clapped at the end of the take, held upside down. |
+| **Soft sticks** | Clap the slate quietly, because an actor is close or the scene is tense. |
+| **One for safety** | That take was good. They want one more just in case. |
+| **Pre finals** | Start touching up early, before last looks is called. |
 | **MOS** | Filming without sound. |
 | **Pickup** | Shooting only part of a scene again. |
 | **Room tone** | Everyone freezes while sound records the quiet room. |
@@ -73,6 +76,10 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Channel 1** | Usually the main channel. Keep it short, because everyone hears it. |
 | **Keying** | Your talk button is stuck and everyone hears you. |
 | **Radio check** | Does my radio work? Answer "good check." |
+| **Loud and clear** | Your radio works. I can hear you fine. |
+| **Do you copy** | Did you hear me? Answer "copy" if you did. |
+| **Back to 1** | Done talking on the other channel. Back on the main one. |
+| **Stand down** | Stop getting ready. It isn't happening right now. |
 | **Good check** | Yes, your radio works. |
 | **Going off walkie** | I'm taking my radio off. Tell someone before you do it. |
 | **Strike that** | Forget what I just said. |
@@ -214,6 +221,8 @@ Sets in different cities say things differently. Something wrong or missing? [Te
 | **Hot points** | I'm carrying something long or sharp. Move. |
 | **Crossing** | I'm about to walk in front of the camera. |
 | **Striking** | A bright light is about to turn on. Look away. It can also mean taking something away. |
+| **Saving** | The lights are going off for now. |
+| **Stand clear** | Move back. Something is about to move, swing or come through. |
 | **Flashing** | I'm taking a photo with a flash. It warns people that a light isn't broken. |
 | **Medic** | Someone needs medical help. On a real set, follow the safety plan, not an app. |
 | **Watch your back** | Someone is coming through behind you, maybe carrying something. Move. |

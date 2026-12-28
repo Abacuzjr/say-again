@@ -19,7 +19,7 @@ function top(name, role, tint = 'dim') {
   return `<header class="top"><div><h1>${esc(name)}</h1><p class="role ${tint}">${esc(role)}</p></div><b class="state ${s?.name || ''}">${esc(s?.say || 'Not rolling yet')}</b><b class="clock">${clock(now())}</b></header>${stale() ? '<p class="old"><span class="late">This looks like an old day.</span> <button data-do="fresh">Start a new day, keep my crew</button></p>' : ''}
   <p class="info"><span class="dim">${esc([day.show, day.day && `day ${day.day}`].filter(Boolean).join(', ') || 'No show set up yet')}</span>${next.map(x => `<span>${esc(x.say).replace(/(\d+:\d+(?: [AP]M)?|\d+ [AP]M)/, '<span class="time">$1</span>')}</span>`).join('')}</p>`;
 }
-const grave = s => s.kind === 'alert' && /^(?:Medic|Fire)\b/.test(s.say);
+const grave = s => s.kind === 'alert' && /^(?:Medic|Fire|Smoke)\b/.test(s.say);
 const warnings = () => { const a = radio.board().open.filter(s => s.kind === 'alert').sort((x, y) => grave(y) - grave(x)); return a.length ? table('jobs', '1fr 190px 110px', ['Heads up', 'Called by', 'Time'], a.map(s => row([`<mark${grave(s) ? ' class="grave"' : ''}>${esc(s.say)}</mark>`, ['Called by', who(asked[s.id]?.by)], ['at', `<span class="time">${clock(asked[s.id]?.min ?? now())}</span>`]]))) + (a.some(grave) ? '<p class="act">This screen doesn\'t call for help. Say it on the radio, and call 911 or your local number if anyone could be in danger.</p>' : '') : ''; };
 function list(me) {
   const v = view(me.role), rows = jobs(me); if (!rows.length) return `<section class="table"><div class="row head"><span>${v === 'ad' ? 'Waiting on' : 'To do'}</span></div><div class="row dim">${v === 'ad' ? 'Nothing. Everyone has what they need.' : 'Nothing for you right now.'}</div></section>`;

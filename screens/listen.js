@@ -31,7 +31,7 @@ const THING = /\b(?:some(?:one|body)|people|hands|water|lunch|coffee|tea|food|sn
 /** Whether what a call changed makes sense on a set. `who` is everyone's name. */
 export function likely(r, names) {
   // An emergency goes up no matter what else was in the call.
-  if (r.strips.some(s => s.kind === 'alert' && /^(?:Medic|Fire)\b/.test(s.say) && s.status !== 'done')) return true;
+  if (r.strips.some(s => s.kind === 'alert' && /^(?:Medic|Fire|Smoke)\b/.test(s.say) && s.status !== 'done')) return true;
   const name = new RegExp(`\\b(?:${names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') || 'x^'})\\b`, 'i'), ok = p => PLACE.test(p) || name.test(p);
   return r.strips.every(s => { if (!/^(?:new|changed)$/.test(s.status) || !/^(?:move|find|item)$/.test(s.kind)) return true; const to = s.say.match(/ to (?:the )?([^,]+)$/)?.[1]; const what = s.say.match(/^Bring (.+?)(?: to |$)/)?.[1];
     return s.kind === 'item' ? (!what || THING.test(what)) && (!to || to === 'Someone' || ok(to)) : s.kind === 'find' ? ok(s.say) || /first team/.test(s.say) : !to || ok(to); }) && r.people.every(p => !p.where || ok(p.where) || !/^(?:the|a) |^on the way to /.test(p.where));

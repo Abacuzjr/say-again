@@ -40,7 +40,7 @@ export function createBoard(names = [], cast = []) {
   cast = cast.map(showName);
   const b = { state: null, open: [], done: [], where: {} };
   const ctx = { names, last: null, age: 0 };
-  let id = 0, lastKey = null;
+  let id = 0, lastKey = null, turn = 0;
 
   // "The apple boxes" should match "two apple boxes".
   // There can be a ladder at camera and another at base camp, so go by the place first, then the one nobody has.
@@ -51,7 +51,7 @@ export function createBoard(names = [], cast = []) {
   };
   const finish = i => { if (i >= 0) b.done.unshift(...b.open.splice(i, 1)); return i >= 0; };
   const sweep = (...keys) => keys.forEach(k => finish(find(k)));
-  const put = it => { b.open.unshift({ id: ++id, ...it, depts: deptsFor(it) }); lastKey = it.key; return true; };
+  const put = it => { if (it.push) { it.pushed = it.push; it.pushedOn = turn; } b.open.unshift({ id: ++id, ...it, depts: deptsFor(it) }); lastKey = it.key; return true; };
 
   // "Need a ladder at base camp" is a second ladder. "Need the ladder at base camp" is the same one.
   // "I need a ladder" and then "need a ladder at camera" is one person saying where.
@@ -114,6 +114,9 @@ export function createBoard(names = [], cast = []) {
       // "I still need a ladder" doesn't change where it was going.
       if (it.kind === 'item' && it.place === it.asker && old.asker === it.asker) it.place = old.place;
       // "Lunch is at 1" and then "lunch is pushed 30 minutes" makes 1:30.
+      // The same push said again right after is somebody passing it along, unless they say "another".
+      if (it.push && !it.more && old.pushed === it.push && turn - old.pushedOn < 6) return false;
+      if (it.push) { it.pushed = it.push; it.pushedOn = turn; } else if (it.at) delete old.pushed;
       if (it.push && old.at) Object.assign(it, { at: later(old.at, it.push), moved: true, push: null });
       else if (it.push && old.push) it.push += old.push;
       if (it.kind === 'time') delete old[it.at ? 'mins' : 'at'];
@@ -165,14 +168,14 @@ export function createBoard(names = [], cast = []) {
 
   /** Remember everything, and give back a way to return to it. */
   b.keep = () => {
-    const was = { open: b.open.map(i => ({ ...i })), done: [...b.done], where: Object.fromEntries(Object.entries(b.where).map(([k, v]) => [k, { ...v }])), state: b.state }, c = { ...ctx }, more = [id, lastKey, struck, [...calls]];
-    return () => { Object.assign(b, was); Object.assign(ctx, c); [id, lastKey, struck] = more; calls.splice(0, calls.length, ...more[3]); };
+    const was = { open: b.open.map(i => ({ ...i })), done: [...b.done], where: Object.fromEntries(Object.entries(b.where).map(([k, v]) => [k, { ...v }])), state: b.state }, c = { ...ctx }, more = [id, lastKey, struck, [...calls], turn];
+    return () => { Object.assign(b, was); Object.assign(ctx, c); [id, lastKey, struck, , turn] = more; calls.splice(0, calls.length, ...more[3]); };
   };
 
   /** Hear one call. Returns what it meant and whether the board changed. */
   b.hear = (text, speaker, plan = false) => {
     // After a few calls about other things, "her" could be anyone.
-    const before = ctx.last; if (++ctx.age > 4) ctx.last = null;
+    turn++; const before = ctx.last; if (++ctx.age > 4) ctx.last = null;
     let ops = parse(text, speaker, ctx);
     if (ctx.last && (ctx.last !== before || new RegExp(`\\b(?:${esc(ctx.last)}|her|him|she|he|they|them)\\b`, 'i').test(text))) ctx.age = 0;
     const said = name => ops.some(o => o.state === name);

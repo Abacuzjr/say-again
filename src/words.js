@@ -19,13 +19,13 @@ const states = {
 
 const EVENTS = { 'back in': 'Back from lunch', 'last man': 'Last person through lunch' };
 const ALERTS = {
-  medic: i => `Medic needed${i.who ? ` for ${i.who}` : ''}${spot(i.place)}`, fire: i => `Fire${spot(i.place)}`, gun: () => 'Gun on set. Follow the safety briefing',
+  medic: i => `Medic needed${i.who ? ` for ${i.who}` : ''}${spot(i.place)}`, fire: i => `${i.smoke ? 'Smoke' : 'Fire'}${spot(i.place)}`, gun: () => 'Gun on set. Follow the safety briefing',
   shot: i => `${up(i.thing)} in the shot`, car: i => `${up(i.thing)} coming through`, noise: i => `Noise: ${i.thing}`, blocked: i => `Something is blocking ${place(i.place)}`,
   bogey: 'Stranger on set', pedestrian: 'Someone from the public', glass: 'Broken glass', police: 'Police or security here', power: 'Power is out', lightning: 'Lightning. Get to shelter',
 };
 
 const SAY = {
-  move: i => i.place === 'lunch' ? `Send ${i.who} to lunch` : i.find ? `Find ${i.who}${i.place ? ` and bring to ${place(i.place)}` : ''}` : `Bring ${i.who} to ${place(i.place)}`,
+  move: i => i.place === 'lunch' ? `Send ${i.who} to lunch` : i.find ? `Find ${i.who}${i.place ? ` and bring to ${place(i.place)}` : ''}` : `Bring ${i.count ? i.count + ' ' : ''}${i.who} to ${place(i.place)}`,
   item: i => `${i.who ? `Get ${up(i.who)}` : 'Bring'} ${i.art}${i.what} to ${place(i.place)}`,
   find: i => `Find ${i.what}`, ask: i => `How long on ${place(i.who)}?`, keep: i => `Keep ${i.who} ${i.place ? `at ${place(i.place)}` : 'here'}`, release: i => `Release ${i.what}`, fetch: i => `Pick up ${i.who}`,
   sit: i => `${i.check ? 'Check on' : 'Stay with'} ${i.who}`, mic: i => `Put a mic on ${i.who}`, talk: i => `${up(i.who)} needs to talk to ${place(i.what)}`,

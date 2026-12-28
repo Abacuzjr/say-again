@@ -15,12 +15,12 @@ const PRONOUN = /^(her|him|them|she|he|they)$/;
 
 // States of the set. If a call names two, the last one said wins.
 const STATES = [
-  [/\bpictures?(?:'s| is)? up\b|^quiet\b|\bquiet on set$|\bstand by to roll\b|\babout to roll\b|^going for a take$|^rolling soon\b/, 'up'], [/^(background )?action$/, 'action'], [/\b(break|breaking|broken|break the crew) (?:everybody |everyone |the crew |us )?for lunch$/, 'lunch'], [/^(?:everybody |everyone |nobody |no one )(?:stay put|hold|freeze|hold still|moves?|leaves?)(?: yet)?$|^stay put$|^hold(ing)?\b(?! on\b| (?:is|has|needs)\b)|^wait for (it|my cue|the cue)$/, 'hold'], [/\broll (sound|camera)\b/, 'rolling'], [/^(?:we(?:'re| are)|all) clear\b/, 'clear'], 
-  [/\b(martini)\b/, 'martini'], [/\babby( singer)?\b/, 'abby'], [/\b(that'?s|it'?s) a wrap\b|\bwe(?:'re| are) wrapped$/, 'wrap'],
-  [/\b(check|checking) the gate\b/, 'gate'], [/\bgate(?: is|'s) (good|clean|clear)\b/, 'moving'], [/\b(last looks|final checks|final touches|last touches)\b/, 'lastlooks'], [/\block it up\b/, 'locked'],
+  [/\bpictures?(?:'s| is)? up\b|^quiet\b|\bquiet on set$|\bstand by to roll\b|\babout to roll\b|^going for (?:a take|picture)$|^(?:okay |alright )?this is picture$|^rolling soon\b/, 'up'], [/^(background )?action$/, 'action'], [/\b(break|breaking|broken|break the crew) (?:everybody |everyone |the crew |us )?for lunch$/, 'lunch'], [/^(?:everybody |everyone |nobody |no one )(?:stay put|hold|freeze|hold still|moves?|leaves?)(?: yet)?$|^stay put$|^hold(ing)?\b(?! on\b| (?:is|has|needs)\b)|^wait for (it|my cue|the cue)$/, 'hold'], [/\broll (sound|camera)\b/, 'rolling'], [/^(?:we(?:'re| are)|all) clear\b/, 'clear'], 
+  [/\b(martini)\b|^(?:this is )?the window(?: shot)?$/, 'martini'], [/\babby( singer)?\b|^this (?:shot|one) and one more$/, 'abby'], [/\b(that'?s|it'?s) a wrap\b(?! (?:on|for) (?!today|tonight|the (?:day|night|week)|us|everybody|everyone))|\bwe(?:'re| are) wrapped$/, 'wrap'],
+  [/\b(check|checking) the gate\b/, 'gate'], [/\bgate(?: is|'s) (good|clean|clear)\b/, 'moving'], [/\b(last looks|final checks|final touches|last touches)\b|^(?:finals|touches)$/, 'lastlooks'], [/\block it up\b/, 'locked'],
   [/\b(we'?re |we are )?(rolling|speeding)\b(?! over| soon| in | out| to )/, 'rolling'], [/^(and )?cut(ting)?\b|\bthat'?s a cut\b/, 'cut'],
-  [/\b(back to one|reset(ting)?|going again|first positions|one more take|same thing one more time)\b|^(and )?(?:one|1) more( time)?( for safety)?$/, 'reset'],
-  [/^(sound )?speeds?$|^roll it$/, 'rolling'], [/^we(?:'re| are) (?:all )?locked( up)?$|^lock ?ups? (?:is|are|'s) (?:set|good|in place)$/, 'locked'], [/\b(?:relight|relighting|resetting lights)\b/, 'relight'], [/^(?:we(?:'re| are) )?(?:resuming|starting back up)$/, 'back'], [/\b(?:turn|flip)(ing|ped|ped|ed)? around( on .+)?$|\bflipping around\b/, 'turn'], [/^(?:everybody |everyone )?take (?:five|ten|fifteen|\d+)$|^(?:we(?:'re| are) )?on a (?:\d+ minutes? |short |quick )?break$/, 'break'], [/^going for picture$/, 'up'], [/^(?:take it |back |going )?from the top$/, 'reset'], [/^(private |blocking |marking )?rehearsal(?:'s| is)? up$|^(private|blocking|marking) rehearsal$/, 'rehearsal'],
+  [/\b(back to ones?|back to first marks|reset(ting)?(?! (?:the|that|those|these|my|his|her|your|their|\w+'s) )|going again|first positions|one more take|same thing one more time)\b|^(and )?(?:one|1) more( time)?( for safety)?$/, 'reset'],
+  [/^((?:sound|camera) )?speeds?$|^roll it$/, 'rolling'], [/^we(?:'re| are) (?:all )?locked( up)?$|^lock ?ups? (?:is|are|'s) (?:set|good|in place)$/, 'locked'], [/\b(?:relight|relighting|resetting lights)\b/, 'relight'], [/^(?:we(?:'re| are) )?(?:resuming|starting back up)$/, 'back'], [/\b(?:turn|flip)(ing|ped|ped|ed)? around( on .+)?$|\bflipping around\b/, 'turn'], [/^(?:everybody |everyone )?take (?:five|ten|fifteen|twenty|5|10|15|20|30)$|^break for (?:\w+)(?: minutes?)?$|^(?:we(?:'re| are) )?on a (?:\d+ minutes? |short |quick )?break$/, 'break'], [/^(?:take it |back |going )?from the top$/, 'reset'], [/^(private |blocking |marking )?rehearsal(?:'s| is)? up$|^(private|blocking|marking) rehearsal$/, 'rehearsal'],
   [/^(this is a |we(?:'re| are) a )?closed set\b|^(?:(?:we )?need |can we have )the room$|^(?:only )?essential (?:crew|personnel) only|^only essential (?:crew|personnel)|^clear the set$|^(?:everybody|everyone) off (?:the )?set$/, 'closed'], [/\blunch (has been|is) called$|\bon (a )?\d+ minutes? lunch$/, 'lunch'], [/\bmoving on\b|\bnew deal\b/, 'moving'],
   [/\bthat'?s lunch\b|\bwe(?:'re| are) (at|on) lunch\b/, 'lunch'], [/^(and )?(we|everybody|everyone|company|the company|crew)(?:'re|'s| are| is) back\b/, 'back'],
 ];
@@ -73,6 +73,10 @@ export function parse(text, speaker = 'You', ctx = {}) {
   text = text.replace(/[’‘]/g, "'");
   for (const n of ctx.names || []) if (n.includes('.') && nameKey(n)) text = text.replace(new RegExp(`(?<![\\w.])${n.trim().split('.').map(x => esc(x)).join('\\.?')}(?!\\w)`, 'gi'), n.trim().replace(/\./g, ''));
   // How it's said in Britain, Australia and Canada.
+  text = text.replace(/\b(?:does |has |do )?any(?:one|body) (?:have|got|has) eyes on (?=(?:the|a|an|my|our)\b)/i, 'find ').replace(/\blet 'er rip\b/gi, '');
+  // "Scene 12 apple, take 3" is the slate, and "ready 2, take 2" is a camera switch. Neither one is a break.
+  if (/^\W*(?:scene|slate|ready|insert|pickup)\b.*\btake\b/i.test(text)) return NOTHING;
+  text = text.replace(/\bh ?m ?u\b/gi, 'hair and makeup').replace(/\bmake-up\b/gi, 'makeup');
   for (const [r, us] of BRITISH) text = text.replace(r, us);
   text = text.replace(/\b(?:the |our )?(?:actors|cast)\b(?! (?:list|number|trailer|tent|is on the))/gi, 'first team').replace(/\b(?:the |our )?(?:extras|bg)\b/gi, 'background').replace(/\b(?:the |our )?stand[- ]ins\b/gi, 'second team');
   // "Background, we need you on set."
@@ -111,7 +115,7 @@ function read(piece, names, speaker, ctx, shown) {
   const asks = /\?[.!?]*$/.test(piece), raw = piece.replace(/[.?!;,]+$/, '').trim(), number = w => NUM[w];
 
   // Numbers as digits, and no hellos or goodbyes.
-  let s = raw.toLowerCase().replace(/\b(a )?half (an |a )?hour\b/g, '30 minutes').replace(/\b(an|one) hour\b/g, '60 minutes').replace(/\bten[ -]one\b/g, '10-1').replace(/\bo'clock\b/g, '')
+  let s = raw.toLowerCase().replace(/\b(a )?half (an |a )?hour\b/g, '30 minutes').replace(/\b(an|one) hour\b/g, '60 minutes').replace(/\bten[ -]one[ -]hundred\b/g, '10-100').replace(/\bten[ -]one\b/g, '10-1').replace(/\bo'clock\b/g, '')
     .replace(new RegExp(`\\b(?:${NUMS})\\b(?= (?:more )?(?:min|mins|minutes?)\\b| more (?:with|on|for)\\b| out\\b(?! of)| away\\b| more in the chair)|(?<=\\bneeds? )(?:${NUMS})(?= more$|$)|(?<=\\b(?:in|her|his|their|him|them|us) )(?:${NUMS})$`, 'g'), number).replace(/\s+/g, ' ')
     .replace(/^(heads up|hey|ok|okay|alright|guys|good morning everybody|careful everybody|careful|let's|please|morning everyone|morning|goodnight everybody|goodnight|okay everybody)[, ]+/, '').replace(/^can (?:i|we) (?:get|have) (hair and makeup|hair|makeup|wardrobe|props|grips?|electric|sound|camera|transpo|locations|catering|crafty) to /, '$1 ')
     .replace(/[, ]+(please|real quick|right now|(?:great|good) (?:day|job|work)(?:,? (?:everybody|everyone))?|for the day|for today|before we (?:roll|shoot|start|go)|between takes|everybody|everyone|guys|thank you|thanks)$/, '').trim();
@@ -136,6 +140,12 @@ function read(piece, names, speaker, ctx, shown) {
   if (/\b(?:might|may|could|should|must|supposed to) be (?:in|at|on|here|there|with|by|near|back|ready|done|wrapped|over)\b|\bprobably\b|^(?:maybe|i think|i guess|not sure)\b/.test(raw.toLowerCase()) && !/\b(?:needs?|get|bring|send|wants?|late|minutes?)\b/.test(s)) return [{ op: 'none', no: true }];
   // "Send Elias from base camp to makeup" is Elias to makeup.
   s = s.replace(/^((?:(?:can|could) (?:you|we|someone|somebody) )?(?:please )?(?:send|bring|take|move|walk|get|run|escort|swing) .+?) from (?:the )?(?!.*\bminutes?\b).+? to (?=\S)/, '$1 to ');
+  // "We were rolling all night yesterday." A story about set isn't a call.
+  const story = /\b(?:yesterday|last (?:week|night|month|year|show|job))\b|^(?:she|he|they|somebody|someone) (?:asked|said|says|told|yelled|keeps?|kept)\b|\barguing\b/.test(s);
+  if (story && !/^(?:she|he|they) (?:said|says) (?!what)/.test(s)) return [{ op: 'none', no: true }];
+  // "Costume to First AD" is one person calling another, not a trip.
+  if (new RegExp(`^(?:hair|makeup|hair and makeup|wardrobe|costume|props|grips?|electric|sound|camera|locations|transpo|art|catering|base|set) (?:to|for) (?:the )?(?:${ROLES.join('|')})$`).test(s)) return [{ op: 'none', no: true }];
+  s = s.replace(/^(first|second) team (?:in|up)$/, 'bring $1 team to set').replace(/^hold the (?:red|reds|bell)$/, 'holding').replace(new RegExp(`^(?:i |we )?need (${NUMS}|\\d+)(?: minutes?)? (?:for|with) (hair and makeup|hair|makeup|wardrobe|props|camera|sound|lighting|electric|grip)$`), (_, n, d) => `${d} needs ${NUM[n] || n} minutes`);
   let m, w, mins;
   if (m = s.match(/\bin (\d+)(?: min(?:ute)?s?)?$/)) { s = s.slice(0, m.index).trim(); mins = +m[1]; }
 
@@ -208,6 +218,7 @@ function read(piece, names, speaker, ctx, shown) {
   if (state) return [{ op: 'state', state: state[1] }];
 
   // 6. Asks.
+  if (is(new RegExp(`^(?:(?:can (?:i|we) (?:get|have)|(?:i |we )?need|send|bring)(?: (?:up|in|me|us))? )(${NUMS}|\\d+) (more )?background(?: (?:to|at|on|in) (.+))?$`))) return [move('background', { place: m[3] ? at(m[3]) : 'set', count: `${NUM[m[1]] || m[1]}${m[2] ? ' more' : ''}` })];
   if (is(/^(?:tell|let) (?!me\b|us\b|it\b|.* it$)(.+?)(?: know)?$/)) return add({ key: 'n:' + clean(m[1]), kind: 'tell', what: pretty(clean(m[1])), by: toWho });
   if (is(/^(?:can (?:i|we|someone|somebody|you) (?:get|have|bring in|bring|send|run|fly in|fly|(?:go )?(?:get|grab|find))(?: me)?|(?:i |we )?need(?! to\b)|take|run|bring in|bring|walk|send|fly in|fly|(?:go )?(?:get|grab|find)|invite|move)(?: me)? (.+?)(?: (?:in|over))?(?: (?:to|at|on|for|in|from) (.+))?$/)) {
     const [, what, spot] = m, place = spot && !/ from [^ ]/.test(s) ? at(spot) : null; w = person(what);
