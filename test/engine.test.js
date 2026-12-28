@@ -310,3 +310,12 @@ test('calls that run together over a walkie come apart', async () => {
   assert.deepEqual(calls('rolling rolling rolling'), ['Rolling']); assert.deepEqual(calls('Crew call is 6. 30'), ['Crew call is 6:30']);
   assert.deepEqual(calls('Dev did you copy'), ['Dev did you copy']); assert.deepEqual(calls('Can someone print a copy of the sides'), ['Can someone print a copy of the sides']); assert.deepEqual(calls('  '), []);
 });
+
+test('what Chrome misheard in the first real run', async () => {
+  const { mend } = await import('../screens/listen.js'), names = ['Nora', 'Elias'];
+  assert.equal(mend('Do we get a sandbag on that stand?', names), 'Can we get a sandbag on that stand?');
+  assert.equal(mend('Can I borrow a PA of crafty?', names), 'Can I borrow a PA at crafty?');
+  assert.equal(mend('Elias pickup tomorrow is 6:15.', names), "Elias's pickup tomorrow is 6:15.");
+  assert.equal(mend("Nora's, about 2 minutes out from hair.", names), "Nora's about 2 minutes out from hair.");
+  assert.equal(mend('Do we get to go home?', names), 'Do we get to go home?');
+});

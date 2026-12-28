@@ -1,7 +1,7 @@
 // Listens through this computer's microphone, so a walkie can sit next to it.
 // Chrome turns the sound into words on the computer itself. If it can't do that here, we don't listen at all.
 const Ear = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition, HERE = { langs: ['en-US'], processLocally: true };
-const WORDS = ['first team', 'second team', 'base camp', 'bogey', 'martini', 'Abby Singer', 'stinger', 'apple box', 'sandbag', 'C-stand', 'rolling', 'lock it up', 'check the gate', 'crafty', 'flying in', 'landed', 'last looks', 'video village', '10-1'];
+const WORDS = ['first team', 'second team', 'base camp', 'bogey', 'stinger', 'apple box', 'sandbag', 'C-stand', 'rolling', 'lock it up', 'check the gate', 'crafty', 'flying in', 'landed', 'last looks', 'video village', '10-1', 'genny', 'honeywagon'];
 const PROBLEM = { 'not-allowed': 'Chrome needs your OK to use the microphone. Then press Listen again.', 'audio-capture': 'No microphone found.', 'language-not-supported': 'Chrome isn\'t ready to listen yet. Wait a minute and press Listen again.' };
 
 /** Puts right what gets misheard over a walkie: words that sound like set talk, and names that are nearly somebody's. */
@@ -10,6 +10,10 @@ export function mend(text, names = []) {
     // Times come through as "1.30", and one word as another that sounds like it.
     .replace(/\b(\d{1,2})\. ?([0-5]\d)\b/g, '$1:$2').replace(/\bfirst position is\b/gi, 'first positions').replace(/\b(first|second) teams (?=on|is|in|at|moving|walking|travel)/gi, '$1 team is ').replace(/\b(got|get|gets|landed|back) to that\b(?=[.!]*$)/gi, '$1 to set')
     .replace(/^(?:here|harry'?s?|heron|her) needs\b/i, 'Hair needs').replace(/\b(on|from|in) here for\b/gi, '$1 hair for');
+  // Small words it swaps: "Do we get a sandbag", "a PA of crafty", "Nora's, about two minutes out", "Elias pickup is 6:15", "at 105".
+  t = t.replace(/^do we get (?=an? |the |some |lunch|two|three|\d)/i, 'Can we get ').replace(/\bhoney wagon/gi, 'honeywagon').replace(/\b(pas?) of (?=crafty|base camp|set|hair|wardrobe|holding)/gi, '$1 at ')
+    .replace(/^(\p{Lu}\p{L}+'s),/u, '$1').replace(/^goal (?=(?:is|got|has been) (?:pushed|moved|bumped))/i, 'Call ').replace(/\b(at|to) (1[0-2]|[1-9])([0-5]\d)\b(?=[.,?!]*$)/gi, '$1 $2:$3');
+  const whose = names.find(n => t.startsWith(`${n} `)); if (whose) t = whose + t.slice(whose.length).replace(/^ (?=(?:pick ?up|call(?: time)?) (?:is|tomorrow|today|at)\b)/i, "'s ");
   if (/^(?:ruling|rowling|lulling|roll in|rollin'?)[.!]*$/i.test(t)) t = 'Rolling';
   const known = new Set(names.flatMap(n => n.toLowerCase().split(/\s+/)));
   // "Norah" is Nora. Only for words written like a name, and only when one person fits.
@@ -23,7 +27,7 @@ export const calls = (text, names) => mend(text, names)
   .split(/(?<=[.!?])\s+/).map(s => s.replace(/^[a-z]/, c => c.toUpperCase())).filter(s => /\w/.test(s));
 // Places and things you'd expect on a set. Anything else in a heard call is probably a mishearing.
 const PLACE = /\b(?:sets?|stage|hair|makeup|wardrobe|props|sound|camera|base camp|trailers?|holding|crafty|catering|lunch|village|monitors?|trucks?|vans?|cars?|bus|office|hotel|motel|lobby|pool|gate|lot|parking|stairs?|stairwell|doors?|rooms?|house|kitchen|bathroom|honeywagon|medic|street|alley|hallway|roof|porch|yard|garage|tent|school|first position|home|director|stand|location|elevator|couch|bar|desk|window)\b/i;
-const THING = /\b(?:water|coffee|tea|food|snacks?|ice|cups?|ladders?|sandbags?|apple box(?:es)?|c-stands?|stands?|stingers?|cords?|lights?|flags?|silks?|frames?|gels?|tape|carts?|dolly|tracks?|fans?|heaters?|umbrellas?|ponchos?|chairs?|tables?|tents?|cones?|mops?|towels?|blankets?|batter(?:y|ies)|walkies?|radios?|headsets?|mics?|lavs?|keys?|phones?|sides|scripts?|call sheets?|slates?|cards?|lens(?:es)?|jackets?|coats?|robes?|shirts?|shoes|dress(?:es)?|hats?|glasses|bags?|guns?|knife|money|car|van|ride|pas?|stand-in|second team|background|extras?|director|medic|grips?|electrics?|locations?|sheets?|paper|pens?|sharpies?|gloves|goggles|earplugs|sunscreen|trash|ladder|plates?|bottles?|flowers|wig|kit|brush)\b/i;
+const THING = /\b(?:water|lunch|coffee|tea|food|snacks?|ice|cups?|ladders?|sandbags?|apple box(?:es)?|c-stands?|stands?|stingers?|cords?|lights?|flags?|silks?|frames?|gels?|tape|carts?|dolly|tracks?|fans?|heaters?|umbrellas?|ponchos?|chairs?|tables?|tents?|cones?|mops?|towels?|blankets?|batter(?:y|ies)|walkies?|radios?|headsets?|mics?|lavs?|keys?|phones?|sides|scripts?|call sheets?|slates?|cards?|lens(?:es)?|jackets?|coats?|robes?|shirts?|shoes|dress(?:es)?|hats?|glasses|bags?|guns?|knife|money|car|van|ride|pas?|stand-in|second team|background|extras?|director|medic|grips?|electrics?|locations?|sheets?|paper|pens?|sharpies?|gloves|goggles|earplugs|sunscreen|trash|ladder|plates?|bottles?|flowers|wig|kit|brush)\b/i;
 /** Whether what a call changed makes sense on a set. `who` is everyone's name. */
 export function likely(r, names) {
   const name = new RegExp(`\\b(?:${names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') || 'x^'})\\b`, 'i'), ok = p => PLACE.test(p) || name.test(p);
@@ -55,7 +59,7 @@ export async function start({ names, heard, tell }) {
   } catch (e) { return mine === turn && fail(PROBLEM[{ NotAllowedError: 'not-allowed', NotFoundError: 'audio-capture' }[e.name]] || 'Something went wrong. Press Listen to try again.'); }
   const track = mic.getAudioTracks()[0], e = ear = new Ear(); let since = 0, quick = 0, hints = true;
   Object.assign(e, { lang: 'en-US', continuous: true, interimResults: true, processLocally: true, unspokenPunctuation: true });
-  const hint = () => { try { e.phrases = hints ? [...names(), ...WORDS].map(w => new SpeechRecognitionPhrase(w, 4)) : []; } catch { hints = false; } };
+  const hint = () => { try { e.phrases = hints ? [...names(), ...WORDS].map(w => new SpeechRecognitionPhrase(w, 2)) : []; } catch { hints = false; } };
   const go = () => { hint(); since = Date.now(); try { e.start(track); } catch { fail('Something went wrong. Press Listen to try again.'); } };
   e.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i], text = r[0].transcript.trim(); if (!text) continue; if (r.isFinal) { calls(text, names()).forEach(heard); if (ear === e) tell('Listening'); } else tell(`Listening: ${text}`); } };
   e.onerror = ev => { if (ev.error === 'phrases-not-supported') hints = false; else if (PROBLEM[ev.error]) fail(PROBLEM[ev.error]); };
