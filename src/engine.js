@@ -129,9 +129,13 @@ function read(piece, names, speaker, ctx, shown) {
     .replace(/ for (?:one|1) more(?: take| time)?$/, '').replace(/ more in the chair$/, ' more minutes');
   if (!s) return NOTHING;
 
-  const always = urgent(s, person); if (always) return always;
+  const always = urgent(s, person, asks); if (always) return always;
   // "Are we rolling?" and "we're not rolling" don't mean rolling.
   if (/\b(not|don't(?! let )|do not|isn't|aren't|hasn't|haven't|didn't|never|can't)\b/.test(s) || (asks && /^(is|are|did|do|does|was|were|have|has (?!any)|am|should|when)\b/.test(s))) return [{ op: 'none', no: true }];
+  // "Nora might be in wardrobe" isn't Nora being there.
+  if (/\b(?:might|may|could|should|must|supposed to) be (?:in|at|on|here|there|with|by|near|back|ready|done|wrapped|over)\b|\bprobably\b|^(?:maybe|i think|i guess|not sure)\b/.test(raw.toLowerCase()) && !/\b(?:needs?|get|bring|send|wants?|late|minutes?)\b/.test(s)) return [{ op: 'none', no: true }];
+  // "Send Elias from base camp to makeup" is Elias to makeup.
+  s = s.replace(/^((?:(?:can|could) (?:you|we|someone|somebody) )?(?:please )?(?:send|bring|take|move|walk|get|run|escort|swing) .+?) from (?:the )?(?!.*\bminutes?\b).+? to (?=\S)/, '$1 to ');
   let m, w, mins;
   if (m = s.match(/\bin (\d+)(?: min(?:ute)?s?)?$/)) { s = s.slice(0, m.index).trim(); mins = +m[1]; }
 

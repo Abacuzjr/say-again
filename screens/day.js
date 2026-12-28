@@ -11,15 +11,24 @@ const EMPTY = { date: 0, show: '', day: '', place: '', lunch: '', wrap: '', peop
 const kept = {};
 // Real days are shared by every window. Whether you're looking at the demo is up to each window.
 const mode = v => { try { if (v !== undefined) sessionStorage.setItem('say-again-demo-on', v); return JSON.parse(sessionStorage.getItem('say-again-demo-on')); } catch { return demo ?? null; } };
-const read = (k, or) => { let v = null; try { v = localStorage.getItem(k); } catch { /* use the copy */ } return JSON.parse(v ?? kept[k] ?? 'null') ?? or; };
-const write = (k, v) => { kept[k] = JSON.stringify(v); try { localStorage.setItem(k, kept[k]); } catch { /* kept above */ } };
+/** True when this computer has no room left. The day then lives in this window only. */
+export let full = false;
+const read = (k, or) => { let v = null; try { if (!full || !(k in kept)) v = localStorage.getItem(k); } catch { /* use the copy */ } return JSON.parse(v ?? kept[k] ?? 'null') ?? or; };
+const write = (k, v) => { kept[k] = JSON.stringify(v); try { localStorage.setItem(k, kept[k]); full = false; } catch (e) { full = /quota/i.test(e.name) || full; } };
 const copy = v => JSON.parse(JSON.stringify(v));
 export let demo, day;
-export const load = () => { demo = mode() ?? read('say-again-demo-on', true); mode(demo); day = read(demo ? 'say-again-demo' : 'say-again-day', copy(demo ? DEMO : EMPTY)); };
+export const load = () => { demo = mode() ?? read('say-again-demo-on', true); mode(demo); day = read(demo ? 'say-again-demo' : 'say-again-day', copy(demo ? DEMO : EMPTY)); rejoin(); };
+// Two windows can save in the same instant, and the last one wins. So each window remembers what it added lately, and puts it back if it went missing.
+const added = [], WHILE = 60000;
+function rejoin() {
+  if (demo) return; const have = new Set(day.log.map(c => c.id)), gone = new Set(day.gone); let lost = 0;
+  for (const a of added) if (Date.now() - a.when < WHILE && a.run === (day.run || 0) && !have.has(a.call.id) && !gone.has(a.call.id)) { const i = day.log.findLastIndex(c => c.min <= a.call.min); day.log.splice(i + 1, 0, a.call); lost++; }
+  if (lost) save();
+}
 export const save = () => { write(demo ? 'say-again-demo' : 'say-again-day', day); };
 
 export const use = d => { save(); mode(demo = d); write('say-again-demo-on', d); load(); };
-export const restart = () => { if (demo) day = copy(DEMO); else { day.log = []; day.date = 0; } save(); };
+export const restart = () => { if (demo) day = copy(DEMO); else { day.log = []; day.date = 0; day.gone = []; day.run = (day.run || 0) + 1; } save(); };
 
 // ---- Time, as minutes since the midnight the day started from ----
 // A real day asks the calendar, so it's right on the night the clocks change too.
@@ -98,8 +107,10 @@ export const forActor = s => s.kind === 'mic' ? 'Get your mic on' : RIDE.test(s.
 
 /** A walkie call doesn't say who asked, so "Bring a ladder to Someone" is just "Bring a ladder". */
 export const plain = s => s.replace(/ to Someone$/, '');
-export function say(text, speaker, min) { if (!demo) day.date ||= midnight(); day.log.push({ text, speaker, min: min ?? now() }); save(); return sync(); }
-export function undo() { const c = day.log.pop(); save(); sync(); return c; }
+export function say(text, speaker, min) { if (!demo) day.date ||= midnight(); const call = { text, speaker, min: min ?? now(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }; day.log.push(call); if (!demo) { added.push({ call, when: Date.now(), run: day.run || 0 }); if (added.length > 50) added.shift(); } save(); return sync(); }
+/** What a call would do, without keeping it anywhere. */
+export function would(text, speaker) { sync(); return radio.would(text, { speaker }); }
+export function undo() { const c = day.log.pop(); if (c?.id) day.gone = [...(day.gone || []), c.id].slice(-50); save(); sync(); return c; }
 
 // ---- The people on the crew. Each needs a name, and so a screen, of their own ----
 export const slug = s => { const x = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, ''); return !x || ['the-day', 'set-up'].includes(x) ? x + '-' : x; };

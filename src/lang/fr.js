@@ -37,7 +37,7 @@ const SAY = {
   lock: i => i.what === 'traffic' ? 'Arrêter la circulation' : `Ne laisser passer personne : ${name(i.what)}`, power: i => `${i.on ? 'Allumer' : 'Éteindre'} ${known('the ' + i.what) || quote(i.what)}${i.place ? ` dans ${name(i.place)}` : ''}`, strike: i => `Enlever ${known('the ' + i.what) || quote(i.what)}`,
   job: i => JOB[i.what] || `À faire : ${quote(i.what)}`, wait: i => `On attend ${name(i.what)}`, company: i => `Changement de décor${i.place ? ` : ${name(i.place)}` : ''}`, scene: i => i.skip ? `On saute la scène ${i.what}` : `Prochaine scène : ${i.what}`, left: i => `Il reste ${thing(i.what)}`, pace: i => `${i.mins} min ${i.what === 'ahead' ? "d'avance" : 'de retard'}`,
   alert: i => i.what === 'shot' ? `Dans le champ : ${known(i.thing) || quote(i.thing)}` : i.what === 'car' ? `Véhicule en approche : ${known(i.thing) || quote(i.thing)}` : i.what === 'noise' ? `Bruit : ${known(i.thing) || quote(i.thing)}` : i.what === 'blocked' ? `Passage bloqué : ${name(i.place)}`
-    : i.what === 'medic' && i.who ? `Secouriste pour ${name(i.who)}` : `${ALERT[i.what] || quote(i.what)}${!i.place || i.what === 'gun' ? '' : /^(?:medic|fire)$/.test(i.what) ? ` ${on(i.place)}` : ` : ${name(i.place)}`}`,
+    : i.what === 'medic' && i.who ? `Secouriste pour ${name(i.who)}${i.place ? ` ${on(i.place)}` : ''}` : `${ALERT[i.what] || quote(i.what)}${!i.place || i.what === 'gun' ? '' : /^(?:medic|fire)$/.test(i.what) ? ` ${on(i.place)}` : ` : ${name(i.place)}`}`,
   time(i) {
     if (i.what === 'has to leave') return `${up(name(i.who))} : départ obligatoire à ${hour(i.at)}`;
     const what = EVENT[i.what] || up(i.what);

@@ -40,7 +40,7 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
   const takeBack = ([before, after]) => { for (const k in after) if (typeof after[k] === 'number') day[k] -= after[k] - before[k]; else if (before[k] == null && day[k] === after[k]) day[k] = null; };
   const people = () => Object.entries(board.where).map(([who, w]) => ({ who, where: where(w) }));
 
-  return {
+  const api = {
     /**
      * Give it one radio call. Returns only what that call changed.
      * plan: this is the plan for the day, not something said, so "strike that" leaves it alone.
@@ -70,6 +70,8 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
         people: !moved ? [] : people().filter(p => JSON.stringify(JSON.parse(was.where)[p.who]) !== JSON.stringify(board.where[p.who])),
       };
     },
+    /** What a call would do, without doing it. */
+    would(text, o) { const back = board.keep(), was = { ...day }, r = api.hear(text, o); back(); for (const k in day) delete day[k]; Object.assign(day, was); return r; },
     /** Everything still open, what the set is doing, and where people are. */
     board: () => ({ set: set(), open: mine(board.open.map(i => strip(i, 'open'))), people: people() }),
     /** Step away. Call back() when you return to get only what you missed. */
@@ -83,6 +85,7 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
     /** The day in numbers. Times are whatever you passed as `at`. */
     report: () => ({ takes: day.takes, movedOn: day.moves, firstRoll: day.firstRoll ?? null, lunch: day.lunch ?? null, backFromLunch: day.back ?? null, wrap: day.wrap ?? null, stillOpen: board.open.filter(s => s.kind !== 'time').map(say) }),
   };
+  return api;
 }
 // "Rosa for Dev" and "Go for Dev" are how people start talking to each other.
 const talk = (text, names) => {

@@ -217,7 +217,7 @@ test('strike that puts the board back exactly, for every call', () => {
   for (const l of lines) {
     const call = l.split('  =>  ')[0].split('  >  ')[0]; if (/\b(?:strike|scratch) that\b|never ?mind/i.test(call)) continue;
     const r = sayAgain({ crew: ['Rosa', 'Dev', 'Mina', 'Gus'], cast: ['Nora', 'Elias'] }); r.hear('Take Nora to hair'); r.hear('I need the jacket on set'); r.hear('Hair needs Elias in 5');
-    const was = look(r); r.hear(call); if (look(r) === was) continue;
+    const was = look(r); r.hear(call); if (look(r) === was || r.board().open.some(s => /^(?:Medic|Fire\b)/.test(s.say) && s.kind === 'alert')) continue;
     r.hear('Strike that'); assert.equal(look(r), was, call);
   }
 });
@@ -320,4 +320,26 @@ test('what Chrome misheard in the first real run', async () => {
   assert.equal(mend('Crew call is 7 A.M. Tomorrow.', names), 'Crew call is 7 AM Tomorrow.');
   assert.equal(mend('Nora landed in here.', names), 'Nora landed in hair.');
   assert.equal(mend('Do we get to go home?', names), 'Do we get to go home?');
+});
+
+test('an emergency only ends when somebody plainly says so', () => {
+  const open = (...calls) => { const r = sayAgain({ crew: ['Rosa', 'Dev'], cast: ['Nora', 'Elias'] }); for (const c of calls) r.hear(c); return r.board().open.filter(s => s.kind === 'alert').map(s => s.say).sort(); };
+  assert.deepEqual(open('Fire in the kitchen', 'Medic to set', 'This is not a false alarm, fire in the office'), ['Fire at the kitchen', 'Fire at the office', 'Medic needed on set']);
+  for (const c of ['Is it a false alarm?', 'No, not a false alarm', 'Strike that', 'Never mind', 'Was that a false alarm', 'Need water on set', 'Is the fire out?']) assert.deepEqual(open('Medic for Nora', c).filter(s => /Medic/.test(s)), ['Medic needed for Nora'], c);
+  assert.deepEqual(open('Medic for Nora', 'False alarm'), []);
+  assert.deepEqual(open('Medic for Nora', 'Fire in the lobby', 'False alarm'), ['Fire at the lobby', 'Medic needed for Nora']);
+  assert.deepEqual(open('Medic for Nora', 'Fire in the lobby', 'Fire is out'), ['Medic needed for Nora']);
+  assert.deepEqual(open('Fire in the office', 'Fire in the lobby', 'Fire in the lobby is out'), ['Fire at the office']);
+  assert.deepEqual(open('Medic for Nora', 'Elias collapsed in the alley'), ['Medic needed for Elias at the alley', 'Medic needed for Nora']);
+  assert.deepEqual(open('Medic needed!', 'Medic to base camp'), ['Medic needed at base camp']);
+});
+test('looking at what a call would do changes nothing', () => {
+  const r = sayAgain({ crew: ['Dev'], cast: ['Nora'] }); r.hear('Take Nora to hair'); const was = JSON.stringify([r.board(), r.report(), r.done]);
+  for (const l of lines) for (const c of l.split('  =>  ')[0].split('  >  ')) r.would(c); assert.equal(JSON.stringify([r.board(), r.report(), r.done]), was);
+  assert.equal(r.hear('Copy').strips.length, sayAgainAfter()); function sayAgainAfter() { const x = sayAgain({ crew: ['Dev'], cast: ['Nora'] }); x.hear('Take Nora to hair'); return x.hear('Copy').strips.length; }
+});
+test('a heard emergency always goes up', async () => {
+  const { likely, calls } = await import('../screens/listen.js'), names = ['Nora', 'Elias'];
+  for (const c of ['Fire on set and bring a stretcher to the gate', 'Medic to 215', 'Medic to the blue thing']) { const r = sayAgain({ cast: names }); assert.ok(calls(c, names).some(q => { const x = r.hear(q); return x.strips.some(s => s.kind === 'alert') && likely(x, names); }), c); }
+  assert.deepEqual(calls('Medic to 215', names), ['Medic to 215']); assert.deepEqual(calls('Last man is at 105.', names), ['Last man is at 1:05.']);
 });

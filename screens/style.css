@@ -40,3 +40,7 @@ nav a { color: var(--dim) } nav a[aria-current] { color: var(--bright); text-dec
   .cast .row { --cols: 1fr 1fr 70px !important } .cast .row > :nth-child(4) { grid-column: 1 / -1 } .set { grid-template-columns: 1fr 1fr } #call { grid-template-columns: 1fr auto auto } #call label { grid-column: 1 / -1 }
 }
 @media print { * { color: #111 !important; background: none !important } :root { --back: #fff; --text: #111; --dim: #444; --bright: #000; --line: #999; --time: #111 } #call, nav, .actions, .find { display: none } body { font-size: 12px; padding: 0 } .row { min-height: 0 } }
+#full { background: var(--red); color: #fff; padding: 10px 16px; margin: 0 0 20px }
+#safety { color: var(--dim); font-size: 15px; margin: 28px 0 0; max-width: 78ch }
+mark.grave { background: var(--red); color: #fff } .act { color: var(--bright); font-weight: 600; margin: -14px 0 34px; max-width: 78ch }
+dialog { margin: auto; background: var(--back); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 28px 32px; max-width: 720px; font: inherit } dialog::backdrop { background: #000b } dialog h2 { margin: 0 0 14px } dialog ul { padding-left: 20px; margin: 0 0 20px } dialog li { margin: 0 0 12px; line-height: 1.5 } dialog b { color: var(--bright) } dialog p { margin: 0 }

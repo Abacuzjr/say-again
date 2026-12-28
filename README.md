@@ -20,6 +20,8 @@ Give it radio calls and it keeps a live board: what needs doing, who's on it, an
 
 ![The board filling in as calls come in on a made up shoot day](docs/demo.gif)
 
+> **Not for emergencies.** Say Again misses calls and mishears them, including calls for a medic or a fire. Never count on it to notice, send or clear one. Use your radio, follow your production's safety plan, and call 911 or your local number. It's free and comes with no warranty, and the people who made it aren't responsible for what happens when you use it. The [license](LICENSE) has the full terms.
+
 ### Set it up
 
 Nothing to install.
@@ -32,7 +34,7 @@ Nothing to install.
 Now set a walkie next to the computer, unplug its earpiece, turn it up, and press **Listen to a walkie**. Do it at base camp or in the office, so it doesn't end up in a take. It hears a call, works out what it means, and changes the right screens. You can type a call any time, too.
 
 * The first time, Chrome downloads what it needs to listen, about 60 MB. After that it works without internet.
-* The sound never leaves your computer and is never saved. Only real calls are kept, as text.
+* The sound never leaves your computer and is never saved. Anything that sounds like a call is kept as text on this computer, and other talk is dropped before it's saved. It can't always tell the difference, so don't leave it listening to a private conversation. If it isn't sure, the words sit in the box for 45 seconds, then go away.
 * It can't tell who's talking, so those calls come from "Someone".
 * Listening is new. In our tests Chrome got about 7 in 10 computer spoken practice calls right, and 23 of 25 when one person read them out loud. It hasn't been tried with a real walkie yet. It will miss calls and mishear some. When it isn't sure, it leaves the screens alone and asks you. If it got one wrong, press **Undo**.
 
@@ -124,7 +126,7 @@ Plain rules, no AI. It runs on your computer and sends nothing anywhere.
 
 On 48 new calls it had never seen, it got 33 right and 3 wrong. The rest it missed or marked as a guess. On another 50 it got only 25 right, and some of those misses have been fixed since. The stranger the phrasing, the worse it does. More than 500 calls are [checked on every change](test/calls.txt).
 
-It hasn't been used on a real set yet. Never use it for emergencies or in place of a radio, and get production's OK before you write down what's said on a real one.
+It hasn't been used on a real set yet. Never use it in place of a radio, and get production's OK before you write down what's said on a real one.
 
 ## Help out
 

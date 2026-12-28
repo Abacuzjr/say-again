@@ -11,8 +11,8 @@ export function mend(text, names = []) {
     .replace(/\b(\d{1,2})\. ?([0-5]\d)\b/g, '$1:$2').replace(/\bfirst position is\b/gi, 'first positions').replace(/\b(first|second) teams (?=on|is|in|at|moving|walking|travel)/gi, '$1 team is ').replace(/\b(got|get|gets|landed|back) to that\b(?=[.!]*$)/gi, '$1 to set')
     .replace(/^(?:here|harry'?s?|heron|her) needs\b/i, 'Hair needs').replace(/\b(on|from|in) here for\b/gi, '$1 hair for').replace(/\blanded in here\b(?=[.!?]*$)/i, 'landed in hair').replace(/\b(bogey (?:by|at|near) the) game\b/gi, '$1 gate');
   // Small words it swaps: "Do we get a sandbag", "a PA of crafty", "Nora's, about two minutes out", "Elias pickup is 6:15", "at 105".
-  t = t.replace(/^do we get (?=an? |the |some |lunch|two|three|\d)/i, 'Can we get ').replace(/\bhoney wagon/gi, 'honeywagon').replace(/\b(pas?) of (?=crafty|base camp|set|hair|wardrobe|holding)/gi, '$1 at ')
-    .replace(/^(\p{Lu}\p{L}+'s),/u, '$1').replace(/^goal (?=(?:is|got|has been) (?:pushed|moved|bumped))/i, 'Call ').replace(/\b(at|to) (1[0-2]|[1-9])([0-5]\d)\b(?=[.,?!]*$)/gi, '$1 $2:$3');
+  t = t.replace(/^do we get (?=an? |the |some |lunch|two|three|\d)/i, 'Can we get ').replace(/\bhoney wagon/gi, 'honeywagon').replace(/^last (?:mina|men) (?=is |at |on |through)/i, 'Last man ').replace(/\b(pas?) of (?=crafty|base camp|set|hair|wardrobe|holding)/gi, '$1 at ')
+    .replace(/^(\p{Lu}\p{L}+'s),/u, '$1').replace(/^goal (?=(?:is|got|has been) (?:pushed|moved|bumped))/i, 'Call ').replace(/(\b(?:lunch|dinner|call|wrap|back|pick ?up|last man|first shot|rehearsal)\b.* (?:at|to|is)) (1[0-2]|[1-9])([0-5]\d)\b(?=[.,?!]*$)/gi, '$1 $2:$3');
   const whose = names.find(n => t.startsWith(`${n} `)); if (whose) t = whose + t.slice(whose.length).replace(/^ (?=(?:pick ?up|call(?: time)?) (?:is|tomorrow|today|at)\b)/i, "'s ");
   if (/^(?:ruling|rowling|lulling|roll in|rollin'?)[.!]*$/i.test(t)) t = 'Rolling';
   const known = new Set(names.flatMap(n => n.toLowerCase().split(/\s+/)));
@@ -30,6 +30,8 @@ const PLACE = /\b(?:sets?|stage|hair|makeup|wardrobe|props|sound|camera|base cam
 const THING = /\b(?:some(?:one|body)|people|hands|water|lunch|coffee|tea|food|snacks?|ice|cups?|ladders?|sandbags?|apple box(?:es)?|c-stands?|stands?|stingers?|cords?|lights?|flags?|silks?|frames?|gels?|tape|carts?|dolly|tracks?|fans?|heaters?|umbrellas?|ponchos?|chairs?|tables?|tents?|cones?|mops?|towels?|blankets?|batter(?:y|ies)|walkies?|radios?|headsets?|mics?|lavs?|keys?|phones?|sides|scripts?|call sheets?|slates?|cards?|lens(?:es)?|jackets?|coats?|robes?|shirts?|shoes|dress(?:es)?|hats?|glasses|bags?|guns?|knife|money|car|van|ride|pas?|stand-in|second team|background|extras?|director|medic|grips?|electrics?|locations?|sheets?|paper|pens?|sharpies?|gloves|goggles|earplugs|sunscreen|trash|ladder|plates?|bottles?|flowers|wig|kit|brush)\b/i;
 /** Whether what a call changed makes sense on a set. `who` is everyone's name. */
 export function likely(r, names) {
+  // An emergency goes up no matter what else was in the call.
+  if (r.strips.some(s => s.kind === 'alert' && /^(?:Medic|Fire)\b/.test(s.say) && s.status !== 'done')) return true;
   const name = new RegExp(`\\b(?:${names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') || 'x^'})\\b`, 'i'), ok = p => PLACE.test(p) || name.test(p);
   return r.strips.every(s => { if (!/^(?:new|changed)$/.test(s.status) || !/^(?:move|find|item)$/.test(s.kind)) return true; const to = s.say.match(/ to (?:the )?([^,]+)$/)?.[1]; const what = s.say.match(/^Bring (.+?)(?: to |$)/)?.[1];
     return s.kind === 'item' ? (!what || THING.test(what)) && (!to || to === 'Someone' || ok(to)) : s.kind === 'find' ? ok(s.say) || /first team/.test(s.say) : !to || ok(to); }) && r.people.every(p => !p.where || ok(p.where) || !/^(?:the|a) |^on the way to /.test(p.where));
@@ -61,8 +63,8 @@ export async function start({ names, heard, tell }) {
   Object.assign(e, { lang: 'en-US', continuous: true, interimResults: true, processLocally: true, unspokenPunctuation: true });
   const hint = () => { try { e.phrases = hints ? [...names(), ...WORDS].map(w => new SpeechRecognitionPhrase(w, 2)) : []; } catch { hints = false; } };
   const go = () => { hint(); since = Date.now(); try { e.start(track); } catch { fail('Something went wrong. Press Listen to try again.'); } };
-  e.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i], text = r[0].transcript.trim(); if (!text) continue; if (r.isFinal) { calls(text, names()).forEach(heard); if (ear === e) tell('Listening'); } else tell(`Listening: ${text}`); } };
-  e.onerror = ev => { if (ev.error === 'phrases-not-supported') hints = false; else if (PROBLEM[ev.error]) fail(PROBLEM[ev.error]); };
+  e.onresult = ev => { if (ear !== e) return; for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i], text = r[0].transcript.trim(); if (!text) continue; if (r.isFinal) { calls(text, names()).forEach(heard); if (ear === e) tell('Listening'); } else tell(`Listening: ${text}`); } };
+  e.onerror = ev => { if (ear !== e) return; if (ev.error === 'phrases-not-supported') hints = false; else if (PROBLEM[ev.error]) fail(PROBLEM[ev.error]); };
   // Chrome stops after a quiet spell, so start again. If it keeps stopping right away, give up.
   e.onend = () => { if (ear !== e) return; quick = Date.now() - since < 1000 ? quick + 1 : 0; if (quick > 5) return fail('Chrome keeps stopping. Press Listen to try again.'); setTimeout(() => ear === e && go(), 150); };
   track.onended = () => ear === e && fail('The microphone went away. Press Listen to try again.');

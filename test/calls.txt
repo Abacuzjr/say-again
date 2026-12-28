@@ -848,3 +848,10 @@ Need a ladder at camera  >  Need the ladder at base camp  =>  Bring the ladder t
 Need a ladder  >  Need a ladder at camera  =>  Bring a ladder to camera
 Crew call is seven AM tomorrow  =>  Tomorrow's call time is 7 AM
 Crew call is 7 A.M. Tomorrow.  =>  Tomorrow's call time is 7 AM
+The camera truck is on fire.  =>  Fire at the camera truck
+Medic needed!  =>  Medic needed
+Medic to 215.  =>  Medic needed at 215
+You're on fire today.
+Send Elias from base camp to makeup.  =>  Bring Elias to makeup
+Nora might be in wardrobe.
+Nora broke her arm last year.

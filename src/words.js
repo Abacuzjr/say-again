@@ -2,7 +2,7 @@
 
 const up = s => s && s[0].toUpperCase() + s.slice(1);
 const NO_THE = /^(set|base camp|hair|makeup|wardrobe|camera|video village|crafty|catering|holding|props|locations|grip|sound|electric|hair and makeup|lunch|background|first team|second team|talent|lighting|everybody|everyone|school|the .+)$/;
-const place = p => p === 'You' ? 'you' : NO_THE.test(p) || /^[\p{Lu}\p{Lo}]/u.test(p) ? p : 'the ' + p;
+const place = p => p === 'You' ? 'you' : NO_THE.test(p) || /\d$/.test(p) || /^[\p{Lu}\p{Lo}]/u.test(p) ? p : 'the ' + p;
 const spot = p => p ? ` ${p === 'set' ? 'on' : 'at'} ${place(p)}` : '';
 const minutes = n => `${n} minute${n === 1 ? '' : 's'}`;
 
@@ -19,7 +19,7 @@ const states = {
 
 const EVENTS = { 'back in': 'Back from lunch', 'last man': 'Last person through lunch' };
 const ALERTS = {
-  medic: i => i.who ? `Medic needed for ${i.who}` : `Medic needed${spot(i.place)}`, fire: i => `Fire${spot(i.place)}`, gun: () => 'Gun on set. Follow the safety briefing',
+  medic: i => `Medic needed${i.who ? ` for ${i.who}` : ''}${spot(i.place)}`, fire: i => `Fire${spot(i.place)}`, gun: () => 'Gun on set. Follow the safety briefing',
   shot: i => `${up(i.thing)} in the shot`, car: i => `${up(i.thing)} coming through`, noise: i => `Noise: ${i.thing}`, blocked: i => `Something is blocking ${place(i.place)}`,
   bogey: 'Stranger on set', pedestrian: 'Someone from the public', glass: 'Broken glass', police: 'Police or security here', power: 'Power is out', lightning: 'Lightning. Get to shelter',
 };

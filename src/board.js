@@ -29,8 +29,8 @@ function later(time, mins) {
   const [, h, m = 0, half] = time.match(/^(\d+)(?::(\d+))?(?: ([AP]M))?$/) || [];
   if (!h) return time;
   const two = n => String(n).padStart(2, '0');
-  // 13:30 is a 24 hour clock, so it stays one.
-  if (+h > 12) { const all = (+h * 60 + +m + mins) % 1440; return `${two(Math.floor(all / 60))}:${two(all % 60)}`; }
+  // 13:30 and 00:15 are a 24 hour clock, so they stay one.
+  if (+h > 12 || (h.length === 2 && h[0] === '0')) { const all = (+h * 60 + +m + mins) % 1440; return `${two(Math.floor(all / 60))}:${two(all % 60)}`; }
   const all = +h % 12 * 60 + +m + mins, left = all % 60, flip = Math.floor(all / 720) % 2 === 1;
   return `${Math.floor(all / 60) % 12 || 12}${left ? ':' + two(left) : ''}${half ? ' ' + (flip ? { AM: 'PM', PM: 'AM' }[half] : half) : ''}`;
 }
@@ -58,6 +58,9 @@ export function createBoard(names = [], cast = []) {
   const another = (old, it) => it.kind === 'item' && it.art !== 'the ' && old.place && it.place && old.place !== it.place && !(old.asker === it.asker && [old.place, it.place].includes(it.asker));
 
   // "Strike that" puts back whatever the call changed, and leaves alone anything that changed since.
+  // Two people can be hurt at once, so an emergency is only the same one if nothing about it disagrees.
+  const grave = i => i?.kind === 'alert' && /^(?:medic|fire)$/.test(i.what);
+  const agree = (a, c) => (a.who || null) === (c.who || null) ? !a.place || !c.place || a.place === c.place : !a.who && !a.place || !c.who && !c.place;
   const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
   const freeze = () => ({ open: b.open.map(i => ({ ...i })), where: { ...b.where }, state: b.state, lastKey });
   const calls = []; let struck = false;
@@ -66,6 +69,8 @@ export function createBoard(names = [], cast = []) {
     for (const now of after.open) {
       const was = before.open.find(i => i.id === now.id), it = b.open.find(i => i.id === now.id);
       if (!it) continue;
+      // "Strike that" is about whatever was just said, and that's easy to get wrong. An emergency only ends when someone says so.
+      if (!was && grave(it)) continue;
       if (!was) { b.open.splice(b.open.indexOf(it), 1); continue; }
       for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) if (!same(was[k], now[k]) && same(it[k], now[k])) { if (k in was) it[k] = was[k]; else delete it[k]; }
       it.depts = deptsFor(it);
@@ -103,7 +108,7 @@ export function createBoard(names = [], cast = []) {
     add({ op, quiet, ...it }) {
       if (/^[de]:/.test(it.key)) sweep('q:' + it.key.slice(2));
       if (it.key === 's:last man') sweep('f:last man');
-      const old = b.open[find(it.key, it.place)];
+      const old = grave(it) ? b.open.find(x => x.key === it.key && agree(x, it)) : b.open[find(it.key, it.place)];
       if (!old || another(old, it)) return put(it);
       if (quiet) return false;
       // "I still need a ladder" doesn't change where it was going.
@@ -145,11 +150,23 @@ export function createBoard(names = [], cast = []) {
       if (i >= 0) return !!b.open.splice(i, 1);
       return o.otherwise ? put(o.otherwise) : false;
     },
+    // "False alarm" with two emergencies open could mean either, so both stay up.
+    over({ what, place }) {
+      const all = b.open.filter(i => i.kind === 'alert' && (what ? i.what === what : grave(i) || i.what === 'power') && (!place || i.place === place));
+      return all.length === 1 && finish(b.open.indexOf(all[0]));
+    },
     clear(o) {
+      if (/^a:(?:medic|fire)$/.test(o.key)) return apply.over({ what: o.key.slice(2), place: o.near || o.place });
       const i = find(o.key, o.near), changed = (!o.place || b.open[i]?.place === o.place) && finish(i);
       if (o.key.startsWith('p:')) sweep('d:' + o.key.slice(2));
       return changed;
     },
+  };
+
+  /** Remember everything, and give back a way to return to it. */
+  b.keep = () => {
+    const was = { open: b.open.map(i => ({ ...i })), done: [...b.done], where: Object.fromEntries(Object.entries(b.where).map(([k, v]) => [k, { ...v }])), state: b.state }, c = { ...ctx }, more = [id, lastKey, struck, [...calls]];
+    return () => { Object.assign(b, was); Object.assign(ctx, c); [id, lastKey, struck] = more; calls.splice(0, calls.length, ...more[3]); };
   };
 
   /** Hear one call. Returns what it meant and whether the board changed. */

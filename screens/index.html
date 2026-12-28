@@ -5,6 +5,7 @@
 <title>Say Again</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<p id="full" role="alert" hidden>This computer has no room left to save. New calls only show in this window, so don't close it. Print The day to keep it.</p>
 <main id="page"></main>
 <form id="call" autocomplete="off">
   <label>Who's talking <select id="speaker"></select></label>
@@ -15,5 +16,16 @@
   <p id="ear"><button type="button" id="listen">Listen to a walkie</button> <span role="status"></span></p>
 </form>
 <nav id="nav"></nav>
+<p id="safety">Not for emergencies. Say Again misses and mishears calls. In an emergency, use the radio and call 911 or your local number.</p>
+<dialog id="agree"><form method="dialog">
+  <h2>Before you use this on a real set</h2>
+  <ul>
+    <li><b>It's not for emergencies.</b> It misses and mishears calls, including a medic or a fire. It never calls for help. Use your radio, follow your production's safety plan, and call 911 or your local number.</li>
+    <li><b>Check what it says.</b> It's a helper, not a replacement for the radio or the people on it.</li>
+    <li><b>Get production's OK</b> before you listen to or write down what's said on the radio.</li>
+    <li><b>You use it at your own risk.</b> It's free, with no warranty, and the people who made it aren't responsible for what happens when you use it.</li>
+  </ul>
+  <p><button value="yes">I understand</button> <button value="no">Not now</button></p>
+</form></dialog>
 <script type="module" src="app.js"></script>
 </html>
