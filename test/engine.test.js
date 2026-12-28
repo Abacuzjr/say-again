@@ -317,5 +317,7 @@ test('what Chrome misheard in the first real run', async () => {
   assert.equal(mend('Can I borrow a PA of crafty?', names), 'Can I borrow a PA at crafty?');
   assert.equal(mend('Elias pickup tomorrow is 6:15.', names), "Elias's pickup tomorrow is 6:15.");
   assert.equal(mend("Nora's, about 2 minutes out from hair.", names), "Nora's about 2 minutes out from hair.");
+  assert.equal(mend('Crew call is 7 A.M. Tomorrow.', names), 'Crew call is 7 AM Tomorrow.');
+  assert.equal(mend('Nora landed in here.', names), 'Nora landed in hair.');
   assert.equal(mend('Do we get to go home?', names), 'Do we get to go home?');
 });

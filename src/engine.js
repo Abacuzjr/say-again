@@ -30,7 +30,7 @@ const SCHED = '(first shot|lunch|dinner|second meal|last man|call time|crew call
 
 function pieces(text) {
   return text
-    .replace(/[’‘]/g, "'").replace(/\b(lunch|call time|call|dinner|wrap|pickup)'s\b/gi, '$1 is').replace(/(?<=\w)-(?=minutes?\b)/gi, ' ').replace(/\bstand in(?=s?\b(?! for))/gi, 'stand-in').replace(/, (?=(?:first|second) team\b)/gi, '. ').replace(/\bmake up\b(?! (?:for|the|your))/gi, 'makeup').replace(/\b(lunch) (?=back (?:in )?at \d)/gi, '$1. ')
+    .replace(/[’‘]/g, "'").replace(/\b(lunch|call time|call|dinner|wrap|pickup)'s\b/gi, '$1 is').replace(/(?<=\w)-(?=minutes?\b)/gi, ' ').replace(/\b([ap])\.m\.(?: (?=tomorrow))?/gi, (x, p) => `${p.toUpperCase()}M${/ $/.test(x) ? ' ' : ''}`).replace(new RegExp(`\\b(${HOURS}) (?=[ap]m\\b)`, 'gi'), h => `${HOURS.split('|').indexOf(h.trim().toLowerCase()) + 1} `).replace(/\bstand in(?=s?\b(?! for))/gi, 'stand-in').replace(/, (?=(?:first|second) team\b)/gi, '. ').replace(/\bmake up\b(?! (?:for|the|your))/gi, 'makeup').replace(/\b(lunch) (?=back (?:in )?at \d)/gi, '$1. ')
     .replace(/\s+(?=(?:hair|makeup|wardrobe|camera|props|sound|grip) (?:needs?|wants?)\b)/gi, '. ')
     .replace(/\b(cut|good|clean)\s+(?=going again|moving on|back to one|reset|check)/gi, '$1. ')
     .replace(/\s+(?=(?:walking|flying|bringing|sending|driving) (?:her|him|them) (?:to|in|over)\b)/gi, '. ')

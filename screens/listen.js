@@ -6,10 +6,10 @@ const PROBLEM = { 'not-allowed': 'Chrome needs your OK to use the microphone. Th
 
 /** Puts right what gets misheard over a walkie: words that sound like set talk, and names that are nearly somebody's. */
 export function mend(text, names = []) {
-  let t = text.trim().replace(/\b(?:boogie|bogie|bogy|boogy|bogeyman)\b/gi, 'bogey').replace(/^coffee\b(?=[,.!]|\s+(?:that|first|flying|landed))/i, 'Copy').replace(/\blanded a (base camp|set|hair|wardrobe)\b/gi, 'landed at $1').replace(/\bmartinis\b/gi, 'martini').replace(/\bse[ea] stand/gi, 'C-stand')
+  let t = text.trim().replace(/\b([ap])\.m\.(?= tomorrow| today|,| on\b)/gi, (_, p) => `${p.toUpperCase()}M`).replace(/\b(?:boogie|bogie|bogy|boogy|bogeyman)\b/gi, 'bogey').replace(/^coffee\b(?=[,.!]|\s+(?:that|first|flying|landed))/i, 'Copy').replace(/\blanded a (base camp|set|hair|wardrobe)\b/gi, 'landed at $1').replace(/\bmartinis\b/gi, 'martini').replace(/\bse[ea] stand/gi, 'C-stand')
     // Times come through as "1.30", and one word as another that sounds like it.
     .replace(/\b(\d{1,2})\. ?([0-5]\d)\b/g, '$1:$2').replace(/\bfirst position is\b/gi, 'first positions').replace(/\b(first|second) teams (?=on|is|in|at|moving|walking|travel)/gi, '$1 team is ').replace(/\b(got|get|gets|landed|back) to that\b(?=[.!]*$)/gi, '$1 to set')
-    .replace(/^(?:here|harry'?s?|heron|her) needs\b/i, 'Hair needs').replace(/\b(on|from|in) here for\b/gi, '$1 hair for');
+    .replace(/^(?:here|harry'?s?|heron|her) needs\b/i, 'Hair needs').replace(/\b(on|from|in) here for\b/gi, '$1 hair for').replace(/\blanded in here\b(?=[.!?]*$)/i, 'landed in hair').replace(/\b(bogey (?:by|at|near) the) game\b/gi, '$1 gate');
   // Small words it swaps: "Do we get a sandbag", "a PA of crafty", "Nora's, about two minutes out", "Elias pickup is 6:15", "at 105".
   t = t.replace(/^do we get (?=an? |the |some |lunch|two|three|\d)/i, 'Can we get ').replace(/\bhoney wagon/gi, 'honeywagon').replace(/\b(pas?) of (?=crafty|base camp|set|hair|wardrobe|holding)/gi, '$1 at ')
     .replace(/^(\p{Lu}\p{L}+'s),/u, '$1').replace(/^goal (?=(?:is|got|has been) (?:pushed|moved|bumped))/i, 'Call ').replace(/\b(at|to) (1[0-2]|[1-9])([0-5]\d)\b(?=[.,?!]*$)/gi, '$1 $2:$3');

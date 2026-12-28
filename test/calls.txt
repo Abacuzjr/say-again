@@ -846,3 +846,5 @@ Smoke coming out of the genny.  =>  Fire at the genny
 Need a ladder at camera  >  Need a ladder at base camp  =>  Bring a ladder to base camp
 Need a ladder at camera  >  Need the ladder at base camp  =>  Bring the ladder to base camp
 Need a ladder  >  Need a ladder at camera  =>  Bring a ladder to camera
+Crew call is seven AM tomorrow  =>  Tomorrow's call time is 7 AM
+Crew call is 7 A.M. Tomorrow.  =>  Tomorrow's call time is 7 AM
