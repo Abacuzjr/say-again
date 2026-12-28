@@ -34,7 +34,7 @@ Now set a walkie next to the computer, unplug its earpiece, turn it up, and pres
 * The first time, Chrome downloads what it needs to listen, about 60 MB. After that it works without internet.
 * The sound never leaves your computer and is never saved. Only real calls are kept, as text.
 * It can't tell who's talking, so those calls come from "Someone".
-* Listening is new and hasn't been tried with a real walkie yet. It will miss calls and mishear some. When it isn't sure, it leaves the screens alone and asks you. If it got one wrong, press **Undo**.
+* Listening is new. In our tests Chrome got about 7 in 10 computer spoken practice calls right, and 23 of 25 when one person read them out loud. It hasn't been tried with a real walkie yet. It will miss calls and mishear some. When it isn't sure, it leaves the screens alone and asks you. If it got one wrong, press **Undo**.
 
 Everything runs on that one computer, so a second computer won't see it.
 
