@@ -137,7 +137,7 @@ const RULES = [
   // The director, a department or "they" want someone
   [/^(they|hair and makeup|hair|makeup|wardrobe|the director|director|camera|sound|props)(?:'re| are|'s| is) asking for (?=\S)/, '$1 needs '],
   [/\bwants? to see\b/g, 'needs'],
-  [/^(?:the )?(?:director|they|he|she) needs? (.+?)(?: on set)?$/, "we're ready for $1"],
+  [/^(?:the )?(?:director|they|he|she) needs? (?!an?\b|some\b|more\b|another\b)(.+?)(?: on set)?$/, "we're ready for $1"],
   // Small words
   [/ (?:back )?to you$/g, ''],
   [/\bget (.+?) turned (?:back )?(on|off)\b/g, 'turn $1 $2'],

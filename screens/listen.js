@@ -24,9 +24,10 @@ export const calls = (text, names) => mend(text, names)
   .replace(/(?<!\b(?:you|a|the|of|they|anyone|anybody|not|didn't|hard|extra|new|this)) +(?=(?:copy|roger)\b(?! of))/gi, '. ').replace(/\b((?:copy|roger) that) +(?=\w)/gi, '$1. ')
   .replace(/(?<!\b(?:line|said|says|saying|rehearsing)) +(?=cut,? (?:moving on|going again|check the gate|back to one)\b|lock it up\b|that's a wrap\b)/gi, '. ').replace(/\b(rolling)(?:[,.! ]+rolling)+\b/gi, '$1')
   .replace(/([.!?,])\.(?= )/g, '$1')
+  .replace(/[.!]\s+(?=(?:can|could) (?:you|someone|somebody|anyone) (?:please )?confirm\b)/gi, ', ')
   .split(/(?<=[.!?])\s+/)
   .flatMap(s => /\b(?:fire|smoke|medic|ambulance|911|bleeding|collapsed|breathing|choking)\b/i.test(s)
-    ? s.split(/(?:,\s+|,? (?:and|also) )(?=(?:bring|send|get|grab|run|need) (?!.*\b(?:medic|ambulance)\b))/i) : [s])
+    ? s.split(/(?:,\s+|,? (?:and|also) )(?=(?:bring|send|get|grab|run|need) (?!help\b)(?!.*\b(?:medic|ambulance)\b))/i) : [s])
   .map(s => s.replace(/^[a-z]/, c => c.toUpperCase())).filter(s => /\w/.test(s));
 
 // Don't store unrelated room talk alongside a call. Keep context when

@@ -223,7 +223,8 @@ test('a reason on the end does not lose the call', () => {
   expect("Camera needs a ladder, it's too high", 'Bring a ladder to camera');
   expect('Wardrobe needs Elias, because his zip broke', 'Bring Elias to wardrobe');
   expect("Sound needs batteries because theirs died", 'Bring batteries to sound');
-  expect('My sister needs money because she lost her job');
+  for (const s of ['My sister needs money because she lost her job', "My mom needs a ride, she's stuck", 'My wife needs a coffee']) expect(s);
+  expect('Walk background back down to holding', 'Bring background to holding');
 });
 test('quarter to, ten past and the rest are the right time', () => {
   for (const [s, at] of [['quarter to one', '12:45'], ['a quarter to seven', '6:45'], ['quarter till two', '1:45'], ['ten to one', '12:50'], ['five past one', '1:05'], ['quarter past one', '1:15'], ['twenty five to two', '1:35'], ['quarter to six AM', '5:45 AM']]) expect(`Lunch is at ${s}`, `Lunch at ${at}`);
@@ -251,11 +252,72 @@ test('emergencies said other ways still go up', () => {
   expect("The stunt guy's down and not moving", 'Medic needed');
 });
 test('pretend trouble and trouble at home are not emergencies here', () => {
-  for (const s of ['The ambulance picture car is outside', 'Bring the picture ambulance to set', 'The ambulance is at base camp', "I'm choking on this script", 'Shoot the passed out scene next', 'The director is smoking outside', "Don't touch that, you'll get electrocuted", 'My dad has chest pain', 'My brother broke his arm']) assert.deepEqual(board(s), board(), s);
+  for (const s of ['The ambulance picture car is outside', 'The ambulance is at base camp', "I'm choking on this script", 'Shoot the passed out scene next', 'The director is smoking outside', "Don't touch that, you'll get electrocuted", 'My dad has chest pain', 'My brother broke his arm']) assert.deepEqual(board(s), board(), s);
   expect("Nora's bleeding makeup needs a touch up", 'Bring a touch up to makeup');
+  expect('Bring the picture ambulance to set', 'Bring the picture ambulance to set');
   // When it could be here, it goes up.
   expect('My daughter is choking', 'Medic needed');
   expect('My son collapsed at crafty', 'Medic needed at crafty');
   expect('Somebody collapsed in the makeup trailer', 'Medic needed at the makeup trailer');
   expect('The ambulance is needed at the gate', 'Medic needed at the gate');
+});
+
+test('people are never sent towards an emergency', () => {
+  for (const s of ['A battery is smoking, get everyone out', "The lamp's smoking, get everyone off set", 'Fire at the warehouse, get everybody out of there', 'Man down by the gate, get everyone out of the street'])
+    assert.ok(open(s).length === 1 && /^(?:Smoke|Fire|Medic)/.test(open(s)[0]), s);
+  expect('Get everyone back to set', 'Bring everyone to set');
+});
+test('asking if it is clear does not clear it', () => {
+  for (const [first, next] of [['Man down by the flag truck', 'Medic clear, can you confirm?'], ['The rain rig caught fire', 'Fire is out, can you confirm'], ['Fire at the gate', "Fire's out, right?"]]) {
+    assert.deepEqual(open(first, next), open(first), next);
+    assert.deepEqual(open(first, ...calls(next.replace(', can', '. Can'), names)), open(first), next);
+  }
+  assert.deepEqual(open('Fire at the gate', "Fire is out. Where's Nora?"), ['Find Nora']);
+});
+test('a new emergency survives the last one being cleared', () => {
+  const then = (a, b, ...left) => assert.deepEqual(open(a, b), left, b);
+  then('Man down by the cable cart', 'Medic clear, another man down at the crane', 'Medic needed at the crane');
+  then('The rain rig caught fire', 'Fire is out, but the battery is still smoking', 'Smoke at the battery');
+  then('The rain rig caught fire', 'Fire is out, the lamp caught fire on stage eight', 'Fire at the stage eight');
+  then('The rain rig caught fire', 'False alarm on the fire, Mina was hit by a car at holding', 'Medic needed for Mina at holding');
+});
+test('the pretend and family rules do not hide real trouble', () => {
+  expect('We have an unconscious stunt performer by the stairs', 'Medic needed at the stairs');
+  expect('Unconscious makeup artist at the mirror', 'Medic needed at the mirror');
+  expect('The prop ambulance is on fire by the trucks', 'Fire at the trucks');
+  expect('The ambulance caught fire beside the stage', 'Fire beside the stage');
+  expect('Someone was hit by a car near the prop ambulance', 'Medic needed at the prop ambulance');
+  expect('The ambulance is badly needed at the back gate', 'Medic needed at the back gate');
+  expect("My dad is having chest pain right now, he's here on set", 'Medic needed on set');
+  expect('My partner just got electrocuted, send help', 'Medic needed');
+  expect('My brother has chest pain at home in Boston');
+});
+test('emergencies are heard however they are said, with everything around them', () => {
+  expect("We've got a man down here at the cable ramp", 'Medic needed at the cable ramp');
+  expect('Man down, stage seven, send help', 'Medic needed at the stage seven');
+  expect('Medics to the camera truck', 'Medic needed at the camera truck');
+  expect('A van hit a PA at the loading bay', 'Medic needed at the loading bay');
+  expect('Nora was struck by a golf cart in the lot', 'Medic needed for Nora at the lot');
+  expect('The electrician got an electric shock at the distro box', 'Medic needed at the distro box');
+  expect("There's a burning rig over the dance floor", 'Fire over the dance floor');
+  expect('The heater in base camp is smoking', 'Smoke at base camp');
+  expect('Camera needs another battery, the old one is smoking at video village', 'Bring another battery to camera', 'Smoke at video village');
+  expect('Fire in the paint shop, Elias was hit by a car at the gate', 'Fire at the paint shop', 'Medic needed for Elias at the gate');
+  expect('Fire at the gate and a light fell on Mina at camera', 'Fire at the gate', 'Medic needed for Mina at camera');
+  assert.equal(board('Rolling on both cameras', 'Cut, someone was hit by a car at the crossing').set.name, 'cut');
+});
+test('saying it did not happen is not an alert', () => {
+  for (const s of ["Don't call the fire department, we're rehearsing", "Mina wasn't electrocuted, she's fine", 'No one was hit by a car in the lot', "There's no allergic reaction, it was just makeup", "We're rehearsing where she gets hit by a car", 'The truck hit traffic', 'The candles are burning on the table', 'The coffee is burning hot']) assert.deepEqual(open(s), [], s);
+});
+test('longer moves, two times and noon', () => {
+  expect('Send Nora from holding to hair, Elias to set and Mina to wardrobe', 'Bring Nora to hair', 'Bring Elias to set', 'Bring Mina to wardrobe');
+  expect('Send Nora to hair, Elias to makeup, Mina to camera, then lock the gate', 'Bring Nora to hair', 'Bring Elias to makeup', 'Bring Mina to camera', 'Keep people out of the gate');
+  expect('Send Mina to the vans, Nora to hair, Elias to the gate and hold all traffic', 'Bring Mina to the vans', 'Bring Nora to hair', 'Bring Elias to the gate', 'Stop traffic');
+  expect('Bring a chair from the truck to set and lock the gate', 'Bring a chair to set', 'Keep people out of the gate');
+  expect('Crew call is quarter to seven and lunch at five past one', 'Call time at 6:45', 'Lunch at 1:05');
+  expect('Lunch at quarter to twelve PM', 'Lunch at 11:45 AM');
+  expect('Wrap at ten to twelve AM', 'Wrap at 11:50 PM');
+  expect("We need a fan at video village because it's getting hot", 'Bring a fan to video village');
+  expect("Nora needs a coat, it's cold, and Elias needs a towel", 'Bring a coat to Nora', 'Bring a towel to Elias');
+  assert.equal(state("We're on the martini now?"), null);
 });

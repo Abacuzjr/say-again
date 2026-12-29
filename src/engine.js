@@ -3,7 +3,7 @@
 import { actors } from './actors.js';
 import { DEPTS, everyday, urgent } from './calls.js';
 import { plainly } from './plainly.js';
-import { NUM, NUMS, TIME, incidents, clean, cleanTime, esc, nameKey, showName } from './shared.js';
+import { NUM, NUMS, TIME, incidents, notHome, KIN, clean, cleanTime, esc, nameKey, showName } from './shared.js';
 
 const HOURS = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve', PAST = { fifteen: 15, twenty: 20, thirty: 30, forty: 40, 'forty five': 45, 'forty-five': 45 };
 
@@ -35,7 +35,7 @@ const SCHED = '(first shot|lunch|dinner|second meal|last man|call time|crew call
 
 // "Quarter to one" is 12:45, and "ten past six" is 6:10. Not "five to ten minutes".
 const MINS = { quarter: 15, five: 5, ten: 10, twenty: 20, 'twenty five': 25, 'twenty-five': 25 };
-const PAST_TO = new RegExp(`(?<=\\b(?:at|is|to|until|till|by|around|about|now) )(?:an? )?(${Object.keys(MINS).reverse().join('|')}|5|10|20|25) (to|till?|of|before|past|after) (${HOURS}|1[0-2]|[1-9])(?=$|[.,?!;]| (?:[ap]\\.?m\\b|today|tomorrow|tonight|now|instead|please|everybody|everyone|guys)\\b)`, 'gi');
+const PAST_TO = new RegExp(`(?<=\\b(?:at|is|to|until|till|by|around|about|now) )(?:an? )?(${Object.keys(MINS).reverse().join('|')}|5|10|20|25) (to|till?|of|before|past|after) (${HOURS}|1[0-2]|[1-9])( ?[ap]\\.?m\\b)?(?=$|[.,?!;]| (?:and|but|then|today|tomorrow|tonight|now|instead|please|everybody|everyone|guys)\\b)`, 'gi');
 
 function pieces(text) {
   text = incidents(text).join('; ').replace(/\b(get|bring|take) ([^;.!?]+?) from ([^;.!?]+?) and bring it to /gi, '$1 $2 to ')
@@ -47,29 +47,33 @@ function pieces(text) {
     .replace(/, (?:we're )?going again\b/i, '. going again')
     .replace(/^(cut), (hold )/i, '$1. $2')
     .replace(/\b(at|is) (?:midnight|noon)(?: tonight)?\b/gi, x => /midnight/i.test(x) ? 'at 12 AM' : 'at 12 PM')
-    .replace(PAST_TO, (_, m, way, h) => { const n = MINS[m.toLowerCase()] ?? +m, on = NUM[h.toLowerCase()] ?? +h; return /past|after/i.test(way) ? `${on}:${String(n).padStart(2, '0')}` : `${on === 1 ? 12 : on - 1}:${60 - n}`; })
+    .replace(PAST_TO, (_, m, way, h, half = '') => { const n = MINS[m.toLowerCase()] ?? +m, on = NUM[h.toLowerCase()] ?? +h, late = /past|after/i.test(way);
+      // Ten to twelve AM is still PM.
+      if (half && !late && on === 12) half = /a/i.test(half) ? ' PM' : ' AM';
+      return (late ? `${on}:${String(n).padStart(2, '0')}` : `${on === 1 ? 12 : on - 1}:${60 - n}`) + half; })
     .replace(new RegExp('\\b(' + HOURS + ') (' + Object.keys(PAST).join('|') + ') (?=[ap]m\\b)', 'gi'), (_, h, m) => NUM[h.toLowerCase()] + ':' + PAST[m.toLowerCase()] + ' ');
   return text.replace(/((?:^|[.?!;]\s+)(?:scene|slate|ready|insert|pickup)\b[^.?!;]*?),\s+(?=take\b)/gi, '$1 ')
     .replace(/[’‘]/g, "'").replace(/\b(lunch|call time|call|dinner|wrap|pickup)'s\b/gi, '$1 is').replace(/(?<=\w)-(?=minutes?\b)/gi, ' ').replace(/\b([ap])\.m\./gi, (x, p, i, line) => p.toUpperCase() + (/^ (?!tomorrow\b|today\b)/i.test(line.slice(i + x.length)) ? 'M.' : 'M')).replace(new RegExp(`\\b(${HOURS}) (?=[ap]m\\b)`, 'gi'), h => `${HOURS.split('|').indexOf(h.trim().toLowerCase()) + 1} `).replace(/\bstand in(?=s?\b(?! for))/gi, 'stand-in').replace(/, (?=(?:first|second) team\b)/gi, '. ').replace(/\bmake up\b(?! (?:for|the|your))/gi, 'makeup').replace(/\b(lunch) (?=back (?:in )?at \d)/gi, '$1. ')
     .replace(/\s+(?=(?:hair|makeup|wardrobe|camera|props|sound|grip) (?:needs?|wants?)\b)/gi, '. ')
     .replace(/\b(cut|good|clean)\s+(?=going again|moving on|back to one|reset|check)/gi, '$1. ')
     .replace(/\s+(?=(?:walking|flying|bringing|sending|driving) (?:her|him|them) (?:to|in|over)\b)/gi, '. ')
-    .split(/(?<=[.?!;])\s+|,?\s+(?:and|but|also)\s+(?=(?:i|i'm|we|we're|she|he|they|lunch|dinner|call|wrap|tell|let|bring|take|send|get|grab|need|have)\b)|,\s+(?=(?:rolling|moving on|back to one|going again|check the gate|checking the gate)\b)|(?<=\S \S+),\s+(?=\S+ (?:is|has) (?:with )?(?:her|him|them)\b)|(?<=\S \S+),\s+(?=(?:tell|let|bring|take|bringing|heading|walking|she|he|they|we|someone|somebody|i|cut|hold|back in|back at|need|can|send|get|give|cover|everyone inside|breakfast|(?:\d+|two|three|five|ten|fifteen|twenty) minutes? to)\b)/i)
+    .split(/(?<=[.?!;])\s+|,?\s+(?:and|but|also)\s+(?=(?:i|i'm|we|we're|she|he|they|lunch|dinner|call|wrap|tell|let|bring|take|send|get|grab|need|have)\b)|,?\s+and\s+(?=(?!makeup\b)\S+ needs\b)|,\s+(?=(?:rolling|moving on|back to one|going again|check the gate|checking the gate)\b)|(?<=\S \S+),\s+(?=\S+ (?:is|has) (?:with )?(?:her|him|them)\b)|(?<=\S \S+),\s+(?=(?:tell|let|bring|take|bringing|heading|walking|she|he|they|we|someone|somebody|i|cut|hold|back in|back at|need|can|send|get|give|cover|everyone inside|breakfast|(?:\d+|two|three|five|ten|fifteen|twenty) minutes? to)\b)/i)
     .map(s => s.trim()).filter(s => /[^.?!;,\s]/.test(s));
 }
 
 // "Send Nora to set, Elias to hair and Mina to camera" is a call for each of them.
 function eachTrip(p, people) {
   const [, verb = '', list] = p.replace(/[.?!]+$/, '').match(/^((?:(?:can|could) (?:you|we|someone|somebody) )?(?:please )?(?:send|take|bring|walk|get|run|move) )?(.+)$/i), trips = [];
-  if (/\bfrom\b/i.test(list)) return null;
   let held = '';
-  for (const bit of list.replace(/\bhair and makeup\b/gi, 'hair & makeup').split(/,\s+(?:and )?|\s+and\s+/i)) {
+  // Where they're coming from doesn't matter.
+  for (const bit of list.replace(/\bhair and makeup\b/gi, 'hair & makeup').replace(/ from (?:(?! to |, | and ).)+(?= to )/gi, '').split(/,\s+(?:and )?|\s+and\s+/i)) {
     held += (held && ' and ') + bit;
     if (/ to /i.test(bit)) { trips.push(held); held = ''; }
   }
   // "And lock up the door" on the end is a call of its own.
+  held = held.replace(/^then /i, '');
   const after = /^(?:lock|hold|tell|let|get|grab|find|check|call|turn|kill|open|close|watch|clear) \w/i.test(held) ? [held] : [];
-  if ((held && !after.length) || trips.length < 2 || trips.some(t => t.split(/ to /i).length !== 2)) return null;
+  if ((held && !after.length) || trips.length + after.length < 2 || !trips.length || trips.some(t => / from /i.test(t) || t.split(/ to /i).length !== 2)) return null;
   // With no "send" or "bring", it has to be about people.
   if (!verb && !trips.every(t => people.some(n => t.toLowerCase().startsWith(n + ' ')))) return null;
   // "Two chairs to set and three to hair" is three chairs. "And then to base camp" is a second stop, so keep the first.
@@ -119,11 +123,12 @@ export function parse(text, speaker = 'You', ctx = {}) {
   // How it's said in Britain, Australia and Canada.
   text = text.replace(/\b(?:does |has |do )?any(?:one|body) (?:have|got|has) eyes on (?=(?:the|a|an|my|our)\b)/i, 'find ').replace(/\blet 'er rip\b/gi, '');
   text = text.replace(/\bh ?m ?u\b/gi, 'hair and makeup').replace(/\bmake-up\b/gi, 'makeup');
+  text = notHome(text).replace(/\bmedics\b/gi, 'medic').replace(/\b(hold|stop) all (?=(?:the )?traffic\b)/gi, '$1 ');
   for (const [r, us] of BRITISH) text = text.replace(r, us);
   text = text.replace(/\b(?:the |our )?(?:actors|cast)\b(?! (?:list|number|trailer|tent|is on the))/gi, 'first team').replace(/\b(?:the |our )?(?:extras|bg)\b/gi, 'background').replace(/\b(?:the |our )?stand[- ]ins\b/gi, 'second team');
   // "Background, we need you on set."
   text = text.replace(/\b(first team|second team|background), (?!thank)(.*?)\b(?<!thank )you\b/gi, '$2$1');
-  const actions = everyoneNamed(pieces(text), [...GROUPS, ...names]).flatMap(piece => {
+  let actions = everyoneNamed(pieces(text), [...GROUPS, ...names]).flatMap(piece => {
     if (/^\W*(?:scene|slate|ready|insert|pickup)\b.*\btake\b/i.test(piece)) return NOTHING;
     const make = p => { const r = read(p, names, speaker, ctx, shown); return r.some(o => garbled(o, speaker)) ? NOTHING : r; };
     const ops = make(piece);
@@ -132,6 +137,11 @@ export function parse(text, speaker = 'You', ctx = {}) {
     const bits = piece.split(/, /).flatMap(make).filter((o, _, all) => !(o.op === 'take' && !o.key && all.some(x => x.op === 'state')));
     return bits.some(o => o.op !== 'none') ? bits : ops;
   });
+  // "Medic clear, can you confirm?" isn't clear until somebody says so.
+  const doubt = /(?<!\bi )(?<!\bwe )\b(?:can|could|please|need|someone|somebody|anyone|anybody)\b[^.!?]*\bconfirm\b|\bconfirm\?/i.test(text) || (text.match(/[^.!?]*\?/g) || []).some(q => /\b(?:clear|cleared|out|over|handled|false alarm)\b/i.test(q));
+  if (doubt) actions = actions.filter(o => o.op !== 'over' && !(o.op === 'clear' && /^a:(?:medic|fire|smoke)/.test(o.key)));
+  // "Man down, send help": the medic is the help.
+  if (actions.some(o => o.kind === 'alert' && /^(?:medic|fire)$/.test(o.what))) actions = actions.filter(o => !(o.kind === 'item' && /^(?:more )?help$/.test(o.what)));
   // "Elias isn't breathing, get a medic to stage four" describes one patient.
   const medics = actions.filter(o => o.what === 'medic' && o.kind === 'alert');
   if (medics.length === 2 && !/[.?!;]\s/.test(text) &&
@@ -190,14 +200,17 @@ function read(piece, names, speaker, ctx, shown) {
   if (asks && /\b(?:clear|cleared|handled|is out|taken care of|false alarm)\b/.test(s) && /\b(?:fire|smoke|lightning|medic|false alarm)\b/.test(s)) return [{ op: 'none', no: true }];
   const always = urgent(s, person, asks); if (always) return always;
   if (/\b\d{1,2}:[6-9]\d\b|\b(?:2[4-9]|[3-9]\d):\d\d\b/.test(s)) return NOTHING;
+  // "Get everyone out" is the opposite of bringing them to set.
+  if (/\b(?:get|clear|move|keep|pull|walk) (?:everyone|everybody|people|the crew|the cast|first team|background|them|us|all of \w+) (?:the \w+ )?(?:back |well |all )?(?:out|off|away|back|clear|outside)\b(?! (?:\w+ )?(?:to|in)\b)/i.test(raw)) return [{ op: 'none', no: true }];
+  // "Nora needs a jacket, it's cold" is still a jacket. Someone who isn't on the crew is just talk.
+  const why = s.match(/^((?:(.+?) )?(?:needs?|wants?|get|bring|grab) .+?),? (?:(?<=, )(?:it's|she's|he's|they're)|because|'?cause)\b/);
+  if (why) { if (why[2] && !person(why[2]) && !new RegExp(`^(?:the )?(?:${DEPTS}|we|i)$`).test(why[2])) return [{ op: 'none', no: true }]; s = why[1]; }
   // "Are we rolling?" and "we're not rolling" don't mean rolling.
   if (/\b(not|don't(?! let )|do not|isn't|aren't|hasn't|haven't|didn't|never|can't)\b/.test(s) || (asks && /^(is|are|did|do|does|was|were|have|has (?!any)|am|should|when)\b/.test(s))) return [{ op: 'none', no: true }];
   // "Nora might be in wardrobe" isn't Nora being there.
   if (/\b(?:might|may|could|should|must|supposed to) be (?:in|at|on|here|there|with|by|near|back|ready|done|wrapped|over)\b|\bprobably\b|^(?:maybe|i think|i guess|not sure)\b/.test(raw.toLowerCase()) && !/\b(?:needs?|get|bring|send|wants?|late)\b|\d+ minutes? out$/.test(s)) return [{ op: 'none', no: true }];
-  // "Nora needs a jacket, it's cold" is still a jacket. Someone who isn't on the crew is just talk.
-  const why = s.match(/^((.+?) (?:needs?|wants?) .+?),? (?:(?<=, )(?:it's|she's|he's|they're)|because|'?cause)\b/);
-  if (why) { if (!person(why[2]) && !new RegExp(`^(?:the )?(?:${DEPTS}|we|i)$`).test(why[2])) return [{ op: 'none', no: true }]; s = why[1]; }
-  if (/^(?:cut the (?!camera|sound)|hold my |my (?:kid|child|son|daughter) |need a second to )|\b(?:rehearsing the line|a wrap, (?:on|for))\b/i.test(s) ||
+  if (new RegExp(`^(?:my|his|her|their|your) (?:\\w+ )?(?:${KIN}|child) `).test(s)) return [{ op: 'none', no: true }];
+  if (/^(?:cut the (?!camera|sound)|hold my |need a second to )|\b(?:rehearsing the line|a wrap, (?:on|for))\b/i.test(s) ||
       /\brolling\b.*\btomorrow\b/i.test(raw)) return [{ op: 'none', no: true }];
   if (/\bwill be (?:at|in|on) /i.test(raw)) {
     const eta = s.match(/^(.+?) is (?:at|in|on) (.+?) in (\d+)(?: minutes?)?$/), who = eta && person(eta[1]);
@@ -287,6 +300,8 @@ function read(piece, names, speaker, ctx, shown) {
 
   // 5. The state of the set.
   const state = STATES.map(([r, name]) => [s.search(r), name]).filter(x => x[0] >= 0).sort((a, b) => b[0] - a[0])[0];
+  // "We're on the martini now?" is asking.
+  if (state && asks && /^(?:rolling|martini|abby|wrap)$/.test(state[1]) && s.split(' ').length > 2) return [{ op: 'none', no: true }];
   if (state) return [{ op: 'state', state: state[1] }];
 
   // 6. Asks.
