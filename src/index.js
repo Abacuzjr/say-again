@@ -25,7 +25,7 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
   const strip = (i, status) => ({ id: i.id, status, kind: i.kind, say: say(i), who: i.who || null, by: i.by || null, minutes: i.mins || null, departments: i.depts });
   const mine = list => department ? list.filter(s => s.departments.includes('all') || s.departments.includes(department)) : list;
   let away = null;
-  const mark = i => JSON.stringify([say(i), i.by, i.mins ?? null, i.asks ?? null]);
+  const mark = i => JSON.stringify([say(i), i.by, i.mins ?? null, i.asks ?? null, i.reported]);
   const snap = () => ({ items: [...board.open], open: new Map(board.open.map(i => [i.id, mark(i)])), done: new Set(board.done.map(i => i.id)), where: JSON.stringify(board.where) });
   const set = () => board.state && { name: board.state, say: states[board.state][0], means: states[board.state][1] };
   const changes = was => {
@@ -62,6 +62,7 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
       return {
         heard: text, speaker, at,
         set: state ? set() : null,
+        ...(undid && changed && { corrected: true }),
         strips: mine(strips),
         note: t && { term: t.term, means: t.means },
         // It isn't sure, so this is a guess in words. It never changes the board.
@@ -78,7 +79,7 @@ export function sayAgain({ crew = [], cast = [], department = null, lang = 'en' 
     leave() { away = { ...snap(), state: board.state }; },
     back() {
       if (!away) return null;
-      const r = { set: away.state === board.state ? null : set(), strips: mine(changes(away)) }; away = null; return r;
+      const r = { set: away.state === board.state ? null : set(), strips: mine(changes(away)), people: people().filter(p => JSON.stringify(JSON.parse(away.where)[p.who]) !== JSON.stringify(board.where[p.who])) }; away = null; return r;
     },
     /** How many things got done. */
     get done() { return board.done.length; },

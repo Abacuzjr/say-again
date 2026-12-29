@@ -7,6 +7,7 @@ export interface Person { who: string; where: string }
 export interface Term { term: string; means: string; group: string; say: string | null; also: string[] }
 export interface Board { set: SetState | null; open: Strip[]; people: Person[] }
 export interface Heard {
+  corrected?: boolean;
   heard: string; speaker: string; at: string | null;
   /** Only when the call changed what the set is doing. */
   set: SetState | null;
@@ -25,7 +26,7 @@ export interface SayAgain {
   hear(text: string, options?: { speaker?: string; at?: string | null; plan?: boolean }): Heard;
   board(): Board;
   leave(): void;
-  back(): { set: SetState | null; strips: Strip[] } | null;
+  back(): { set: SetState | null; strips: Strip[]; people: Person[] } | null;
   readonly done: number;
   report(): Report;
 }

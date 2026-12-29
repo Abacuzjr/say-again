@@ -8,13 +8,13 @@ const DEMO = { show: 'Motel Picture', day: '4 of 12', place: 'Motel, pool side',
 // date is the midnight the day started from, so a shoot that runs past midnight keeps counting up.
 const EMPTY = { date: 0, show: '', day: '', place: '', lunch: '', wrap: '', people: [], log: [] };
 // Some private windows can't save, so keep a copy in memory. It works until the window is closed.
-const kept = {};
+const kept = {}, unsaved = new Set();
 // Real days are shared by every window. Whether you're looking at the demo is up to each window.
 const mode = v => { try { if (v !== undefined) sessionStorage.setItem('say-again-demo-on', v); return JSON.parse(sessionStorage.getItem('say-again-demo-on')); } catch { return demo ?? null; } };
 /** True when this computer has no room left. The day then lives in this window only. */
 export let full = false;
-const read = (k, or) => { let v = null; try { if (!full || !(k in kept)) v = localStorage.getItem(k); } catch { /* use the copy */ } return JSON.parse(v ?? kept[k] ?? 'null') ?? or; };
-const write = (k, v) => { kept[k] = JSON.stringify(v); try { localStorage.setItem(k, kept[k]); full = false; } catch (e) { full = /quota/i.test(e.name) || full; } };
+const read = (k, or) => { let v = null; try { if (!unsaved.has(k)) v = localStorage.getItem(k); } catch { /* use the copy */ } return JSON.parse(v ?? kept[k] ?? 'null') ?? or; };
+const write = (k, v) => { kept[k] = JSON.stringify(v); try { localStorage.setItem(k, kept[k]); unsaved.delete(k); } catch { unsaved.add(k); } full = unsaved.size > 0; };
 const copy = v => JSON.parse(JSON.stringify(v));
 export let demo, day;
 export const load = () => { demo = mode() ?? read('say-again-demo-on', true); mode(demo); day = read(demo ? 'say-again-demo' : 'say-again-day', copy(demo ? DEMO : EMPTY)); rejoin(); };
@@ -62,7 +62,7 @@ function hear({ text, as, speaker, min }) {
     if (was >= 0) { done.splice(was, 1); continue; }
     const old = asked[s.id], due = s.minutes ? min + s.minutes : null;
     if (old?.before && BACK.test(text)) asked[s.id] = old.before;
-    else if (s.status === 'new') asked[s.id] = { by: speaker, min, minutes: s.minutes, due };
+    else if (s.status === 'new' || (s.kind === 'alert' && s.status === 'changed')) asked[s.id] = { by: speaker, min, minutes: s.minutes, due };
     // Somebody else passing it along doesn't start the time over.
     else if (s.status === 'changed' && s.kind === 'delay') { if (!old || old.minutes !== s.minutes || old.by === speaker || min > old.due) asked[s.id] = { by: speaker, min, minutes: s.minutes, due, before: old }; }
     else if (s.status === 'changed' && old && old.minutes !== s.minutes) asked[s.id] = { ...old, minutes: s.minutes, due, before: old };
@@ -99,7 +99,7 @@ export function jobs({ name, role }) {
   const v = view(role), open = radio.board().open.filter(s => !['alert', 'time'].includes(s.kind)), late = s => /^(delay|late|eta)$/.test(s.kind);
   // First team can still be waiting on someone else once this actor is there.
   const at = radio.board().people.find(p => named(p.who) === name)?.where, there = s => s.who === 'first team' && s.say === `Bring first team to ${at}`;
-  const mine = s => (s.by && named(s.by) === name) || (v === 'ad' ? true : v === 'cast' ? (named(s.who) === name || (s.who === 'first team' && !there(s))) && (/^(?:move|find|mic)$/.test(s.kind) || RIDE.test(s.say)) : v === 'talent' ? s.departments.includes('talent') && !late(s) : v === 'pa' ? !s.departments.includes('talent') && !s.by : s.departments.includes(v) || s.departments.includes('all'));
+  const mine = s => (s.by && s.by !== 'Someone' && named(s.by) === name) || (v === 'ad' ? true : v === 'cast' ? (named(s.who) === name || (s.who === 'first team' && !there(s))) && (/^(?:move|find|mic)$/.test(s.kind) || RIDE.test(s.say)) : v === 'talent' ? s.departments.includes('talent') && !late(s) : v === 'pa' ? !s.departments.includes('talent') && !s.by : s.departments.includes(v) || s.departments.includes('all'));
   return open.filter(mine).map(s => ({ ...s, say: plain(s.say) })).sort((a, b) => (over(b) > 0) - (over(a) > 0) || !!a.by - !!b.by || wait(b) - wait(a));
 }
 /** The same job, said to the actor it's about. */
@@ -114,7 +114,7 @@ export function undo() { const c = day.log.pop(); if (c?.id) day.gone = [...(day
 
 // ---- The people on the crew. Each needs a name, and so a screen, of their own ----
 export const slug = s => { const x = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, ''); return !x || ['the-day', 'set-up'].includes(x) ? x + '-' : x; };
-export const taken = (name, but) => day.people.some(p => p.name !== but && (slug(p.name) === slug(name) || nameKey(p.name) === nameKey(name)));
+export const taken = (name, but) => nameKey(name) === 'someone' || day.people.some(p => p.name !== but && (slug(p.name) === slug(name) || nameKey(p.name) === nameKey(name)));
 export const tidy = s => s.replace(/\s+/g, ' ').trim();
 export const remove = name => { day.people = day.people.filter(p => p.name !== name); save(); };
 // What was said stays as it was said. `as` is how to hear it now that the name is different.

@@ -14,3 +14,20 @@ export const showName = n => { const t = n.trim(); return t && t === t.toLowerCa
 export const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const clean = s => s.replace(/^(the|that|this|those|these|an?|some|her|his|their|my)\s+/, '').replace(/\b(please|real quick|right now|asap|over|now)\b/g, '').replace(/\s+/g, ' ').replace(/[,.!?\s]+$/, '').trim();
 export const cleanTime = t => t.replace(/\./g, '').replace(/\s+/g, ' ').trim().toUpperCase().replace(/(\d)([AP]M)$/, '$1 $2');
+
+// A transmission can contain a slate, a job and several independent incidents.
+// Split before interpreting either the slate or the location of an emergency.
+const incident = /^(?:(?:there's|there is|we have|we've got|i (?:can )?(?:see|smell)) )?(?:an? |some )?(?:fire(?! (?:drill|marshal|exit|truck|safety|extinguisher))|smoke|flames|medic|paramedic|ambulance|call (?:911|an ambulance))\b|^(?:[\p{L}'’-]+ ){1,6}(?:on fire|burning|in flames|bleeding|collapsed|unconscious|fainted|choking|(?:not|isn't|stopped) breathing|(?:can't|cannot) breathe|trouble breathing|chest pain|a medic|an ambulance)\b/iu;
+export function incidents(text) {
+  const out = [];
+  for (const [i, s] of text.split(/(,\s+(?:(?:and|but|also) )?|\s+(?:and|but|also) )/i).entries()) {
+    if (!i) out.push(s);
+    else if (i % 2) out.push(s);
+    else {
+      const join = out.pop();
+      if (incident.test(s) && !(/^(?:fire|smoke)$/i.test(out.at(-1)) && /^(?:fire|smoke)\b/i.test(s))) out.push(s);
+      else out[out.length - 1] += join + s;
+    }
+  }
+  return out;
+}

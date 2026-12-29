@@ -34,9 +34,10 @@ Nothing to install.
 Now set a walkie next to the computer, unplug its earpiece, turn it up, and press **Listen to a walkie**. Do it at base camp or in the office, so it doesn't end up in a take. It hears a call, works out what it means, and changes the right screens. You can type a call any time, too.
 
 * The first time, Chrome downloads what it needs to listen, about 60 MB. After that it works without internet.
-* The sound never leaves your computer and is never saved. Anything that sounds like a call is kept as text on this computer, and other talk is dropped before it's saved. It can't always tell the difference, so don't leave it listening to a private conversation. If it isn't sure, the words sit in the box for 45 seconds, then go away.
-* It can't tell who's talking, so those calls come from "Someone".
-* Listening is new. In our tests Chrome got about 7 in 10 computer spoken practice calls right, and 23 of 25 when one person read them out loud. It hasn't been tried with a real walkie yet. It will miss calls and mishear some. When it isn't sure, it leaves the screens alone and asks you. If it got one wrong, press **Undo**.
+* Say Again requests local recognition from Chrome. The app doesn't record audio or upload calls. A call it accepts is saved as text in this browser and shared with the other windows for that day. It can mistake room talk for a call or keep extra words from the same transmission. Stop listening around private conversations. If it asks you to check a call, the prompt and unedited words expire after 45 seconds.
+* Listen in one window and keep the other screens open for the crew. Switching between your day and the demo stops listening. Radio calls come from "Someone", so that name is reserved.
+* Listening is new. In our tests Chrome got about 7 in 10 computer spoken practice calls right, and 23 of 25 when one person read them out loud. It hasn't been tried with a real walkie yet. It will miss calls and mishear some. When it isn't sure, it leaves the screens alone and asks you. **Undo** asks you to confirm the latest shared call. Read it before accepting, since it might have come from another window.
+* If the browser runs out of space, new calls can stay in that window only. Keep it open and print **The day** before closing or reloading.
 
 Everything runs on that one computer, so a second computer won't see it.
 

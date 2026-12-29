@@ -56,7 +56,7 @@ export function actors(s, raw, { mins, asks, speaker, last, tomorrow, person, at
 
   // "Nora's through the works." "Nora is out of hair and into makeup."
   if ((m = s.match(R.works)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w) }, { op: 'where', who: w, place: 'hair and makeup', ready: true }];
-  if ((m = s.match(R.outInto)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w), place: clean(m[2]) }, { op: 'where', who: w, place: clean(m[3]) }];
+  if ((m = s.match(R.outInto)) && (w = person(m[1]))) return [{ op: 'clear', key: p(w), place: clean(m[2]) }, { op: 'where', who: w, place: clean(m[3]), moving: /\b(?:heading|headed|going) to\b/.test(s) }];
 
   // "Can I get a location on Nora?" "Hold first team at base camp." "Elias has a hard out at 5." "Nora is done for the day."
   if ((m = s.match(/^(?:can (?:i|we) get|does anyone have|need) (?:a |an? )?(?:location|20|twenty) (?:on|for) (.+)$/)) && (w = person(m[1]))) return [move(w, { find: true })];
@@ -81,7 +81,7 @@ export function actors(s, raw, { mins, asks, speaker, last, tomorrow, person, at
   if ((m = s.match(R.stepIn)) && (w = person(m[1]))) return [move(w, { place: 'set', mins })];
   if ((m = s.match(/^(first team|second team|background)$/)) && !/thank/i.test(raw)) return [move(m[1], { place: 'set', mins })];
   if (m = s.match(R.thanks) || s.match(/^(first team|second team|background)$/)) { w = person(m[1] || m[2]); return [{ op: 'clear', key: p(w) }, ...add({ key: 'r:' + w.toLowerCase(), kind: 'release', what: w })]; }
-  if ((m = s.match(R.checkOn)) && (w = person(m[1]))) return add({ key: 'y:' + w.toLowerCase(), kind: 'sit', who: w, check: true });
+  if ((m = s.match(R.checkOn)) && (w = person(m[1]))) return add({ key: 'y:' + w.toLowerCase(), kind: 'sit', who: w, check: true, place: m[1].match(/ (?:at|in|on) (.+)$/)?.[1] });
   if ((m = s.match(R.goHome)) && (w = person(m[1]))) return add({ key: 'g:' + w.toLowerCase(), kind: 'fetch', who: w });
 
   // "Elias is in at 7 tomorrow." "Can Nora get a pickup at 6?"

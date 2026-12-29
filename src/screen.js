@@ -3,6 +3,7 @@ import { LANGS } from './index.js';
 // Draws the board as text. No input, no timers: give it the board and it gives back lines.
 
 const FIRST = { alert: 0, move: 1, delay: 2, late: 2, eta: 2 };
+const priority = s => s.kind === 'alert' && /^(?:Medic|Fire|Smoke|Lightning)\b/.test(s.say) ? -1 : FIRST[s.kind] ?? 3;
 const TONE = { alert: '97;41', move: '30;103', time: '30;104', company: '30;104', delay: '30;43', late: '30;43', eta: '30;43' };
 const SET = { rolling: '97;41', action: '97;41', up: '30;103', lastlooks: '30;103', locked: '30;103', hold: '30;43', wrap: '30;102', lunch: '30;102', martini: '30;105', abby: '30;105' };
 
@@ -25,7 +26,7 @@ export function draw({ board, last = null, done = 0, time = '' }, { width = 80, 
     out.push(paint('2', cut(said, w)), '');
   }
 
-  const room = Math.max(4, height - (wide ? 12 : 16)), open = [...board.open].sort((a, b) => (FIRST[a.kind] ?? 3) - (FIRST[b.kind] ?? 3)), todo = [];
+  const room = Math.max(4, height - (wide ? 12 : 16)), open = [...board.open].sort((a, b) => priority(a) - priority(b)), todo = [];
   for (const i of open.slice(0, room)) {
     const tail = [i.minutes && !/\d/.test(i.say) ? `${i.minutes} min` : '', i.by || ''].filter(Boolean).join('  ');
     const text = cut(` ${i.say} `, left - (tail ? tail.length + 2 : 0));

@@ -24,7 +24,7 @@ const warnings = () => { const a = radio.board().open.filter(s => s.kind === 'al
 function list(me) {
   const v = view(me.role), rows = jobs(me); if (!rows.length) return `<section class="table"><div class="row head"><span>${v === 'ad' ? 'Waiting on' : 'To do'}</span></div><div class="row dim">${v === 'ad' ? 'Nothing. Everyone has what they need.' : 'Nothing for you right now.'}</div></section>`;
   return table('jobs', '1fr 150px 170px 120px', [v === 'ad' ? 'Waiting on' : 'To do', 'Asked by', 'Who has it', 'Waiting'], rows.map((s, i) => {
-    const o = over(s), say = esc((v === 'cast' ? forActor(s) : s.say) + due(s)), own = s.by && named(s.by) === me.name, hot = !i && (o > 0 || !s.by || own);
+    const o = over(s), say = esc((v === 'cast' ? forActor(s) : s.say) + due(s)), own = s.by && s.by !== 'Someone' && named(s.by) === me.name, hot = !i && (o > 0 || !s.by || own);
     return row([hot ? `<mark>${say}</mark>` : say, ['Asked by', who(asked[s.id]?.by)], ['Who has it:', own ? '<b>You</b>' : s.by ? who(s.by) : s.kind === 'delay' ? '' : '<span class="dim">Nobody yet</span>'], ['Waiting:', o > 0 ? `<span class="late">${o} over</span>` : `<span class="time">${ago(wait(s))}</span>`]]);
   }));
 }
@@ -49,14 +49,14 @@ function everyone() {
 let find = '';
 function theDay() {
   const r = radio.report(), q = find.toLowerCase(), calls = day.log.filter(c => !q || `${c.speaker} ${c.text}`.toLowerCase().includes(q));
-  return top('The day', day.place || 'Everything so far') + `<p class="info">${[['First roll', r.firstRoll], ['Lunch', r.lunch], ['Back', r.backFromLunch], ['Wrap', r.wrap], ['Takes', r.takes], ['Done', done.length], ['Still open', r.stillOpen.length]].map(([a, b]) => `<span>${a} <span class="time">${b ?? 'not yet'}</span></span>`).join('')}</p><div class="actions"><button data-do="print">Print</button></div>`
+  return top('The day', day.place || 'Everything so far') + warnings() + `<p class="info">${[['First roll', r.firstRoll], ['Lunch', r.lunch], ['Back', r.backFromLunch], ['Wrap', r.wrap], ['Takes', r.takes], ['Done', done.length], ['Still open', r.stillOpen.length]].map(([a, b]) => `<span>${a} <span class="time">${b ?? 'not yet'}</span></span>`).join('')}</p><div class="actions"><button data-do="print">Print</button></div>`
     + table('got', '90px 1fr 120px', ['Done', '', ''], done.length ? done.slice().reverse().map(d => row([`<span class="time">${clock(d.min)}</span>`, esc(d.say) + (d.kind === 'alert' ? ', cleared' : ''), d.by ? who(d.by) : ''])) : ['<div class="row dim">Nothing finished yet.</div>'])
     + `<section class="table" style="--cols:90px 110px 1fr"><h2>Said on the radio</h2><input class="find" type="search" aria-label="Search what was said" placeholder="Search ${day.log.length} calls" value="${esc(find)}">${calls.length ? said(calls, 9999) : '<p class="dim">No calls match.</p>'}</section>`;
 }
 const field = (k, label, hint) => `<label>${label}<input data-field="${k}" value="${esc(day[k])}" placeholder="${hint}"></label>`;
 function setUp() {
-  if (demo) return top('Set up', 'Your own day') + '<p>You\'re looking at the demo crew. Your own day starts empty, and the demo stays as it is.</p><div class="actions"><button data-do="mine">Use my own crew</button></div>';
-  return top('Set up', 'Your own day') + `<div class="set">${field('show', 'Show', 'Name of the show')}${field('day', 'Day', '4 of 12')}${field('place', 'Location', 'Where you are')}${field('lunch', 'Lunch', '1:00')}${field('wrap', 'Wrap', '6:30')}</div><h2>People</h2><p class="dim">The role decides what they see: 1st AD, Talent PA, Set PA, Hair, Wardrobe, Props, Key grip, Cast. Any other role gets what\'s for the whole crew.</p>
+  if (demo) return top('Set up', 'Your own day') + '<div id="setup-warnings">' + warnings() + '</div>' + '<p>You\'re looking at the demo crew. Your own day starts empty, and the demo stays as it is.</p><div class="actions"><button data-do="mine">Use my own crew</button></div>';
+  return top('Set up', 'Your own day') + '<div id="setup-warnings">' + warnings() + '</div>' + `<div class="set">${field('show', 'Show', 'Name of the show')}${field('day', 'Day', '4 of 12')}${field('place', 'Location', 'Where you are')}${field('lunch', 'Lunch', '1:00')}${field('wrap', 'Wrap', '6:30')}</div><h2>People</h2><p class="dim">The role decides what they see: 1st AD, Talent PA, Set PA, Hair, Wardrobe, Props, Key grip, Cast. Any other role gets what\'s for the whole crew.</p>
   ${table('people', '1fr 1fr 110px', ['Name', 'Role', ''], [...day.people.map(p => row([`<input data-person="${esc(p.name)}" data-key="name" aria-label="Name" class="${color(p.role)}" value="${esc(p.name)}">`, `<input data-person="${esc(p.name)}" data-key="role" class="${color(p.role)}" aria-label="Role of ${esc(p.name)}" value="${esc(p.role)}">`, `<button data-remove="${esc(p.name)}">Remove</button>`])), row(['<input id="new-name" aria-label="New name" placeholder="Name">', '<input id="new-role" aria-label="New role" placeholder="Role">', '<button data-do="add">Add</button>'])])}
   <div class="actions"><button data-do="clear">Start a new day</button><button data-do="demo">See the demo day</button></div>`;
 }
@@ -90,11 +90,11 @@ const stop = () => { clearInterval(timer); timer = null; };
 const step = () => { load(); const n = day.step || 0, c = DAY[n]; if (!demo || !c) { stop(); return draw(); } day.step = n + 1; say(c.text, c.speaker, DEMO_AT[n]); reply = ''; draw(); };
 const DO = {
   play() { if (timer) stop(); else { if (day.step >= DAY.length) restart(); timer = setInterval(step, 2600); step(); } draw(); },
-  mine() { if (!agreed(() => DO.mine())) return; stop(); use(false); location.hash = 'set-up'; draw(); },
-  demo() { stop(); use(true); location.hash = ''; draw(); },
+  mine() { if (!agreed(() => DO.mine())) return; stop(); stopListening(); use(false); location.hash = 'set-up'; draw(); },
+  demo() { stop(); stopListening(); use(true); location.hash = ''; draw(); },
   add() { const name = tidy($('#new-name').value), role = $('#new-role').value.trim(); if (!name || !role) return ($('#new-name').value ? $('#new-role') : $('#new-name')).focus(); if (taken(name)) { $('#new-name').setCustomValidity(TAKEN); return $('#new-name').reportValidity(); } day.people.push({ name, role }); save(); draw(); $('#new-name').focus(); },
-  clear(b) { if (b.dataset.sure) { restart(); last = ''; draw(); $('[data-do=clear]').textContent = 'New day started'; } else { b.dataset.sure = 1; b.textContent = 'Erase today\'s calls? Press again'; } },
-  fresh() { restart(); draw(); },
+  clear(b) { if (b.dataset.sure) { stopListening(); restart(); last = ''; draw(); $('[data-do=clear]').textContent = 'New day started'; } else { b.dataset.sure = 1; b.textContent = 'Erase today\'s calls? Press again'; } },
+  fresh() { stopListening(); restart(); draw(); },
   print() { print(); },
 };
 $('#page').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.do) DO[b.dataset.do](b); if (b.dataset.remove) { load(); remove(b.dataset.remove); draw(); } });
@@ -109,8 +109,29 @@ $('#page').addEventListener('change', e => {
 });
 $('#page').addEventListener('input', e => { e.target.setCustomValidity?.(''); if (e.target.className === 'find') { find = e.target.value; draw(); } });
 /** Something it isn't sure it heard. It waits in the box for 45 seconds, and the screens stay as they are. */
-let waiting = null;
-function ask(text, why) { const box = $('#text'), free = !box.value.trim() || box.dataset.heard === box.value; if (free) { box.value = box.dataset.heard = text; clearTimeout(waiting); waiting = setTimeout(() => { if (box.value === text) { box.value = reply = ''; draw(); } }, 45000); } reply = free ? `${why} Fix it if it's wrong, then press Send.` : `${why} It heard: ${text}`; draw(); }
+let waiting;
+function clearPrompt() {
+  clearTimeout(waiting);
+  const box = $('#text');
+  if (box.value === box.dataset.heard) box.value = '';
+  delete box.dataset.heard;
+}
+function ask(text, why) {
+  clearPrompt();
+  const box = $('#text'), free = !box.value.trim();
+  if (free) box.value = box.dataset.heard = text;
+  const message = free ? why + " Fix it if it's wrong, then press Send." : why + ' It heard: ' + text;
+  reply = message;
+  waiting = setTimeout(() => { clearPrompt(); if (reply === message) reply = ''; draw(); }, 45000);
+  draw();
+}
+function stopListening() {
+  ear.stop();
+  clearPrompt(); reply = '';
+  $('#ear span').textContent = '';
+  $('#ear').className = '';
+  $('#listen').textContent = 'Listen to a walkie';
+}
 /** One call, typed or heard. A microphone hears the whole room, so what it hears is only kept if it's a call. */
 function take(text, speaker, heard) {
   stop(); load(); sync();
@@ -118,22 +139,39 @@ function take(text, speaker, heard) {
   const last = day.log.at(-1); const same = heard && last?.speaker === speaker && last.text === text && now() - last.min < 2;
   // Look at what it would do first, so talk that isn't a call is never written down or sent to another window.
   const try_ = heard ? would(text, speaker) : null; if (same && !try_.strips.some(s => s.kind === 'alert')) return;
-  if (heard && !(try_.strips.length || try_.set || try_.people.length)) { if (try_.maybe) return ask(text, `Maybe: ${try_.maybe}.`); reply = 'That wasn\'t a call, so it wasn\'t kept.'; return draw(); }
+  if (heard && !(try_.corrected || try_.strips.length || try_.set || try_.people.length)) { if (try_.maybe) return ask(text, `Maybe: ${try_.maybe}.`); reply = 'That wasn\'t a call, so it wasn\'t kept.'; return draw(); }
   if (heard && !ear.likely(try_, day.people.map(p => p.name))) return ask(text, 'Not sure it heard that right.');
   const r = say(text, speaker);
   reply = r.strips.length ? r.strips.map(s => ({ done: 'Done: ', dropped: 'Never mind: ' }[s.status] || '') + plain(s.say)).join('. ') : r.set ? `${r.set.say}. ${r.set.means}` : r.people.length ? r.people.map(p => `${p.who}: ${p.where}`).join('. ') : r.maybe ? `Maybe: ${r.maybe}. The screens didn't change.` : r.note ? `${r.note.term}: ${r.note.means}` : 'Heard it. Nothing changed.';
   draw();
 }
-$('#call').addEventListener('submit', e => { e.preventDefault(); const text = $('#text').value.trim(); if (!text) return; $('#text').value = ''; take(text, $('#speaker').value); });
+$('#call').addEventListener('submit', e => { e.preventDefault(); const text = $('#text').value.trim(); if (!text) return; clearPrompt(); $('#text').value = ''; take(text, $('#speaker').value); });
 // A walkie next to the computer. It can't tell who's talking, so those calls come from "Someone".
 $('#listen').addEventListener('click', () => {
   const show = (s, over) => { $('#ear span').textContent = s; $('#listen').textContent = over ? 'Listen to a walkie' : 'Stop listening'; $('#ear').className = !over && s.startsWith('Listening') ? 'on' : ''; };
-  if (ear.listening()) { ear.stop(); return show('', true); }
+  if (ear.listening()) { stopListening(); return draw(); }
   if (!agreed(() => $('#listen').click())) return;
-  ear.start({ names: () => day.people.map(p => p.name), heard: t => take(t, 'Someone', true), tell: show });
+  ear.start({ names: () => day.people.map(p => p.name), heard: t => take(ear.callText(t, part => would(part, 'Someone')), 'Someone', true), tell: show });
 });
-$('#undo').addEventListener('click', () => { stop(); load(); const c = undo(); reply = c ? `Took back: ${c.text}` : ''; draw(); });
+$('#undo').addEventListener('click', () => {
+  stop(); load();
+  const target = day.log.at(-1);
+  if (!target || !confirm('Take back this call from ' + target.speaker + '?\n\n' + target.text + '\n\nThis changes every screen, including active warnings.')) return draw();
+  load();
+  const current = day.log.at(-1);
+  if (current && current.id === target.id && current.text === target.text && current.speaker === target.speaker) {
+    undo(); reply = 'Took back: ' + target.text;
+  } else reply = 'Another call came in. Nothing was taken back.';
+  draw();
+});
 addEventListener('hashchange', () => { find = reply = ''; draw(); scrollTo(0, 0); });
-addEventListener('storage', () => { load(); if (location.hash !== '#set-up' || !$('#page').contains(document.activeElement)) draw(); });
+addEventListener('storage', () => {
+  load();
+  // Don't replace an in-progress crew edit when another screen hears a call.
+  const panel = $('#setup-warnings');
+  if (panel && $('#page').contains(document.activeElement)) {
+    sync(); panel.innerHTML = warnings(); last = '';
+  } else draw();
+});
 setInterval(() => { if (location.hash !== '#set-up') draw(); }, 5000);
 load(); draw();

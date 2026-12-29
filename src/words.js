@@ -3,7 +3,7 @@
 const up = s => s && s[0].toUpperCase() + s.slice(1);
 const NO_THE = /^(set|base camp|hair|makeup|wardrobe|camera|video village|crafty|catering|holding|props|locations|grip|sound|electric|hair and makeup|lunch|background|first team|second team|talent|lighting|everybody|everyone|school|the .+)$/;
 const place = p => p === 'You' ? 'you' : NO_THE.test(p) || /\d$/.test(p) || /^[\p{Lu}\p{Lo}]/u.test(p) ? p : 'the ' + p;
-const spot = p => p ? ` ${p === 'set' ? 'on' : 'at'} ${place(p)}` : '';
+const spot = p => /^(?:under|outside|behind)(?: |$)/.test(p) ? ' ' + p : p ? ` ${p === 'set' ? 'on' : 'at'} ${place(p)}` : '';
 const minutes = n => `${n} minute${n === 1 ? '' : 's'}`;
 
 /** What the set is doing: [what it's called, what to do about it]. */
@@ -21,19 +21,19 @@ const EVENTS = { 'back in': 'Back from lunch', 'last man': 'Last person through 
 const ALERTS = {
   medic: i => `Medic needed${i.who ? ` for ${i.who}` : ''}${spot(i.place)}`, fire: i => `${i.smoke ? 'Smoke' : 'Fire'}${spot(i.place)}`, gun: () => 'Gun on set. Follow the safety briefing',
   shot: i => `${up(i.thing)} in the shot`, car: i => `${up(i.thing)} coming through`, noise: i => `Noise: ${i.thing}`, blocked: i => `Something is blocking ${place(i.place)}`,
-  bogey: 'Stranger on set', pedestrian: 'Someone from the public', glass: 'Broken glass', police: 'Police or security here', power: 'Power is out', lightning: 'Lightning. Get to shelter',
+  bogey: 'Stranger on set', pedestrian: 'Someone from the public', glass: 'Broken glass', marshal: 'The fire marshal is here', police: 'Police or security here', power: 'Power is out', lightning: 'Lightning. Get to shelter',
 };
 
 const SAY = {
-  move: i => i.place === 'lunch' ? `Send ${i.who} to lunch` : i.find ? `Find ${i.who}${i.place ? ` and bring to ${place(i.place)}` : ''}` : `Bring ${i.count ? i.count + ' ' : ''}${i.who} to ${place(i.place)}`,
+  move: i => i.place === 'lunch' ? `Send ${i.count ? i.count + ' ' : ''}${i.who} to lunch` : i.find ? `Find ${i.who}${i.search ? ' ' + i.search : ''}${i.place ? ` and bring to ${place(i.place)}` : ''}` : `Bring ${i.count ? i.count + ' ' : ''}${i.who} to ${place(i.place)}`,
   item: i => `${i.who ? `Get ${up(i.who)}` : 'Bring'} ${i.art}${i.what} to ${place(i.place)}`,
   find: i => `Find ${i.what}`, ask: i => `How long on ${place(i.who)}?`, keep: i => `Keep ${i.who} ${i.place ? `at ${place(i.place)}` : 'here'}`, release: i => `Release ${i.what}`, fetch: i => `Pick up ${i.who}`,
-  sit: i => `${i.check ? 'Check on' : 'Stay with'} ${i.who}`, mic: i => `Put a mic on ${i.who}`, talk: i => `${up(i.who)} needs to talk to ${place(i.what)}`,
+  sit: i => `${i.check ? 'Check on' : 'Stay with'} ${i.who}${i.check && i.place ? spot(i.place) : ''}`, mic: i => `Put a mic on ${i.who}`, talk: i => `${up(i.who)} needs to talk to ${place(i.what)}`,
   cover: i => i.who === 'You' ? 'Find someone to cover for you' : `Cover for ${i.who}`,
-  delay: i => `${up(i.who)} needs ${i.mins ? minutes(i.mins).replace(' ', ' more ') : 'a minute'}`, late: i => `${up(i.who)} is ${i.late ? minutes(i.late) + ' ' : ''}late`,
+  delay: i => i.readyIn ? `${up(i.who)} ready in ${minutes(i.mins)}` : `${up(i.who)} needs ${i.mins ? minutes(i.mins).replace(' ', ' more ') : 'a minute'}`, late: i => `${up(i.who)} is ${i.late ? minutes(i.late) + ' ' : ''}late`,
   eta: i => `${up(i.who)} ${i.place ? `gets to ${place(i.place)}` : 'arrives'} in ${minutes(i.mins)}`, leaves: i => `${up(i.what)} leaves in ${minutes(i.mins)}`,
   tell: i => `Tell ${i.what}`, warn: i => `Tell ${i.who}: ${minutes(i.mins)}`, knock: i => `Knock on ${i.who}'s door`, spin: i => `Repeat that ${i.place ? `to ${i.place}` : 'on the other channels'}`,
-  lock: i => i.what === 'traffic' ? 'Stop traffic' : `Keep people out of ${place(i.what)}`, power: i => `Turn ${i.on ? 'on' : 'off'} the ${i.what}${i.place ? ` in ${place(i.place)}` : ''}`,
+  lock: i => /^traffic(?: |$)/.test(i.what) ? 'Stop ' + i.what : `Keep people out of ${place(i.what)}`, power: i => `Turn ${i.on ? 'on' : 'off'} the ${i.what}${i.place ? ` in ${place(i.place)}` : ''}`,
   strike: i => `Take away the ${i.what}`, job: i => up(i.what), wait: i => `Waiting on ${place(i.what)}`,
   company: i => `Company move${i.place ? ` to ${place(i.place)}` : ''}`, scene: i => `${i.skip ? 'Skipping' : 'Next is'} scene ${i.what}`, left: i => `${up(i.what)} left`, pace: i => `${minutes(i.mins)} ${i.what === 'ahead' ? 'ahead of' : 'behind'} schedule`,
   alert: i => { const a = ALERTS[i.what]; return typeof a === 'function' ? a(i) : `${a || up(i.what)}${i.place ? `, near ${place(i.place)}` : ''}`; },

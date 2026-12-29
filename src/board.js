@@ -40,7 +40,7 @@ export function createBoard(names = [], cast = []) {
   cast = cast.map(showName);
   const b = { state: null, open: [], done: [], where: {} };
   const ctx = { names, last: null, age: 0 };
-  let id = 0, lastKey = null, turn = 0;
+  let id = 0, lastId = null, lastKey = null, turn = 0;
 
   // "The apple boxes" should match "two apple boxes".
   // There can be a ladder at camera and another at base camp, so go by the place first, then the one nobody has.
@@ -51,7 +51,7 @@ export function createBoard(names = [], cast = []) {
   };
   const finish = i => { if (i >= 0) b.done.unshift(...b.open.splice(i, 1)); return i >= 0; };
   const sweep = (...keys) => keys.forEach(k => finish(find(k)));
-  const put = it => { if (it.push) { it.pushed = it.push; it.pushedOn = turn; } b.open.unshift({ id: ++id, ...it, depts: deptsFor(it) }); lastKey = it.key; return true; };
+  const put = it => { if (it.push) { it.pushed = it.push; it.pushedOn = turn; } b.open.unshift({ id: ++id, ...it, depts: deptsFor(it) }); lastId = id; lastKey = it.key; return true; };
 
   // "Need a ladder at base camp" is a second ladder. "Need the ladder at base camp" is the same one.
   // "I need a ladder" and then "need a ladder at camera" is one person saying where.
@@ -62,7 +62,7 @@ export function createBoard(names = [], cast = []) {
   const grave = i => i?.kind === 'alert' && /^(?:medic|fire)$/.test(i.what);
   const agree = (a, c) => (a.who || null) === (c.who || null) ? !a.place || !c.place || a.place === c.place : !a.who && !a.place || !c.who && !c.place;
   const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
-  const freeze = () => ({ open: b.open.map(i => ({ ...i })), where: { ...b.where }, state: b.state, lastKey });
+  const freeze = () => ({ open: b.open.map(i => ({ ...i })), where: { ...b.where }, state: b.state, lastId, lastKey });
   const calls = []; let struck = false;
   const undo = ({ before, after }) => {
     const start = freeze();
@@ -70,7 +70,7 @@ export function createBoard(names = [], cast = []) {
       const was = before.open.find(i => i.id === now.id), it = b.open.find(i => i.id === now.id);
       if (!it) continue;
       // "Strike that" is about whatever was just said, and that's easy to get wrong. An emergency only ends when someone says so.
-      if (!was && grave(it)) continue;
+      if (grave(it)) continue;
       if (!was) { b.open.splice(b.open.indexOf(it), 1); continue; }
       for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) if (!same(was[k], now[k]) && same(it[k], now[k])) { if (k in was) it[k] = was[k]; else delete it[k]; }
       it.depts = deptsFor(it);
@@ -81,8 +81,8 @@ export function createBoard(names = [], cast = []) {
     });
     for (const w of new Set([...Object.keys(before.where), ...Object.keys(after.where)])) if (!same(before.where[w], after.where[w]) && same(b.where[w], after.where[w])) { if (before.where[w]) b.where[w] = before.where[w]; else delete b.where[w]; }
     if (b.state === after.state) b.state = before.state;
-    lastKey = before.lastKey;
-    return !same({ ...start, lastKey }, freeze());
+    lastKey = before.lastKey; lastId = before.lastId;
+    return !same({ ...start, lastId, lastKey }, freeze());
   };
 
   // Each one changes the board, and says whether anything changed.
@@ -109,8 +109,9 @@ export function createBoard(names = [], cast = []) {
       if (/^[de]:/.test(it.key)) sweep('q:' + it.key.slice(2));
       if (it.key === 's:last man') sweep('f:last man');
       const old = grave(it) ? b.open.find(x => x.key === it.key && agree(x, it)) : b.open[find(it.key, it.place)];
+      if (grave(it)) it.reported = turn;
       if (!old || another(old, it)) return put(it);
-      if (quiet) return false;
+      if (quiet || (it.smoke && !old.smoke)) return false;
       // "I still need a ladder" doesn't change where it was going.
       if (it.kind === 'item' && it.place === it.asker && old.asker === it.asker) it.place = old.place;
       // "Lunch is at 1" and then "lunch is pushed 30 minutes" makes 1:30.
@@ -123,15 +124,15 @@ export function createBoard(names = [], cast = []) {
       // Somewhere new, with no time given, isn't due when the last place was.
       if (it.kind === 'move' && it.place && it.place !== old.place && !it.mins) delete old.mins;
       // "Five more minutes" said again is five more from now.
-      if (it.kind === 'delay') it.asks = (old.asks || 1) + 1;
+      if (it.kind === 'delay') { it.asks = (old.asks || 1) + 1; it.readyIn = !!it.readyIn; }
       for (const k in it) if (it[k] != null && it[k] !== '') old[k] = it[k];
-      old.depts = deptsFor(old); lastKey = it.key;
+      old.depts = deptsFor(old); lastId = old.id; lastKey = it.key;
       return true;
     },
     take(o) {
       const it = b.open[find(o.key || lastKey)];
       if (!it || it.kind === 'time') return false;
-      it.by = o.by; return true;
+      it.by = o.by; lastId = it.id; lastKey = it.key; return true;
     },
     with(o) {
       if (find('p:' + o.who.toLowerCase()) >= 0) return false;
@@ -140,10 +141,12 @@ export function createBoard(names = [], cast = []) {
     amend({ what }) {
       // Another call may have come in between, so look for the same thing by name first.
       const noun = x => x.split(' ').pop(), count = new RegExp(`^(?:${NUMS}|\\d+)`);
-      const it = b.open.find(x => x.kind === 'item' && noun(x.what) === noun(what)) || b.open[find(lastKey)];
+      const last = b.open.find(x => x.id === lastId);
+      const it = last?.kind === 'item' && noun(last.what) === noun(what) ? last :
+        b.open.find(x => x.kind === 'item' && noun(x.what) === noun(what)) || last;
       if (it?.kind === 'item') {
         it.what = count.test(what) && !/ /.test(what) ? `${what} ${it.what.replace(count, '').trim()}` : what;
-        it.art = ''; it.key = lastKey = 't:' + it.what; return true;
+        it.art = ''; lastId = it.id; it.key = lastKey = 't:' + it.what; return true;
       }
       if (it?.kind !== 'move' || !/^[a-z ]+$/.test(what)) return false;
       it.place = what; return true;
@@ -155,12 +158,14 @@ export function createBoard(names = [], cast = []) {
     },
     // "False alarm" with two emergencies open could mean either, so both stay up.
     over({ what, place }) {
-      const all = b.open.filter(i => i.kind === 'alert' && (what ? i.what === what : grave(i) || i.what === 'power') && (!place || i.place === place));
+      const all = b.open.filter(i => i.kind === 'alert' && (what ? (i.smoke ? 'smoke' : i.what) === what : grave(i) || i.what === 'power') && (!place || i.place === place));
       return all.length === 1 && finish(b.open.indexOf(all[0]));
     },
     clear(o) {
-      if (/^a:(?:medic|fire)$/.test(o.key)) return apply.over({ what: o.key.slice(2), place: o.near || o.place });
-      const i = find(o.key, o.near), changed = (!o.place || b.open[i]?.place === o.place) && finish(i);
+      if (/^a:(?:medic|fire|smoke)$/.test(o.key)) return apply.over({ what: o.key.slice(2), place: o.near || o.place });
+      const target = b.open[find(o.key, o.near)];
+      if (o.near && target?.place && target.place !== o.near && target.place !== target.asker) return false;
+      const i = b.open.indexOf(target), changed = (!o.place || b.open[i]?.place === o.place) && finish(i);
       if (o.key.startsWith('p:')) sweep('d:' + o.key.slice(2));
       return changed;
     },
@@ -168,8 +173,8 @@ export function createBoard(names = [], cast = []) {
 
   /** Remember everything, and give back a way to return to it. */
   b.keep = () => {
-    const was = { open: b.open.map(i => ({ ...i })), done: [...b.done], where: Object.fromEntries(Object.entries(b.where).map(([k, v]) => [k, { ...v }])), state: b.state }, c = { ...ctx }, more = [id, lastKey, struck, [...calls], turn];
-    return () => { Object.assign(b, was); Object.assign(ctx, c); [id, lastKey, struck, , turn] = more; calls.splice(0, calls.length, ...more[3]); };
+    const was = { open: b.open.map(i => ({ ...i })), done: [...b.done], where: Object.fromEntries(Object.entries(b.where).map(([k, v]) => [k, { ...v }])), state: b.state }, c = { ...ctx }, more = [id, lastId, lastKey, struck, [...calls], turn];
+    return () => { Object.assign(b, was); Object.assign(ctx, c); [id, lastId, lastKey, struck, , turn] = more; calls.splice(0, calls.length, ...more[4]); };
   };
 
   /** Hear one call. Returns what it meant and whether the board changed. */
