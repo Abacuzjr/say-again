@@ -17,8 +17,10 @@ export const cleanTime = t => t.replace(/\./g, '').replace(/\s+/g, ' ').trim().t
 
 // A transmission can contain a slate, a job and several independent incidents.
 // Split before interpreting either the slate or the location of an emergency.
-const incident = /^(?:(?:there's|there is|we have|we've got|i (?:can )?(?:see|smell)) )?(?:an? |some )?(?:fire(?! (?:drill|marshal|exit|truck|safety|extinguisher))|smoke|flames|medic|paramedic|ambulance|call (?:911|an ambulance))\b|^(?:[\p{L}'’-]+ ){1,6}(?:on fire|burning|in flames|bleeding|collapsed|unconscious|fainted|choking|(?:not|isn't|stopped) breathing|(?:can't|cannot) breathe|trouble breathing|chest pain|a medic|an ambulance)\b/iu;
+const incident = /^(?:(?:there's|there is|we have|we've got|i (?:can )?(?:see|smell)) )?(?:an? |some )?(?:fire(?! (?:drill|marshal|exit|truck|safety|extinguisher))|smoke|flames|medic|paramedic|ambulance|allergic reaction|man down|call (?:911|an ambulance|the fire department))\b|^(?:[\p{L}'’-]+ ){1,6}(?:on fire|(?:caught|catching) (?:on )?fire|burning|in flames|electrocuted|(?:an )?allergic reaction|got shocked|bleeding|collapsed|unconscious|fainted|choking|(?:not|isn't|stopped) breathing|(?:can't|cannot) breathe|trouble breathing|chest pain|a medic|an ambulance)\b/iu;
 export function incidents(text) {
+  // Pretend trouble: "the bleeding makeup", "the passed out scene", "choking on my lines".
+  text = text.replace(/\b(?:bleeding|unconscious|passed out|fainted|collapsed|seizure|choking|allergic reaction|electrocuted|on fire|burning) (?=(?:makeup (?!trailer|room|chair|tent)|(?:scene|shot|gag|effect|rig|stunt|sequence|prosthetic)\b))/gi, '').replace(/\bchoking on (?=(?:\w+ )?(?:lines?|words?|script|dialogue|monologue)\b)/gi, 'on ');
   const out = [];
   for (const [i, s] of text.split(/(,\s+(?:(?:and|but|also) )?|\s+(?:and|but|also) )/i).entries()) {
     if (!i) out.push(s);

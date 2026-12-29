@@ -1,7 +1,7 @@
 // Turns one radio call into a list of ops. board.js applies them. No AI, no network, no dependencies.
 
 import { actors } from './actors.js';
-import { everyday, urgent } from './calls.js';
+import { DEPTS, everyday, urgent } from './calls.js';
 import { plainly } from './plainly.js';
 import { NUM, NUMS, TIME, incidents, clean, cleanTime, esc, nameKey, showName } from './shared.js';
 
@@ -13,12 +13,18 @@ const GROUPS = ['first team', 'second team', 'talent', 'background', 'everybody'
 const ROLES = ['director', 'producer', 'first ad', 'second ad', 'key pa', 'dp', 'gaffer', 'key grip', 'script supervisor', 'scripty', 'stunt coordinator', 'location manager'];
 const PRONOUN = /^(her|him|them|she|he|they)$/;
 
+// "This is the martini", "we're on the Abby", "martini up". Not "I'll have a martini."
+const LAST = shot => new RegExp(`(?:^|, |\\b(?:(?:this|that|it|here)(?: one)?(?:'s| is)|we(?:'re| are)(?: on)?|on) (?:the |our )?)${shot}(?: shot)?(?: is|'s)?(?: up| now| next)?(?=$|,)`);
+// "Rolling on this one", "sound rolling", "B cam's rolling". Not "a rolling cart" or "rolling on the floor".
+const CAM = '(?:sound|audio|picture|cameras?|[a-d] cam(?:era)?)';
+const ROLLING = new RegExp(`(?:^|, |\\band )(?:(?:we(?:'?re| are)|${CAM}(?: is| are|'s)?) )?(?:(?:keep|still|now|all|both|back) )*(?:rolling|speeding)(?=$|,| rolling\\b| (?:again|now|sound|cameras?(?: now)?)(?:$|,)| on (?:(?:this|that|the|both|another) )?(?:next )?(?:one|rehearsal|take|picture|${CAM})\\b)`);
+
 // States of the set. If a call names two, the last one said wins.
 const STATES = [
   [/\bpictures?(?:'s| is)? up\b|^quiet\b|\bquiet on set$|\bstand by to roll\b|\babout to roll\b|^going for (?:a take|picture)$|^(?:okay |alright )?this is picture$|^rolling soon\b/, 'up'], [/^(background )?action$/, 'action'], [/\b(break|breaking|broken|break the crew) (?:everybody |everyone |the crew |us )?for lunch$/, 'lunch'], [/^(?:everybody |everyone |nobody |no one )(?:stay put|hold|freeze|hold still|moves?|leaves?)(?: yet)?$|^stay put$|^hold(ing)?\b(?! on\b| (?:is|has|needs)\b)|^wait for (it|my cue|the cue)$/, 'hold'], [/\broll (sound|camera)\b/, 'rolling'], [/^(?:we(?:'re| are)|all) clear\b/, 'clear'], 
-  [/(?:^|\b(?:this is|we're|it's|that's) (?:the )?)martini(?: shot)?(?: is up|'s up)?$|^(?:this is )?the window(?: shot)?$/, 'martini'], [/(?:^|\b(?:this is|we're|it's|that's) (?:the )?)abby(?: singer)?(?: shot)?(?: is up|'s up)?$|^this (?:shot|one) and one more$/, 'abby'], [/\b(that'?s|it'?s) a wrap\b(?! (?:on|for) (?!today|tonight|the (?:day|night|week)|us|everybody|everyone))|\bwe(?:'re| are) wrapped$/, 'wrap'],
+  [LAST('martini'), 'martini'], [/^(?:this is )?the window(?: shot)?$/, 'martini'], [LAST('abby(?: singer)?'), 'abby'], [/^this (?:shot|one) and one more$/, 'abby'], [/\b(that'?s|it'?s) a wrap\b(?! (?:on|for) (?!today|tonight|the (?:day|night|week)|us|everybody|everyone))|\bwe(?:'re| are) wrapped$/, 'wrap'],
   [/\b(check|checking) the gate\b/, 'gate'], [/\bgate(?: is|'s) (good|clean|clear)\b/, 'moving'], [/\b(last looks|final checks|final touches|last touches)\b|^(?:finals|touches)$/, 'lastlooks'], [/\block it up\b/, 'locked'],
-  [/(?:^|, )(?:we'?re |we are |(?:sound|camera)(?: is|'s) )?(?:(?:keep|still) )?(?:rolling|speeding)(?=$|,| rolling\b| on (?:this |the )?(?:rehearsal|take|picture)\b)/, 'rolling'], [/^(and )?cut(ting)?\b|\bthat'?s a cut\b/, 'cut'],
+  [ROLLING, 'rolling'], [/^(and )?cut(ting)?\b|\bthat'?s a cut\b/, 'cut'],
   [/\b(back to ones?|back to first marks|reset(ting)?(?! (?:the|that|those|these|my|his|her|your|their|\w+'s) )|going again|first positions|one more take|same thing one more time)\b|^(and )?(?:one|1) more( time)?( for safety)?$/, 'reset'],
   [/^((?:sound|camera) )?speeds?$|^roll it$/, 'rolling'], [/^we(?:'re| are) (?:all )?locked( up)?$|^lock ?ups? (?:is|are|'s) (?:set|good|in place)$/, 'locked'], [/\b(?:relight|relighting|resetting lights)\b/, 'relight'], [/^(?:we(?:'re| are) )?(?:resuming|starting back up)$/, 'back'], [/\b(?:turn|flip)(ing|ped|ped|ed)? around( on .+)?$|\bflipping around\b/, 'turn'], [/^(?:everybody |everyone )?take (?:five|ten|fifteen|twenty|5|10|15|20|30)$|^break for (?:\w+)(?: minutes?)?$|^(?:we(?:'re| are) )?on a (?:\d+ minutes? |short |quick )?break$/, 'break'], [/^(?:take it |back |going )?from the top$/, 'reset'], [/^(private |blocking |marking )?rehearsal(?:'s| is)? up$|^(private|blocking|marking) rehearsal$/, 'rehearsal'],
   [/^(this is a |we(?:'re| are) a )?closed set\b|^(?:(?:we )?need |can we have )the room$|^(?:only )?essential (?:crew|personnel) only|^only essential (?:crew|personnel)|^clear the set$|^(?:everybody|everyone) off (?:the )?set$/, 'closed'], [/\blunch (has been|is) called$|\bon (a )?\d+ minutes? lunch$/, 'lunch'], [/\bmoving on\b|\bnew deal\b/, 'moving'],
@@ -27,6 +33,9 @@ const STATES = [
 
 const SCHED = '(first shot|lunch|dinner|second meal|last man|call time|crew call|call|wrap|pickup|stunt rehearsal|rehearsal|safety meeting|company move|grace)';
 
+// "Quarter to one" is 12:45, and "ten past six" is 6:10. Not "five to ten minutes".
+const MINS = { quarter: 15, five: 5, ten: 10, twenty: 20, 'twenty five': 25, 'twenty-five': 25 };
+const PAST_TO = new RegExp(`(?<=\\b(?:at|is|to|until|till|by|around|about|now) )(?:an? )?(${Object.keys(MINS).reverse().join('|')}|5|10|20|25) (to|till?|of|before|past|after) (${HOURS}|1[0-2]|[1-9])(?=$|[.,?!;]| (?:[ap]\\.?m\\b|today|tomorrow|tonight|now|instead|please|everybody|everyone|guys)\\b)`, 'gi');
 
 function pieces(text) {
   text = incidents(text).join('; ').replace(/\b(get|bring|take) ([^;.!?]+?) from ([^;.!?]+?) and bring it to /gi, '$1 $2 to ')
@@ -38,7 +47,7 @@ function pieces(text) {
     .replace(/, (?:we're )?going again\b/i, '. going again')
     .replace(/^(cut), (hold )/i, '$1. $2')
     .replace(/\b(at|is) (?:midnight|noon)(?: tonight)?\b/gi, x => /midnight/i.test(x) ? 'at 12 AM' : 'at 12 PM')
-    .replace(/\bquarter past (\w+)/gi, '$1 fifteen')
+    .replace(PAST_TO, (_, m, way, h) => { const n = MINS[m.toLowerCase()] ?? +m, on = NUM[h.toLowerCase()] ?? +h; return /past|after/i.test(way) ? `${on}:${String(n).padStart(2, '0')}` : `${on === 1 ? 12 : on - 1}:${60 - n}`; })
     .replace(new RegExp('\\b(' + HOURS + ') (' + Object.keys(PAST).join('|') + ') (?=[ap]m\\b)', 'gi'), (_, h, m) => NUM[h.toLowerCase()] + ':' + PAST[m.toLowerCase()] + ' ');
   return text.replace(/((?:^|[.?!;]\s+)(?:scene|slate|ready|insert|pickup)\b[^.?!;]*?),\s+(?=take\b)/gi, '$1 ')
     .replace(/[’‘]/g, "'").replace(/\b(lunch|call time|call|dinner|wrap|pickup)'s\b/gi, '$1 is').replace(/(?<=\w)-(?=minutes?\b)/gi, ' ').replace(/\b([ap])\.m\./gi, (x, p, i, line) => p.toUpperCase() + (/^ (?!tomorrow\b|today\b)/i.test(line.slice(i + x.length)) ? 'M.' : 'M')).replace(new RegExp(`\\b(${HOURS}) (?=[ap]m\\b)`, 'gi'), h => `${HOURS.split('|').indexOf(h.trim().toLowerCase()) + 1} `).replace(/\bstand in(?=s?\b(?! for))/gi, 'stand-in').replace(/, (?=(?:first|second) team\b)/gi, '. ').replace(/\bmake up\b(?! (?:for|the|your))/gi, 'makeup').replace(/\b(lunch) (?=back (?:in )?at \d)/gi, '$1. ')
@@ -49,19 +58,34 @@ function pieces(text) {
     .map(s => s.trim()).filter(s => /[^.?!;,\s]/.test(s));
 }
 
+// "Send Nora to set, Elias to hair and Mina to camera" is a call for each of them.
+function eachTrip(p, people) {
+  const [, verb = '', list] = p.replace(/[.?!]+$/, '').match(/^((?:(?:can|could) (?:you|we|someone|somebody) )?(?:please )?(?:send|take|bring|walk|get|run|move) )?(.+)$/i), trips = [];
+  if (/\bfrom\b/i.test(list)) return null;
+  let held = '';
+  for (const bit of list.replace(/\bhair and makeup\b/gi, 'hair & makeup').split(/,\s+(?:and )?|\s+and\s+/i)) {
+    held += (held && ' and ') + bit;
+    if (/ to /i.test(bit)) { trips.push(held); held = ''; }
+  }
+  // "And lock up the door" on the end is a call of its own.
+  const after = /^(?:lock|hold|tell|let|get|grab|find|check|call|turn|kill|open|close|watch|clear) \w/i.test(held) ? [held] : [];
+  if ((held && !after.length) || trips.length < 2 || trips.some(t => t.split(/ to /i).length !== 2)) return null;
+  // With no "send" or "bring", it has to be about people.
+  if (!verb && !trips.every(t => people.some(n => t.toLowerCase().startsWith(n + ' ')))) return null;
+  // "Two chairs to set and three to hair" is three chairs. "And then to base camp" is a second stop, so keep the first.
+  const noun = trips[0].match(/^(\w+) (.+?) to /i), number = w => NUM[w.toLowerCase()] || /^\d+$/.test(w);
+  return trips.filter(t => !/^(?:and )?(?:then|back|over|then back|to)\b/i.test(t)).map(t => verb + (noun && number(noun[1]) ? t.replace(/^(\w+) to /, (all, n) => number(n) ? `${n} ${/^(?:one|1)$/i.test(n) ? noun[2].replace(/s$/, '') : noun[2]} to ` : all) : t).replace('hair & makeup', 'hair and makeup')).concat(after);
+}
+
 // "Take Nora and Elias to set" is two calls, one for each of them.
 function everyoneNamed(list, people) {
   const who = people.map(esc).join('|'), pair = new RegExp(`\\b(?:both )?(${who}) and (${who})\\b`, 'i');
   return list.flatMap(p => {
     const delays = p.match(/^(?:i |we )?need (\w+) (?:more )?minutes? with (.+?) and (\w+) (?:minutes? )?with (.+)$/i);
     if (delays) return [delays[2] + ' needs ' + delays[1] + ' minutes', delays[4] + ' needs ' + delays[3] + ' minutes'];
-    const trips = p.match(/^(send|take|bring|walk|get) (.+? to .+?) and (.+? to .+)$/i);
-    if (trips && !/\bfrom\b/i.test(p)) {
-      const noun = trips[2].match(/^(\w+) (.+?) to /);
-      if (noun && (NUM[noun[1]] || /^\d+$/.test(noun[1]))) trips[3] = trips[3].replace(/^(\w+) to /, (all, n) => NUM[n] || /^\d+$/.test(n) ? n + ' ' + noun[2] + ' to ' : all);
-      return [trips[1] + ' ' + trips[2], trips[1] + ' ' + trips[3]];
-    }
-    const m = p.match(pair); return m ? [p.replace(m[0], m[1]), p.replace(m[0], m[2])] : [p]; });
+    const both = x => { const m = x.match(pair); return m ? [x.replace(m[0], m[1]), x.replace(m[0], m[2])] : [x]; }, trips = eachTrip(p, people);
+    if (trips) return trips.flatMap(both);
+    return both(p); });
 }
 
 // A wrong answer is worse than none. If what it found reads like half a sentence, it didn't understand the call.
@@ -170,7 +194,9 @@ function read(piece, names, speaker, ctx, shown) {
   if (/\b(not|don't(?! let )|do not|isn't|aren't|hasn't|haven't|didn't|never|can't)\b/.test(s) || (asks && /^(is|are|did|do|does|was|were|have|has (?!any)|am|should|when)\b/.test(s))) return [{ op: 'none', no: true }];
   // "Nora might be in wardrobe" isn't Nora being there.
   if (/\b(?:might|may|could|should|must|supposed to) be (?:in|at|on|here|there|with|by|near|back|ready|done|wrapped|over)\b|\bprobably\b|^(?:maybe|i think|i guess|not sure)\b/.test(raw.toLowerCase()) && !/\b(?:needs?|get|bring|send|wants?|late)\b|\d+ minutes? out$/.test(s)) return [{ op: 'none', no: true }];
-  if (/^(.+?) (?:needs?|wants?) .+, (?:it's|she's|he's|because)\b/.test(s)) return [{ op: 'none', no: true }];
+  // "Nora needs a jacket, it's cold" is still a jacket. Someone who isn't on the crew is just talk.
+  const why = s.match(/^((.+?) (?:needs?|wants?) .+?),? (?:(?<=, )(?:it's|she's|he's|they're)|because|'?cause)\b/);
+  if (why) { if (!person(why[2]) && !new RegExp(`^(?:the )?(?:${DEPTS}|we|i)$`).test(why[2])) return [{ op: 'none', no: true }]; s = why[1]; }
   if (/^(?:cut the (?!camera|sound)|hold my |my (?:kid|child|son|daughter) |need a second to )|\b(?:rehearsing the line|a wrap, (?:on|for))\b/i.test(s) ||
       /\brolling\b.*\btomorrow\b/i.test(raw)) return [{ op: 'none', no: true }];
   if (/\bwill be (?:at|in|on) /i.test(raw)) {

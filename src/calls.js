@@ -5,7 +5,7 @@
 import { IS, TIME, clean, cleanTime, re } from './shared.js';
 
 const ASK = '(?:can (?:i|we|you|someone|somebody) (?:please )?|(?:i|we) need to |please )?';
-const DEPTS = 'hair and makeup|hair|makeup|wardrobe|props|grips?|electric|sound|camera|transpo|locations|catering|crafty|art|set dec|stunts|effects';
+export const DEPTS = 'hair and makeup|hair|makeup|wardrobe|props|grips?|electric|sound|camera|transpo|locations|catering|crafty|art|set dec|stunts|effects';
 const DOORS = 'traffic|hallway|street|road|sidewalk|elevators?|stairs|lobby|.*door|.*gate|parking lot|alley';
 const min = '(?: min(?:ute)?s?)?';
 
@@ -24,21 +24,29 @@ export function urgent(s, person, asks) {
     else return [{ op: 'over', what: m[1] || m[2] || null }];
   }
   const ignore = [{ op: 'none', no: true }];
+  // Trouble at home. "My daughter collapsed" or anything with a place could be here, so that still goes up.
+  if (/^(?:my|his|her|their|your) (?:\w+ )?(?:mom|mum|mother|dad|father|parents?|wife|husband|partner|girlfriend|boyfriend|fianc[eé]e?|brother|sister|son|daughter|kid|uncle|aunt|cousin|friend|roommate|neighbor|grand\w+|dog|cat)\b/.test(s) && !/\b(?:choking|breath\w*|unconscious|bleeding|collapsed|passed out|medic|ambulance|911|here|now|(?:at|by|near|on|in|outside|behind|under) \w+)\b/.test(s)) return ignore;
+  // "We have a fire, not a drill, stage two."
+  s = s.replace(/,? (?:(?:and )?(?:this is|it's|that's) )?(?:not a|no) drill\b/, '').replace(/^((?:we have |we've got |there's )?(?:an? )?fire), (?=(?:stage|the|set|base camp)\b)/, '$1 at ');
   if (/\b(?:nobody|no one|none of us)\b.*\b(?:bleeding|hurt|injured|unconscious|choking)\b|\b(?:not|isn't|aren't) (?:hurt|injured|bleeding|unconscious|choking)\b|\b(?:cancel|no|no need for) (?:an? )?(?:medic|ambulance)\b|\b(?:medic|ambulance) (?:is )?(?:no longer|not) (?:needed|required)\b|\brehears\w* .*seizure scene\b/.test(s)) return ignore;
   // "Medic, switch to two for a routine question" is about the channel, and "medic's on the way" is already handled.
-  const hurt = /\b(?:bleeding|unconscious|passed out|fainted|collapsed|seizure|breath|breathe|breathing|choking|heart attack|fell|hurt|injured|down|911)\b/.test(s), CH = '(?:channel )?(?:one|two|three|four|five|six|seven|eight|\\d)';
+  const hurt = /\b(?:bleeding|unconscious|passed out|fainted|collapsed|seizure|breath|breathe|breathing|choking|heart attack|allergic reaction|electrocuted|fell|hurt|injured|down|911)\b/.test(s), CH = '(?:channel )?(?:one|two|three|four|five|six|seven|eight|\\d)';
   if (!hurt && /\bmedic\b/.test(s) && (new RegExp(`\\b(?:go|switch|flip|meet me|come|jump)(?: over)? (?:to|on) ${CH}\\b|\\b(?:on|to) channel \\w+|\\bon ${CH}(?=$|[?,.])`).test(s) || /\bnon[- ]?emergency\b|\bnot (?:an emergency|urgent)\b|\bnothing urgent\b|\broutine\b/.test(s) || /^(?:the |our |set |we got the |got the )?medic(?:'s| is|'re| are)? (?:en route|on (?:the|his|her|their) way|on scene|walking|with (?:us|them|her|him)|here)\b/.test(s))) return [{ op: 'none', no: true }];
-  if (!hurt && /\bambulance\b.*\b(?:pass(?:ing|es)?|go(?:ing|es)? by|siren)\b/.test(s)) return [{ op: 'none', no: true }];
+  if (!hurt && /\bambulance\b.*\b(?:pass(?:ing|es)?|go(?:ing|es)? by|siren)\b|\b(?:picture|prop|hero|fake) ambulance\b|\bambulance (?:picture car|prop|set|scene|shot)\b|^(?:(?:the|our|that) )?ambulance(?:'s| is) (?!needed|required)/.test(s)) return [{ op: 'none', no: true }];
   const location = tail => {
     const at = tail.match(/\b(by|at|near|on|in|to|outside|behind|under) ([^,]+)/);
     if (!at && /\boutside$/.test(tail)) return 'outside';
     return at && (/^(outside|behind|under)$/.test(at[1]) ? at[0] : at[2]);
   };
-  if (m = s.match(/^(.*?)\b(?:bleeding|unconscious|passed out|fainted|collapsed|seizure|(?:not|isn't|stopped) breathing|(?:can't|cannot) breathe|choking|chest pain|trouble breathing|ambulance|nine one one|911|having a heart attack|went down hard|just fell|fell (?:off|down|from))\b(.*)$/)) {
+  // "Man down on stage three." Not "we need a man down there."
+  if (m = s.match(/^(?:we have |we've got |we got |there's )?(?:a )?(?:man|person|crew member)(?:'s| is)? down\b(?! (?:there|here|to|the)\b)(.*)$|^.+ down and (?:is )?not moving\b(.*)$/)) return alert('medic', location(m[1] || m[2] || ''));
+  if (/\b(?:don't|do not|or|before|so|if|will|you'll|could|might|almost|nearly) (?:\w+ )?(?:gets?|be|been|got) (?:electrocuted|shocked|hit)\b/.test(s)) return ignore;
+  if (m = s.match(/^(.*?)\b(?:allergic reaction|electrocuted|(?:got|been) shocked|(?:got|been|was|just) hit by an? (?:\w+ )?(?:car|truck|van|cart|light|stand|forklift)|(?<=^.*(?:light|lamp|stand|flag|frame|ladder|wall|set|speaker|rig|pipe|sandbag).*)fell on (?=(?:somebody|someone|him|her|them|me)\b)|bleeding|unconscious|passed out|fainted|collapsed|seizure|(?:not|isn't|stopped) breathing|(?:can't|cannot) breathe|choking|chest pain|trouble breathing|ambulance|nine one one|911|having a heart attack|went down hard|just fell|fell (?:off|down|from))\b(.*)$/)) {
     const target = m[2].match(/^ for (.+?)(?= (?:by|at|near|in|on|outside|behind|under) |$)/);
-    const patient = target?.[1] || m[1].trim().replace(/(?:'s| is| has| just| having| having a| had a)+$/, '');
+    const patient = target?.[1] || m[1].trim().replace(/(?:'s| is| has| just| having| having an?| had| had an?| an?| got| been| gets)+$/, '');
     return alert('medic', location(m[2].replace(/^ on (?:food|something)\b/, '')), whose(patient) || (/^ extra\b/.test(m[2]) ? 'an extra' : null));
   }
+  if ((m = s.match(/\b(?:light|lamp|stand|flag|frame|ladder|wall|speaker|rig|pipe|sandbag)s? (?:just )?fell on (\S+)(.*)$/)) && whose(m[1])) return alert('medic', location(m[2]), whose(m[1]));
   // Keep the location separate from the patient's name.
   if (m = s.match(/\bmedic (?:for|to look at|to check on) (.+?)( (?:by|at|near|in|on|outside|behind|under) .+)?$/)) return alert('medic', location(m[2] || ''), whose(m[1]));
   if (m = s.match(/^(.+?)(?: just|'s| is| has)? (?:twisted|sprained|broke|broken|cut|burned|hit|hurt|rolled|banged) (?:my|his|her|their) (?:\w+ )?(?:ankle|knee|wrist|arm|leg|hand|finger|thumb|head|foot|back|shoulder|elbow|toe|neck|face|eye|nose)\b(.*)$/) ||
@@ -51,9 +59,12 @@ export function urgent(s, person, asks) {
   if (!asks && (m = s.match(/^(?:the )?fire(?: (?:in|at|by|near|on) (.+?))?(?: is|'s) out$/))) return [{ op: 'over', what: 'fire', place: m[1] ? clean(m[1]) : null }];
   if (!asks && (m = s.match(/^(?:the )?(fire|smoke|medic)(?: is)? (?:clear|cleared|(?<=fire is )out) (?:at|by|near|in|on) (.+)$/))) return [{ op: 'over', what: m[1], place: clean(m[2]) }];
   if (/\bfire in the hole\b/.test(s)) return null;
+  if (/\bcall (?:the )?fire (?:department|dept|brigade)\b/.test(s)) return alert('fire', (s.match(/\b(?:to|at|for) (.+)$/) || [])[1]);
+  // Things that shouldn't smoke. A person smoking outside is fine.
+  if (!asks && (m = s.match(/^(?:i (?:can )?see )?(?:something|(?:the |a )?(.*?\b(?:genny|generator|lights?|lamp|cables?|truck|van|cart|dimmer|outlet|ballast|monitor|engine|battery|stinger)))(?:'s| is| are)? (?:smoking|smoldering)(?: (.+))?$/))) return [{ ...alert('fire', location(m[2] || '') || m[1])[0], smoke: true }];
   // "The camera truck is on fire." Not "you're on fire today."
   s = s.replace(/^i (?:can )?see (?=.+ (?:on fire|burning|in flames)\b)/, '').replace(/\b(on fire|burning|in flames) now$/, '$1');
-  if (!asks && !/\b(?:today|tonight|lately)\b/.test(s) && (m = s.match(/^(.+?)(?:'s| is|'re| are)? (?:on fire|in flames|burning)(?: (?:(?:in|at|by|near|over by) |(?=behind |under |outside ))(.+))?$/)) && !/^(?:you|we|i|he|she|they|it's not|that's not|nothing|nobody|no one|crew|everyone|everybody)$|\b(?:not|isn't|never)\b/.test(m[1])) return alert('fire', m[2] || (whose(m[1]) ? null : m[1].replace(/^(?:there's|there is) /, '')));
+  if (!asks && !/\b(?:today|tonight|lately)\b/.test(s) && (m = s.match(/^(.+?)(?:'s| is|'re| are)? (?:on fire|in flames|burning|(?:just )?(?:has |have )?(?:caught|catching) (?:on )?fire)(?: (?:(?:in|at|by|near|over by) |(?=behind |under |outside ))(.+))?$/)) && !/^(?:you|we|i|he|she|they|it's not|that's not|nothing|nobody|no one|crew|everyone|everybody)$|\b(?:not|isn't|never)\b/.test(m[1])) return alert('fire', m[2] || (whose(m[1]) ? null : m[1].replace(/^(?:there's|there is) /, '')));
   if (m = s.match(/^(?:there(?:'s| is) |we have |we've got |i (?:can )?(?:see|smell) )?(?:an? |some )?(fire|smoke|flames)(?:,? (?:fire|smoke))*(?: (?:(?:on|in|at|by|near|from|(?:coming|pouring) (?:from|out of|off(?: of)?)) |(?=behind |under |outside ))(.+?)(?:, .+)?)?$/))
     return [{ ...alert('fire', m[2])[0], smoke: m[1] === 'smoke' && !/^smoke,? fire\b/.test(s) }];
   // "Gun on set." "Somebody spilled coffee in the hallway." "Lightning."
